@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ur">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>مکمل کوٹیشن اور مزدور مینجمنٹ سسٹم</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#153b2b;background:#edf7f0}
+*{box-sizing:border-box}body{margin:0;padding:16px}.wrap{max-width:850px;margin:auto}
+h1{font-size:25px;margin:0 0 6px}.sub{color:#657084;margin:0 0 18px}
+.card{background:#ffffff;border:1px solid #cce6d4;border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 4px 14px #14532d12}
+h2{font-size:18px;margin:0 0 13px;color:#176b39}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;color:#526078;margin-bottom:5px}
+input,select{width:100%;padding:11px;border:1px solid #b7d8c1;border-radius:9px;font-size:16px;background:#fbfffc;color:#153b2b}input:focus,select:focus{outline:2px solid #62b77b;border-color:#25834a}
+.radio{display:flex;gap:10px;align-items:center;padding:7px 0}.radio input{width:auto}
+.summary{background:linear-gradient(135deg,#e1f5e7,#f0fbf2);border:1px solid #b9dfc4;border-radius:13px;padding:14px;margin-top:12px}
+.big{font-size:27px;font-weight:bold;color:#08743a}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid #e0eee4;text-align:right;font-size:14px}
+th{color:#267044}td:last-child,th:last-child{text-align:left}
+.actions{display:flex;gap:10px;flex-wrap:wrap}button{border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:bold;cursor:pointer;background:linear-gradient(135deg,#168344,#08632f);color:white;box-shadow:0 3px 8px #0b6b351f}button:hover{filter:brightness(1.06)}
+button.secondary{background:#e4f1e7;color:#185b32;box-shadow:none}.note{font-size:12px;color:#68758a;line-height:1.7}
+.contact-btn{margin-top:7px;padding:8px 10px;font-size:12px}.profile-placeholder{display:flex;align-items:center;justify-content:center;gap:10px;background:#e8f4eb;border:1px dashed #8db99a;color:#24643a;border-radius:12px}.worker-placeholder{width:64px;height:64px;border-radius:50%;font-size:28px}.site-placeholder{height:120px;margin-bottom:10px;font-size:32px}.site-placeholder span{font-size:15px;font-weight:bold}@media(max-width:520px){body{padding:10px}.grid{gap:9px}h1{font-size:21px}.card{padding:13px}}
+@media print{body{background:white}.card{box-shadow:none;break-inside:avoid}.actions,.no-print{display:none!important}}
+body.ceiling-only #drywallProfile,body.ceiling-only #wallMaterialsPage,body.ceiling-only #managementForms,body.ceiling-only #projectList,body.ceiling-only .management-section{display:none!important}
+body.wall-only .ceiling-input-section,body.wall-only #ceilingMaterialsPage,body.wall-only #managementForms,body.wall-only #projectList,body.wall-only .management-section{display:none!important}
+
+
+/* Mobile-friendly compact layout */
+html,body{max-width:100%;overflow-x:hidden}body{padding:8px}.wrap{width:100%;max-width:850px;margin:0 auto}h1{font-size:20px}h2{font-size:16px}.card{padding:11px;border-radius:12px;margin:8px 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}label{font-size:12px;margin-bottom:3px}input,select{min-width:0;width:100%;padding:8px 7px;font-size:14px;border-radius:7px}button{padding:9px 10px;font-size:13px}.big{font-size:22px}table{width:100%;table-layout:fixed}td,th{padding:6px 3px;font-size:11px;overflow-wrap:anywhere;word-break:normal} .app-page{display:none}.app-page.active{display:block}.page-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.page-tab{font-size:12px;padding:9px 4px;white-space:normal}.page-tab.active{background:#176b39;color:white}.summary{padding:10px}.actions{gap:6px}.profile-placeholder{max-width:100%}@media(max-width:520px){body{padding:6px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.card{padding:9px}h1{font-size:18px}h2{font-size:15px}td,th{font-size:10px;padding:5px 2px}.page-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.page-tab{font-size:11px;padding:8px 3px}.big{font-size:20px}}
+
+/* موبائل اسکرین فکس */
+*{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{font-size:14px}
+.wrap{width:100%;max-width:100%;padding:8px;margin:0 auto}
+.card{padding:10px;margin:8px 0;border-radius:10px}
+h1{font-size:19px!important;line-height:1.35}
+h2{font-size:16px;line-height:1.4}
+h3{font-size:14px}
+label,.note,.sub{font-size:12px;line-height:1.5}
+input,select,button{font-size:13px!important;min-width:0;max-width:100%}
+input,select{padding:7px!important}
+button{padding:8px 10px!important;white-space:normal}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+table{width:100%;table-layout:fixed;font-size:11px}
+th,td{padding:5px 3px;overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:420px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wrap{padding:6px}
+ .card{padding:8px}
+ th,td{font-size:10px;padding:4px 2px}
+ .big{font-size:20px}
+}
+
+/* سبز مرکزی ہوم مینو */
+.home-title{margin:2px 0 12px!important;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#08783c,#16a05a);color:#fff!important;text-align:center;font-size:22px!important;box-shadow:0 4px 12px #08783c25}
+.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 10px}
+.home-tile{min-height:76px;border:1px solid #a9d8b7;border-radius:13px;background:linear-gradient(145deg,#e8f7ec,#d3efdc);color:#126234;box-shadow:0 3px 9px #14532d12;display:flex;align-items:center;justify-content:center;gap:8px;flex-direction:column;font-size:15px!important;font-weight:700;padding:10px 6px!important}
+.home-tile .tile-icon{font-size:23px;line-height:1}
+.home-tile:active{transform:scale(.98);background:#c6e9d0}
+.home-tools{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:5px 0 12px}
+.home-tools button,.home-tools label{font-size:11px!important;padding:6px 9px!important}
+@media(min-width:600px){.home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-tile{min-height:86px}}
+
+
+/* مرکزی سیٹنگز اور اپڈیٹ پینل */
+.settings-trigger{position:relative;display:inline-flex;margin:3px 0 6px;border-radius:999px;padding:5px 8px!important;font-size:11px!important;background:#08783c;color:#fff;box-shadow:0 2px 7px #0002}
+#settingsPanel{display:none;position:fixed;inset:0;z-index:100;background:#0007;padding:14px;overflow:auto}
+#settingsPanel.open{display:flex;align-items:flex-start;justify-content:center}
+.settings-card{width:min(100%,480px);margin:35px auto;background:#fff;border:1px solid #b9dfc4;border-radius:17px;padding:16px;box-shadow:0 12px 35px #0003}
+.settings-row{display:flex;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid #e3eee6}
+.settings-row:last-child{border-bottom:0}
+.settings-row .note{margin-top:3px}
+
+</style>
+
+<style id="mobile-material-table-fix">
+#ceilingMaterialsBlock>div[style*="overflow"],#drywallMaterialsBlock>div[style*="overflow"],#quotePage div[style*="overflow"]{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+#ceilingMaterialsBlock table,#drywallMaterialsBlock table,#quotePage table{min-width:720px;width:100%;table-layout:auto}
+#ceilingMaterialsBlock th,#ceilingMaterialsBlock td,#drywallMaterialsBlock th,#drywallMaterialsBlock td{white-space:nowrap;word-break:normal;overflow-wrap:normal}
+#ceilingMaterialsBlock th:first-child,#ceilingMaterialsBlock td:first-child,#drywallMaterialsBlock th:first-child,#drywallMaterialsBlock td:first-child{min-width:190px;white-space:normal}
+#ceilingMaterialsBlock input.material-unit-price,#drywallMaterialsBlock input.material-unit-price{width:105px!important;min-width:105px!important;text-align:center}
+</style>
+
+<style id="professional-invoice-material-table">
+/* Professional invoice-inspired material tables */
+#ceilingMaterialsBlock h2,#drywallMaterialsBlock h2{color:#203d60;border-right:4px solid #c7a84b;padding:7px 10px;background:#f4f7fb;border-radius:6px}
+#ceilingMaterialsBlock>div[style*="overflow"],#drywallMaterialsBlock>div[style*="overflow"],#quotePage div[style*="overflow"]{border:1px solid #cbd5e1;border-radius:8px;background:#fff;box-shadow:0 2px 8px #203d6010}
+#ceilingMaterialsBlock table,#drywallMaterialsBlock table,#quotePage table{border-collapse:separate;border-spacing:0;min-width:760px;width:100%;table-layout:auto;background:#fff;color:#24364b}
+#ceilingMaterialsBlock thead th,#drywallMaterialsBlock thead th,#quotePage thead th{background:#203d60!important;color:#fff!important;font-weight:700;text-align:center;padding:12px 9px;border-left:1px solid #ffffff30;border-bottom:3px solid #c7a84b;font-size:13px;white-space:normal;line-height:1.5}
+#ceilingMaterialsBlock tbody td,#drywallMaterialsBlock tbody td,#quotePage tbody td{padding:10px 9px;border-left:1px solid #d7dee8;border-bottom:1px solid #d7dee8;text-align:center;font-size:13px;white-space:nowrap;background:#fff}
+#ceilingMaterialsBlock tbody tr:nth-child(even) td,#drywallMaterialsBlock tbody tr:nth-child(even) td,#quotePage tbody tr:nth-child(even) td{background:#f4f7fb}
+#ceilingMaterialsBlock tbody td:first-child,#drywallMaterialsBlock tbody td:first-child,#quotePage tbody td:first-child{text-align:right;font-weight:600;min-width:190px;white-space:normal;color:#203d60}
+#ceilingMaterialsBlock input.material-unit-price,#drywallMaterialsBlock input.material-unit-price{width:112px!important;min-width:112px!important;max-width:112px!important;padding:9px 7px!important;border:1px solid #9aacc2!important;border-radius:6px!important;background:#fff!important;color:#203d60!important;font-weight:700;text-align:center;font-size:14px!important}
+#ceilingMaterialsBlock .summary,#drywallMaterialsBlock .summary{border-color:#cbd5e1;background:#f4f7fb;color:#203d60}
+@media(max-width:520px){#ceilingMaterialsBlock thead th,#drywallMaterialsBlock thead th,#quotePage thead th{font-size:12px;padding:10px 7px}#ceilingMaterialsBlock tbody td,#drywallMaterialsBlock tbody td,#quotePage tbody td{font-size:12px;padding:9px 7px}}
+</style>
+
+
+<style id="compact-fit-full-material-table">
+/* Compact professional table: fit all six columns within phone width */
+#ceilingMaterialsBlock>div[style*="overflow"],#drywallMaterialsBlock>div[style*="overflow"],#quotePage div[style*="overflow"]{overflow-x:hidden!important;width:100%;max-width:100%}
+#ceilingMaterialsBlock table,#drywallMaterialsBlock table,#quotePage table{width:100%!important;min-width:0!important;table-layout:fixed!important;border-spacing:0}
+#ceilingMaterialsBlock th,#ceilingMaterialsBlock td,#drywallMaterialsBlock th,#drywallMaterialsBlock td,#quotePage th,#quotePage td{padding:4px 2px!important;font-size:10px!important;line-height:1.3;white-space:normal!important;overflow-wrap:anywhere;word-break:normal}
+#ceilingMaterialsBlock th:first-child,#ceilingMaterialsBlock td:first-child,#drywallMaterialsBlock th:first-child,#drywallMaterialsBlock td:first-child,#quotePage th:first-child,#quotePage td:first-child{width:20%!important;min-width:0!important}
+#ceilingMaterialsBlock th:nth-child(2),#ceilingMaterialsBlock td:nth-child(2),#drywallMaterialsBlock th:nth-child(2),#drywallMaterialsBlock td:nth-child(2),#quotePage th:nth-child(2),#quotePage td:nth-child(2){width:14%!important}
+#ceilingMaterialsBlock th:nth-child(3),#ceilingMaterialsBlock td:nth-child(3),#drywallMaterialsBlock th:nth-child(3),#drywallMaterialsBlock td:nth-child(3),#quotePage th:nth-child(3),#quotePage td:nth-child(3){width:12%!important}
+#ceilingMaterialsBlock th:nth-child(4),#ceilingMaterialsBlock td:nth-child(4),#drywallMaterialsBlock th:nth-child(4),#drywallMaterialsBlock td:nth-child(4),#quotePage th:nth-child(4),#quotePage td:nth-child(4){width:14%!important}
+#ceilingMaterialsBlock th:nth-child(5),#ceilingMaterialsBlock td:nth-child(5),#drywallMaterialsBlock th:nth-child(5),#drywallMaterialsBlock td:nth-child(5),#quotePage th:nth-child(5),#quotePage td:nth-child(5){width:20%!important}
+#ceilingMaterialsBlock th:nth-child(6),#ceilingMaterialsBlock td:nth-child(6),#drywallMaterialsBlock th:nth-child(6),#drywallMaterialsBlock td:nth-child(6),#quotePage th:nth-child(6),#quotePage td:nth-child(6){width:20%!important}
+#ceilingMaterialsBlock input.material-unit-price,#drywallMaterialsBlock input.material-unit-price{width:100%!important;min-width:0!important;max-width:100%!important;padding:5px 2px!important;font-size:11px!important;text-align:center}
+@media(max-width:390px){#ceilingMaterialsBlock th,#ceilingMaterialsBlock td,#drywallMaterialsBlock th,#drywallMaterialsBlock td,#quotePage th,#quotePage td{font-size:9px!important;padding:3px 1px!important}#ceilingMaterialsBlock input.material-unit-price,#drywallMaterialsBlock input.material-unit-price{font-size:10px!important;padding:4px 1px!important}}
+</style>
+
+
+<style id="extra-compact-readable-material-table">
+/* Slightly tighter columns while preserving readable figures on narrow phones */
+#ceilingMaterialsBlock,#drywallMaterialsBlock{padding:8px!important}
+#ceilingMaterialsBlock>div[style*="overflow"],#drywallMaterialsBlock>div[style*="overflow"],#quotePage div[style*="overflow"]{margin-left:-2px;margin-right:-2px;width:calc(100% + 4px);}
+#ceilingMaterialsBlock table,#drywallMaterialsBlock table,#quotePage table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+#ceilingMaterialsBlock th,#ceilingMaterialsBlock td,#drywallMaterialsBlock th,#drywallMaterialsBlock td,#quotePage th,#quotePage td{font-size:9px!important;padding:3px 1px!important;line-height:1.22!important;letter-spacing:-.1px}
+#ceilingMaterialsBlock th:first-child,#ceilingMaterialsBlock td:first-child,#drywallMaterialsBlock th:first-child,#drywallMaterialsBlock td:first-child,#quotePage th:first-child,#quotePage td:first-child{width:18%!important}
+#ceilingMaterialsBlock th:nth-child(2),#ceilingMaterialsBlock td:nth-child(2),#drywallMaterialsBlock th:nth-child(2),#drywallMaterialsBlock td:nth-child(2),#quotePage th:nth-child(2),#quotePage td:nth-child(2){width:13%!important}
+#ceilingMaterialsBlock th:nth-child(3),#ceilingMaterialsBlock td:nth-child(3),#drywallMaterialsBlock th:nth-child(3),#drywallMaterialsBlock td:nth-child(3),#quotePage th:nth-child(3),#quotePage td:nth-child(3){width:11%!important}
+#ceilingMaterialsBlock th:nth-child(4),#ceilingMaterialsBlock td:nth-child(4),#drywallMaterialsBlock th:nth-child(4),#drywallMaterialsBlock td:nth-child(4),#quotePage th:nth-child(4),#quotePage td:nth-child(4){width:13%!important}
+#ceilingMaterialsBlock th:nth-child(5),#ceilingMaterialsBlock td:nth-child(5),#drywallMaterialsBlock th:nth-child(5),#drywallMaterialsBlock td:nth-child(5),#quotePage th:nth-child(5),#quotePage td:nth-child(5){width:23%!important}
+#ceilingMaterialsBlock th:nth-child(6),#ceilingMaterialsBlock td:nth-child(6),#drywallMaterialsBlock th:nth-child(6),#drywallMaterialsBlock td:nth-child(6),#quotePage th:nth-child(6),#quotePage td:nth-child(6){width:22%!important}
+#ceilingMaterialsBlock input.material-unit-price,#drywallMaterialsBlock input.material-unit-price{font-size:10px!important;padding:4px 1px!important;height:27px!important}
+#ceilingMaterialsBlock h2,#drywallMaterialsBlock h2{font-size:16px!important;padding:5px 8px!important}
+@media(max-width:390px){#ceilingMaterialsBlock th,#ceilingMaterialsBlock td,#drywallMaterialsBlock th,#drywallMaterialsBlock td,#quotePage th,#quotePage td{font-size:8.5px!important;padding:2px 1px!important}}
+</style>
+
+<style>#attendanceTable .attendance-grid{width:max-content;min-width:100%;table-layout:auto;border-collapse:collapse}#attendanceTable .attendance-grid th,#attendanceTable .attendance-grid td{border:1px solid #a9c7b1;text-align:center;padding:5px 3px;min-width:27px;white-space:nowrap;font-size:12px}#attendanceTable .attendance-grid th{background:#e5f4e9}#attendanceTable .attendance-grid th:first-child{position:sticky;left:0;min-width:85px;background:#e5f4e9}#attendanceTable .attendance-grid td.present{color:#08783c;background:#e8f8ec;font-weight:bold}</style>
+<style>
+#workerList > .card{padding:6px!important;margin:4px 0!important;border-radius:9px!important;font-size:12px!important;line-height:1.4!important}
+#workerList > .card > div:first-child{gap:7px!important}
+#workerList > .card > div:first-child > img,#workerList .worker-placeholder{width:40px!important;height:40px!important;flex:0 0 40px;font-size:21px!important}
+#workerList > .card p{margin:5px 0!important;font-size:11px!important;line-height:1.5!important}
+#workerList > .card .actions{gap:3px!important;display:flex!important;flex-wrap:wrap!important}
+#workerList > .card .actions button{font-size:10px!important;padding:5px 6px!important;min-height:0!important;border-radius:6px!important;line-height:1.4!important;width:auto!important;flex:0 1 auto!important;margin:0!important}
+</style>
+<style id="compact-entry-dashboard-only">
+#managementForms{padding:7px!important}
+#managementForms h2,#workersPage .management-section:has(#dProjects) h2{font-size:13px!important;margin:0 0 5px!important}
+#managementForms .grid{gap:4px!important}
+#managementForms label{font-size:11px!important;line-height:1.35;margin-bottom:2px!important}
+#managementForms input,#managementForms select{font-size:12px!important;padding:4px!important;min-height:28px}
+#managementForms .actions{margin-top:5px!important}
+#managementForms button{font-size:11px!important;padding:5px 7px!important;line-height:1.35}
+#managementForms hr{margin:7px 0!important}
+#managementForms .summary{padding:5px!important;margin-top:4px!important}
+#managementForms .contact-btn,#sitePage .contact-btn{font-size:10px!important;padding:4px 5px!important;margin-top:3px!important;line-height:1.3!important;border-radius:6px!important}
+#workersPage .management-section:has(#dProjects){padding:7px!important}
+#workersPage .management-section:has(#dProjects) .grid{gap:5px!important}
+#workersPage .management-section:has(#dProjects) .summary{margin:0!important;padding:6px!important;font-size:12px!important;line-height:1.4!important;border-radius:8px!important;min-height:0!important}
+</style>
+<style id="compact-project-profiles-only">
+#projectList > .card{padding:6px!important;margin:4px 0!important;border-radius:9px!important;font-size:12px!important;line-height:1.4!important}
+#projectList > .card > .site-placeholder{height:55px!important;margin-bottom:5px!important;font-size:22px!important;border-radius:8px!important;gap:5px!important}
+#projectList > .card > .site-placeholder span{font-size:12px!important}
+#projectList > .card > img{max-height:85px!important;margin-bottom:5px!important}
+#projectList > .card > p{margin:4px 0!important;font-size:11px!important;line-height:1.45!important}
+#projectList > .card > .actions{gap:4px!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+#projectList > .card > .actions button{font-size:10px!important;padding:5px 4px!important;line-height:1.35!important;border-radius:6px!important;margin:0!important;min-height:0!important}
+</style>
+<style id="compact-site-owner-form-only">
+#sitePage > .card:first-child{padding:7px!important;margin:5px 0!important}
+#sitePage > .card:first-child > h2{font-size:13px!important;margin:0 0 5px!important}
+#siteFormMount #projectForm{gap:4px!important;align-items:start}
+#siteFormMount #projectForm label{font-size:11px!important;line-height:1.3!important;margin-bottom:2px!important}
+#siteFormMount #projectForm input:not([type=checkbox]),#siteFormMount #projectForm select{font-size:12px!important;padding:4px!important;min-height:28px!important;line-height:1.3!important;border-radius:6px!important}
+#siteFormMount #projectForm input[type=file]::file-selector-button{font-size:10px;padding:2px 3px;margin:0 2px}
+#siteFormMount #projectForm .contact-btn{font-size:10px!important;padding:3px 5px!important;margin-top:2px!important;line-height:1.3!important}
+#siteFormMount #projectForm .summary{padding:5px!important;margin-top:3px!important;font-size:11px!important}
+#siteFormMount #projectForm details{font-size:11px!important}
+#siteFormMount > .actions{margin-top:5px!important;gap:4px!important}
+#siteFormMount > .actions button{font-size:11px!important;padding:5px 7px!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="home-title">کوٹیشن اور منجمنٹ سسٹم</h1>
+<section class="no-print" id="mainNav">
+<div class="home-grid" id="pageTabs">
+<button class="home-tile page-tab" data-page="ceilingPage" type="button"><span class="tile-icon">🏠</span><span>سیلنگ</span></button>
+<button class="home-tile page-tab" data-page="wallPage" type="button"><span class="tile-icon">🧱</span><span>دیوار</span></button>
+<button class="home-tile page-tab" data-page="workersPage" type="button"><span class="tile-icon">👷</span><span>مزدور</span></button>
+<button class="home-tile" type="button" onclick="openSitePage()"><span class="tile-icon">🏗️</span><span>سائٹ</span></button>
+<button class="home-tile page-tab" data-page="vehiclePage" type="button"><span class="tile-icon">📦🚚</span><span>سامان کا اندراج / گاڑی کا کرایہ</span></button>
+<button class="home-tile page-tab" data-page="quotePage" type="button"><span class="tile-icon">📊</span><span>مقاول</span></button>
+</div>
+<p class="note" style="text-align:center;margin:0 0 6px">بنیادی حساب اور مقامی ریکارڈ انٹرنیٹ کے بغیر بھی چلتے ہیں۔ WhatsApp اور Google Drive کے لیے انٹرنیٹ ضروری ہے۔</p><div class="home-tools"><button class="secondary" onclick="exportBackup()" type="button">بیک اپ</button><label class="secondary" style="border-radius:9px;cursor:pointer">بحال کریں<input accept="application/json" onchange="importBackup(event)" style="display:none" type="file"/></label></div>
+</section>
+<button class="settings-trigger no-print" type="button" onclick="toggleSettings(true)">⚙️ سیٹنگز</button>
+<div id="settingsPanel" class="no-print" onclick="if(event.target===this)toggleSettings(false)">
+ <section class="settings-card" role="dialog" aria-modal="true" aria-label="سسٹم سیٹنگز">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">⚙️ سیٹنگز</h2><button class="secondary" type="button" onclick="toggleSettings(false)">بند کریں ✕</button></div>
+  <div class="settings-row"><span style="font-size:24px">🔄</span><div style="flex:1"><b>پورے سسٹم کی اپڈیٹ</b><p class="note">نئی مکمل HTML اپڈیٹ فائل منتخب کریں۔ پہلے موجودہ ڈیٹا کا بیک اَپ بنائیں۔</p><label style="margin-top:8px">نئی HTML فائل منتخب کریں<input id="systemUpdateFile" type="file" accept=".html,text/html" onchange="prepareSystemUpdate(event)"/></label></div></div>
+  <div class="settings-row"><span style="font-size:24px">📧</span><div style="flex:1"><b>Gmail / Google اکاؤنٹ منسلک کریں</b><p class="note">Google اکاؤنٹ کے ذریعے بیک اَپ اور ریکارڈ کی بحالی کے لیے یہ آپشن شامل ہے۔ محفوظ سائن اِن اور Drive اجازت فعال کرنے کے لیے Google OAuth کی ایپ کلید درکار ہے؛ اس وقت اکاؤنٹ منسلک نہیں ہے۔</p><button class="secondary" type="button" onclick="googleAccountSetup()">Google اکاؤنٹ سیٹ اَپ</button><p class="note" id="googleAccountStatus" aria-live="polite">ابھی منسلک نہیں</p></div></div>
+  <div class="settings-row"><span style="font-size:24px">☁️</span><div style="flex:1"><b>Google Drive پر محفوظ بیک اَپ اور بحالی</b><p class="note">Google Cloud سے OAuth Web Client ID بنوا کر یہاں درج کریں۔ سائن اِن کے بعد بیک اَپ آپ کے Drive کے نجی appDataFolder میں محفوظ ہوگا؛ بحالی پر موجودہ ریکارڈ تبدیل کرنے سے پہلے تصدیق ہوگی۔</p><label>Google OAuth Client ID<input id="googleClientId" type="text" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></label><div class="actions" style="margin-top:7px"><button type="button" onclick="saveGoogleClientId()">کلید محفوظ کریں</button><button type="button" class="secondary" onclick="googleDriveSignIn()">Google اکاؤنٹ سے منسلک کریں</button><button type="button" onclick="googleDriveBackup()">Drive پر بیک اَپ</button><button type="button" class="secondary" onclick="googleDriveRestore()">Drive سے پرانا ڈیٹا واپس لائیں</button></div><p class="note" id="googleDriveStatus" aria-live="polite">اکاؤنٹ ابھی منسلک نہیں۔ پہلی مرتبہ انٹرنیٹ اور درست OAuth Client ID ضروری ہے۔</p></div></div>
+  <div class="settings-row"><span style="font-size:24px">💾</span><div style="flex:1"><b>ڈیٹا بیک اَپ اور بحالی</b><p class="note">اپنے مزدوروں، حاضری اور پروجیکٹس کا بیک اَپ محفوظ کریں یا بحال کریں۔</p><div class="actions" style="margin-top:7px"><button type="button" onclick="exportBackup()">ابھی بیک اَپ بنائیں</button><label class="secondary" style="border-radius:9px;padding:8px 10px;cursor:pointer">بیک اَپ بحال کریں<input type="file" accept="application/json" onchange="importBackup(event)" style="display:none"/></label></div></div></div>
+  <div class="settings-row"><span style="font-size:24px">ℹ️</span><div style="flex:1"><b>موجودہ ورژن</b><p class="note">سبز مینو ورژن — گاڑی کا کرایہ، باادب واٹس ایپ پیغام، مختصر موبائل لے آؤٹ</p></div></div>
+  <p id="updateMessage" class="note" aria-live="polite"></p>
+ </section>
+</div>
+<div id="management"><div id="calculator"></div></div>
+
+<div class="app-page" id="ceilingPage"><section class="card ceiling-input-section">
+<h2>1۔ پوری بلڈنگ کے کمروں کی پیمائش</h2><p class="note">رقبہ، مکمل سامان، فی یونٹ قیمت، کل قیمت اور فی مربع میٹر لاگت اسی صفحے پر۔</p>
+<p class="note">ہر کمرے کی لمبائی اور چوڑائی الگ درج کریں۔ تمام کمروں کا رقبہ خود جمع ہو جائے گا۔ مثال: 4 × 5، 6 × 5۔</p>
+<div id="roomList"></div>
+<div class="actions no-print" style="margin-top:12px">
+<button onclick="addRoom()" type="button">+ دوسرا کمرہ شامل کریں</button>
+</div>
+<div class="summary">تمام کمروں کا کل رقبہ: <b id="area">20.00 م²</b></div>
+</section><section class="card ceiling-input-section">
+<h2>2۔ بورڈ کی قسم</h2>
+<label class="radio"><input checked="" name="board" type="radio" value="hayat"/> حیات بورڈ — 16 ریال</label>
+<label class="radio"><input name="board" type="radio" value="madi"/> مدی کمپنی عام بورڈ — 25 ریال</label>
+<label class="radio"><input name="board" type="radio" value="green"/> سبز رطوبت والا بورڈ — 33 ریال</label>
+</section><section class="card ceiling-input-section">
+<h2>3۔ گرڈ اور مزدوری</h2>
+<div class="grid">
+<div><label>گرڈ فاصلہ X (سینٹی میٹر)</label><input id="x" min="1" type="number" value="60"/></div>
+<div><label>گرڈ فاصلہ Y (سینٹی میٹر)</label><input id="y" min="1" type="number" value="60"/></div>
+<div><label>سیلنگ ڈراپ</label><select id="drop"><option value="10">10 سینٹی میٹر</option><option selected="" value="20">20 سینٹی میٹر</option><option value="30">30 سینٹی میٹر</option><option value="40">40 سینٹی میٹر</option></select></div>
+<div><label>مزدوری فی مربع میٹر</label><select id="labor"><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option></select></div>
+</div>
+</section><section class="card ceiling-input-section">
+<h2>4۔ سامان کے ریٹ تبدیل کریں</h2>
+<p class="note">بورڈ فی عدد، جسر/اومیگا/زاویہ فی 3 میٹر پیس، اور مسمار/پاسنر فی ڈبہ۔</p>
+<div class="grid">
+<div><label>حیات بورڈ (ریال)</label><input id="boardHayat" step=".01" type="number" value="16"/></div>
+<div><label>مدی عام بورڈ (ریال)</label><input id="boardMadi" step=".01" type="number" value="25"/></div>
+<div><label>سبز بورڈ (ریال)</label><input id="boardGreen" step=".01" type="number" value="33"/></div>
+<div><label>جسر گیج 60 (ریال)</label><input id="jaser" step=".01" type="number" value="4"/></div>
+<div><label>اومیگا (ریال)</label><input id="omega" step=".01" type="number" value="6.70"/></div>
+<div><label>زاویہ (ریال)</label><input id="angle" step=".01" type="number" value="3.22"/></div>
+<div><label>مسمار ڈبہ (ریال)</label><input id="masmar" step=".01" type="number" value="25"/></div>
+<div><label>پاسنر ڈبہ (ریال)</label><input id="fastener" step=".01" type="number" value="35"/></div>
+<div><label>سیخ 3 میٹر (ریال)</label><input id="rod" step=".01" type="number" value="3"/></div>
+</div>
+</section></div><div class="app-page" id="wallPage"><section class="card" id="drywallProfile">
+<h2>6۔ دیوار کا حساب</h2><button type="button" class="secondary no-print" onclick="showPage('wallMaterialsPage')">دیوار کا سامان دیکھیں</button>
+
+<div class="grid">
+<div><label>بورڈ کی سائیڈ</label><select id="dwSides"><option value="1">ایک طرف بورڈ</option><option value="2">دونوں طرف بورڈ</option></select></div>
+<div><label>بورڈ کی قسم</label><select id="dwBoard"><option value="gypsum">جپسم بورڈ</option><option value="cement">سیمنٹ بورڈ</option></select></div>
+<div><label>جپسم بورڈ فی عدد (ریال)</label><input id="dwGypsumPrice" step=".01" type="number" value="25"/></div>
+<div><label>سیمنٹ بورڈ فی عدد (ریال)</label><input id="dwCementPrice" step=".01" type="number" value="0"/></div>
+<div><label>اسٹڈ فاصلہ (سینٹی میٹر)</label><input id="dwSpacing" min="1" type="number" value="60"/></div>
+<div><label>اسٹڈ لمبائی (میٹر)</label><input id="dwStudLength" min=".1" step=".1" type="number" value="3"/></div>
+<div><label>رنر لمبائی (میٹر)</label><input id="dwRunnerLength" min=".1" step=".1" type="number" value="3"/></div>
+
+
+
+
+
+
+
+
+<div><label>مسمار فی 1000 پیس ڈبہ (ریال)</label><input id="dwScrewPrice" min="0" step=".01" type="number" value="25"/></div>
+<div><label>فاسنر فی 100 پیس ڈبہ (ریال)</label><input id="dwFastPrice" min="0" step=".01" type="number" value="35"/></div>
+<div><label>مسمار فی مربع میٹر (عدد)</label><input id="dwScrewsPerM2" min="0" step="1" type="number" value="28"/></div>
+<div><label>فاسنر فی رنر میٹر (عدد)</label><input id="dwFastPerM2" min="0" step="1" type="number" value="2"/></div>
+<div><label>اسٹڈ فی 3 میٹر پیس (ریال)</label><input id="dwStudPrice" min="0" step=".01" type="number" value="4"/></div>
+<div><label>رنر فی 3 میٹر پیس (ریال)</label><input id="dwRunnerPrice" min="0" step=".01" type="number" value="4"/></div>
+
+
+</div>
+<div id="wallList"></div>
+<div class="actions no-print" style="margin-top:12px"><button onclick="addWall()" type="button">+ دوسری دیوار شامل کریں</button></div>
+<div class="summary"><b id="dwGrossArea" hidden>0.00 م²</b><strong>سامان کے حساب کا رقبہ: <b id="dwArea">0.00 م²</b></strong></div>
+</section></div><div class="app-page" id="materialsPage"><section class="card"><h2>سامان کے الگ صفحات</h2><p class="note">سیلنگ اور دیوار کے سامان کی فہرست الگ الگ صفحات پر دیکھیے۔</p><div class="actions"><button type="button" onclick="showPage('ceilingMaterialsPage')">سیلنگ کا سامان کھولیں</button><button type="button" onclick="showPage('wallMaterialsPage')">دیوار کا سامان کھولیں</button></div></section></div>
+<div class="app-page" id="ceilingMaterialsPage"><section class="card" id="ceilingMaterialsBlock"><h2>سیلنگ کا سامان</h2><div class="grid"><div><label>سیلنگ ویسٹج (%)</label><input id="ceilingWaste" type="number" min="0" step=".1" value="5"></div><div><label>مقاول کا فائدہ (%)</label><input id="ceilingProfit" type="number" min="0" step=".1" value="0"></div><div><label>گاڑی کا کرایہ (ریال)</label><input id="ceilingTransportManual" type="number" min="0" step=".01" value="0"></div></div><div class="summary">ویسٹج، مقاول کا فائدہ اور ٹیکس اسی جدول میں شامل ہوں گے۔</div><div style="overflow:auto"><table><thead><tr><th>سامان / تفصیل</th><th>اصل مقدار</th><th>کل مقدار</th><th>فی یونٹ ریٹ</th><th>کل ریال</th></tr></thead><tbody id="ceilingMaterials"></tbody></table></div><div class="summary">سیلنگ سامان کا خرچہ: <b id="ceilingMaterialTotal">0.00 ریال</b><br>فی مربع میٹر مکمل خرچہ: <b id="ceilingMaterialPerSqm">0.00 ریال</b></div><button type="button" onclick="showPage('ceilingPage')">سیلنگ کے حساب پر واپس</button></section></div>
+<div class="app-page" id="wallMaterialsPage"><section class="card" id="drywallMaterialsBlock"><h2>دیوار کا سامان</h2><div class="grid"><div><label>دیوار ویسٹج (%)</label><input id="wallWaste" type="number" min="0" step=".1" value="5"></div><div><label>مقاول کا فائدہ (%)</label><input id="wallProfit" type="number" min="0" step=".1" value="0"></div><div><label>گاڑی کا کرایہ (ریال)</label><input id="wallTransportManual" type="number" min="0" step=".01" value="0"></div><div><label>دیوار کی مزدوری فی مربع میٹر (ریال)</label><input id="dwLabor" min="0" step=".01" type="number" value="0"/></div></div><div class="summary">ویسٹج، مقاول کا فائدہ اور ٹیکس اسی جدول میں شامل ہوں گے۔</div><div style="overflow:auto"><table><thead><tr><th>سامان / تفصیل</th><th>اصل مقدار</th><th>کل مقدار</th><th>فی یونٹ ریٹ</th><th>کل ریال</th></tr></thead><tbody id="drywallMaterials"></tbody></table></div><div class="summary">دیوار کے سامان کا خرچہ: <b id="drywallMaterialTotal">0.00 ریال</b><br>فی مربع میٹر مکمل خرچہ: <b id="wallMaterialPerSqm">0.00 ریال</b></div><button type="button" onclick="showPage('wallPage')">دیوار کے حساب پر واپس</button></section></div><div class="app-page" id="vehiclePage"><section class="card">
+<h2>گاڑی کا کرایہ</h2>
+<div class="grid">
+<div style="grid-column:1/-1"><label>ڈرائیور کا نام</label><input id="vehicleDriver" type="text" placeholder="ڈرائیور کا نام درج کریں"></div>
+<div><label>سامان لانے / سائٹ جانے کی تاریخ</label><input id="vehicleDate" type="date"></div>
+<div><label>سائٹ کا نام</label><input id="vehicleSite" type="text" placeholder="مثلاً النور سائٹ"></div>
+<div><label>فی چکر کرایہ (ریال)</label><input id="vehicleRate" type="number" min="0" step="0.01" value="0"></div>
+<div><label>چکروں کی تعداد</label><input id="vehicleTrips" type="number" min="1" step="1" value="1"></div>
+</div>
+<div class="actions" style="margin-top:9px"><button type="button" onclick="setVehicleOneTrip()">ایک چکر</button><button type="button" onclick="saveVehicleTrip()">تاریخ اور سائٹ کا چکر محفوظ کریں</button><button type="button" class="secondary" onclick="clearVehicleCalc()">خالی کریں</button></div>
+<div class="summary" style="margin-top:10px">کل گاڑی کا کرایہ: <b id="vehicleTotal">0.00 ریال</b></div>
+<p class="note">ہر اندراج میں تاریخ، سائٹ، ڈرائیور اور چکروں کی تعداد محفوظ ہوگی۔ اندراجات نیچے دیکھے جا سکتے ہیں۔</p>
+<h3>گاڑی کے چکروں کا ریکارڈ</h3><div style="overflow:auto"><table><thead><tr><th>تاریخ</th><th>سائٹ</th><th>ڈرائیور</th><th>چکر</th><th>کل کرایہ</th><th>عمل</th></tr></thead><tbody id="vehicleLogRows"></tbody></table></div>
+</section></div>
+<div class="app-page" id="quotePage"><section class="card">
+<h2>مقاول کا حساب</h2><p class="note">یہاں سیلنگ، دیوار، مزدوری، سامان اور گاڑی کے اخراجات ملا کر آمدنی کے مقابلے میں فائدہ یا نقصان دیکھا جا سکتا ہے۔</p>
+<div class="grid">
+<div><label>عمومی ویسٹج (%) — الگ صفحات کے ریٹس استعمال ہوں گے</label><input id="waste" min="0" step=".1" type="number" value="5"/></div>
+<div><label>عمومی منافع (%) — الگ صفحات کے ریٹس استعمال ہوں گے</label><input id="profit" min="0" step=".1" type="number" value="0"/></div>
+<div><label>ٹیکس / VAT (%)</label><input id="taxRate" min="0" step=".1" type="number" value="15"/></div>
+<div style="grid-column:1/-1"><label>گاڑی کا کرایہ (ریال)</label><input id="transport" min="0" step=".01" type="number" value="0"/></div>
+</div>
+</section><section class="card">
+<h2>الگ اور مشترکہ کوٹیشن</h2><div class="grid"><div><label>گاہک سے طے شدہ کل رقم (ریال)</label><input id="contractIncome" type="number" min="0" step="0.01" value="0"></div></div><div class="summary"><b>ٹھیکدار کا اصل فائدہ / نقصان</b><div id="profitLossResult" class="big">0.00 ریال</div><p class="note">طے شدہ رقم میں سے سامان، مزدوری، ویسٹج، گاڑی اور دیگر درج شدہ اخراجات منہا کرکے نتیجہ دکھایا جائے گا۔</p></div><p class="note">سیلنگ اور دیوار کی قیمتیں الگ بھی دیکھی جا سکتی ہیں؛ آخر میں دونوں کا مشترکہ کوٹیشن بھی موجود ہے۔</p>
+<div class="summary"><b>صرف سیلنگ کی کوٹیشن</b><div id="ceilingQuoteTotal">0.00 ریال</div><button type="button" onclick="copyQuotePart('ceiling')">سیلنگ کوٹیشن کاپی کریں</button></div>
+<div class="summary"><b>صرف دیوار کی کوٹیشن</b><div id="wallQuoteTotal">0.00 ریال</div><button type="button" onclick="copyQuotePart('wall')">دیوار کوٹیشن کاپی کریں</button></div>
+<div class="summary"><b>سیلنگ + دیوار مشترکہ کوٹیشن</b><div id="combinedQuoteTotal">0.00 ریال</div><button type="button" onclick="copyQuotePart('combined')">مشترکہ کوٹیشن کاپی کریں</button></div>
+<h2>مکمل مشترکہ کوٹیشن کی تفصیل</h2>
+<h3>تمام سامان کی مکمل فہرست</h3><div style="overflow:auto"><table><thead><tr><th>سامان / تفصیل</th><th>اصل مقدار</th><th>کل مقدار</th><th>فی یونٹ ریٹ</th><th>کل ریال</th></tr></thead><tbody id="materials"></tbody></table></div>
+<div class="summary">
+<div>گاہک کو دینے والی کل کوٹیشن</div>
+<div class="big" id="grandTotal">0.00 ریال</div>
+<div>فی مربع میٹر: <b id="perSqm">0.00 ریال</b></div>
+</div>
+<div class="actions no-print" style="margin-top:14px">
+<button onclick="copyQuote()">کوٹیشن کاپی کریں</button>
+<button class="secondary" onclick="window.print()">پرنٹ / PDF بنائیں</button>
+<button class="secondary" onclick="resetAll()">ری سیٹ</button>
+</div>
+<p class="note">حساب کے مفروضے: بورڈ 1.2×2.4 میٹر (2.88 م²)، جسر/اومیگا/زاویہ 3 میٹر، مسمار 1000 عدد فی ڈبہ، پاسنر 100 عدد فی ڈبہ؛ دیوار کے مسمار 1000 عدد اور فاسنر 100 عدد فی ڈبہ، سیخ 3 میٹر۔ ابتدائی استعمال: جسر 2.5 میٹر/م²، اومیگا 2.5 میٹر/م²، مسمار 2 عدد/م²، پاسنر 10 عدد/م²۔ سیخ کی تعداد گرڈ پوائنٹس اور ڈراپ کے مطابق اندازاً نکالی گئی ہے۔</p>
+</section></div><div class="app-page" id="workersPage"><section class="card" id="managementForms">
+<h2>مزدور اور سائٹ / مالک کا ریکارڈ</h2>
+<div class="grid" id="projectForm">
+<div><label>مالک کا نام</label><input id="pOwner" placeholder="مالک کا نام"/></div><div><label>مالک موبائل</label><input id="pPhone" placeholder="05xxxxxxxx" type="tel"/><button class="secondary contact-btn" onclick="pickPhone('pPhone')" type="button">فون کانٹیکٹس سے منتخب کریں</button></div>
+<div><label>سائٹ / پروجیکٹ کا نام</label><input id="pSite" placeholder="سائٹ کا نام"/></div><div><label>مقام / پتہ</label><input id="pLocation" placeholder="علاقہ یا پتہ"/></div>
+<div><label>سائٹ / پروجیکٹ کی تصویر (اختیاری)</label><input accept="image/*" id="pPhoto" type="file"/></div>
+<div><label>عمارت / یونٹ نمبر</label><input id="pBuilding" placeholder="نمبر"/></div><div><label>شروع ہونے کی تاریخ</label><input id="pStart" type="date"/></div>
+<div><label>مکمل ہونے کی تاریخ</label><input id="pEnd" type="date"/></div><div><label>کل کوٹیشن (ریال)</label><input id="pQuote" min="0" type="number" value="0"/></div>
+<div><label>وصول شدہ رقم (ریال)</label><input id="pReceived" min="0" type="number" value="0"/></div><div><label>کام کی حالت</label><select id="pStatus"><option>جاری</option><option>مکمل</option><option>زیرِانتظار</option></select></div>
+<div style="grid-column:1/-1"><label>اس پروجیکٹ کے ساتھ مزدور منتخب کریں</label><div id="pWorkerNames" class="summary">کوئی مزدور منتخب نہیں</div><details><summary>مزدور منتخب کریں</summary><div id="pWorkers"></div></details></div>
+</div>
+<div class="grid">
+<div><label>مزدور کا نام</label><input id="wName" placeholder="نام"/></div><div><label>موبائل نمبر</label><input id="wPhone" placeholder="05xxxxxxxx" type="tel"/><button class="secondary contact-btn" onclick="pickPhone('wPhone')" type="button">فون کانٹیکٹس سے منتخب کریں</button></div>
+<div><label>روزانہ اجرت (ریال)</label><input id="wWage" min="0" type="number" value="0"/></div><div><label>مزدور کی تصویر (اختیاری)</label><input accept="image/*" id="wPhoto" type="file" style="display:none" onchange="document.getElementById('wPictureStatus').textContent=this.files.length?'✓ تصویر منتخب ہوگئی':''"/><input accept="image/*" capture="environment" id="wPhotoCamera" type="file" style="display:none" onchange="if(this.files.length){document.getElementById('wPhoto').files=this.files;document.getElementById('wPictureStatus').textContent='✓ تصویر منتخب ہوگئی';this.value=''}"/><button type="button" class="secondary" style="width:100%" onclick="const x=document.getElementById('wPictureOptions');x.hidden=!x.hidden">Picture</button><div id="wPictureOptions" hidden><button type="button" class="secondary" onclick="document.getElementById('wPhotoCamera').click()">📷 Camera</button> <button type="button" class="secondary" onclick="document.getElementById('wPhoto').click()">🖼️ Gallery</button></div><span id="wPictureStatus" class="note" aria-live="polite"></span></div>
+</div><div class="actions" style="margin-top:10px"><button onclick="addWorker()" type="button">مزدور محفوظ کریں</button></div>
+<hr style="border:0;border-top:1px solid #e0eee4;margin:18px 0"/>
+<div class="actions" style="margin-top:10px"><button onclick="addProject()" type="button">پروجیکٹ محفوظ کریں</button></div>
+</section><section class="card management-section"><h2>ڈیش بورڈ</h2><div class="grid">
+<div class="summary">کل پروجیکٹس<br/><b id="dProjects">0</b></div><div class="summary">کل کوٹیشن<br/><b id="dQuotes">0.00</b> ریال</div>
+<div class="summary">وصولی<br/><b id="dReceived">0.00</b> ریال</div><div class="summary">بقایا<br/><b id="dBalance">0.00</b> ریال</div>
+<div class="summary">کل مزدور<br/><b id="dWorkers">0</b></div><div class="summary">اس ماہ حاضریاں<br/><b id="dAttendance">0</b></div>
+</div></section><section class="card management-section"><h2>مزدوروں کے الگ پروفائل</h2><div id="workerList"></div></section><section class="card management-section"><h2>ماہانہ حاضری اور ادائیگی</h2>
+<div class="grid"><div><label>مہینہ</label><input id="attMonth" type="month"/></div></div>
+<section class="card"><h3>حاضری درج کریں</h3><div class="grid">
+<div><label>مزدور</label><select id="attWorker"></select></div><div><label>تاریخ</label><input id="attDate" type="date"/></div>
+<div><label>حاضری</label><select id="attType"><option value="1">حاضر</option><option value="0.5">آدھا دن</option><option value="0">غیر حاضر</option></select></div>
+<div><label>حاضری کا نوٹ</label><input id="attNote" placeholder="اختیاری"/></div></div>
+<div class="actions" style="margin-top:10px"><button onclick="saveAttendance()" type="button">حاضری محفوظ کریں</button><button class="secondary" type="button" onclick="openCorrection('attendance')">حاضری کی درستگی</button></div><div id="attendanceStatus" class="summary" style="margin-top:10px" aria-live="polite">مزدور اور تاریخ منتخب کریں؛ یہاں حاضری کی موجودہ حالت نظر آئے گی۔</div></section>
+<section class="card"><h3>ادائیگی درج کریں</h3><div class="grid">
+<div><label>مزدور</label><select id="payWorker"></select></div><div><label>ادائیگی کی تاریخ</label><input id="payDate" type="date"/></div>
+<div><label>اجرت کا مہینہ منتخب کریں</label><input id="payMonth" type="month" required></div><div><label>ادا شدہ رقم / پیشگی (ریال)</label><input id="payAmount" min="0" step=".01" type="number" value="0"/></div>
+<div><label>ادائیگی کا نوٹ</label><input id="payNote" placeholder="مثلاً ہفتہ وار ادائیگی"/></div></div>
+<div class="actions" style="margin-top:10px"><button onclick="savePayment()" type="button">صرف ادائیگی محفوظ کریں</button><button class="secondary" type="button" onclick="openCorrection('payment')">پیمنٹ کی درستگی</button><button class="secondary" onclick="savePaymentAndMessage()" type="button">ادائیگی محفوظ کریں اور واٹس ایپ رسید بھیجیں</button></div></section>
+<div class="summary" style="margin-top:14px"><h3 style="margin-top:0">تمام مزدوروں کا ماہانہ مشترکہ حساب</h3><div id="monthlyWorkerSummary" style="overflow:auto"></div></div>
+<div class="actions no-print" style="margin-top:12px"><button type="button" onclick="openAttendanceEntry()">✓ حاضری لگائیں</button></div><div id="attendanceTable" style="overflow:auto;margin-top:12px"></div></section><section class="card management-section"><h2>الگ پروجیکٹ پروفائلز</h2><div id="projectList"></div></section></div><div class="app-page" id="sitePage"><section class="card"><h2>سائٹ / مالک کا ریکارڈ</h2><div id="siteFormMount"></div></section><section class="card"><h2>الگ سائٹ اور پروجیکٹ پروفائلز</h2><div id="siteListMount"></div></section></div></div><script>
+window.APP_MODE=window.APP_MODE||'combined';
+const $=id=>document.getElementById(id);
+const STORE='quotation_manager_v1';
+let db=JSON.parse(localStorage.getItem(STORE)||'{"workers":[],"projects":[],"attendance":[]}');
+function persist(){localStorage.setItem(STORE,JSON.stringify(db));renderManager();}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function money(v){return (Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function readPhoto(file){return new Promise(resolve=>{if(!file)return resolve('');const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>resolve('');r.readAsDataURL(file)})}
+async function pickPhone(inputId){const field=$(inputId);if(navigator.contacts&&navigator.contacts.select){try{const people=await navigator.contacts.select(['tel'],{multiple:false});const tel=people?.[0]?.tel?.[0];if(tel)field.value=tel;else alert('کوئی نمبر منتخب نہیں کیا گیا')}catch(e){alert('کانٹیکٹس تک رسائی نہیں ملی۔ نمبر دستی طور پر درج کریں۔')}}else{alert('اس براؤزر میں کانٹیکٹس منتخب کرنے کی سہولت دستیاب نہیں۔ موبائل نمبر دستی طور پر درج کریں۔')}}
+async function addWorker(){const name=$('wName').value.trim();if(!name){alert('مزدور کا نام درج کریں');return}const photo=await readPhoto($('wPhoto').files[0]);db.workers.push({id:id(),name,phone:$('wPhone').value,wage:Number($('wWage').value)||0,photo});['wName','wPhone','wPhoto'].forEach(x=>$(x).value='');$('wWage').value=0;$('wPictureStatus').textContent='';$('wPictureOptions').hidden=true;persist()}
+async function addProject(){const site=$('pSite').value.trim();if(!site){alert('سائٹ / پروجیکٹ کا نام درج کریں');return}const workers=[...$('pWorkers').querySelectorAll('input:checked')].map(o=>o.value);const photo=await readPhoto($('pPhoto').files[0]);db.projects.push({id:id(),photo,owner:$('pOwner').value,phone:$('pPhone').value,site,location:$('pLocation').value,building:$('pBuilding').value,start:$('pStart').value,end:$('pEnd').value,quote:Number($('pQuote').value)||0,received:Number($('pReceived').value)||0,status:$('pStatus').value,workers});$('pWorkers').querySelectorAll('input:checked').forEach(o=>o.checked=false);persist();['pOwner','pPhone','pSite','pLocation','pPhoto','pBuilding','pStart','pEnd','pQuote','pReceived'].forEach(x=>$(x).value='')}
+function attendanceLabel(type){return Number(type)===1?'حاضر ✓':Number(type)===0.5?'آدھا دن ◐':'غیر حاضر ✕'}
+function updateAttendanceStatus(){const box=$('attendanceStatus');if(!box)return;const wid=$('attWorker').value,date=$('attDate').value,w=db.workers.find(x=>x.id===wid);if(!wid||!date){box.textContent='مزدور اور تاریخ منتخب کریں۔';return}const rec=db.attendance.find(a=>a.workerId===wid&&a.date===date&&a.kind!=='payment');box.textContent=rec?`${w?.name||'مزدور'} — ${date}: حاضری محفوظ ہے: ${attendanceLabel(rec.type)}`:`${w?.name||'مزدور'} — ${date}: ابھی حاضری درج نہیں ہوئی۔`;box.style.background=rec?'#e5f5e9':'#fff4df'}
+function openAttendanceEntry(){const field=$('attWorker');if(!field.options.length){alert('پہلے مزدور شامل کریں');return}const today=(()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)})();$('attDate').value=$('attMonth').value===today.slice(0,7)?today:($('attMonth').value||today.slice(0,7))+'-01';$('attType').value='1';updateAttendanceStatus();field.closest('section').scrollIntoView({behavior:'smooth',block:'start'});field.focus({preventScroll:true});}
+function saveAttendance(){const wid=$('attWorker').value,date=$('attDate').value;if(!wid||!date){alert('حاضری کے لیے مزدور اور تاریخ منتخب کریں');return}const existing=db.attendance.find(a=>a.workerId===wid&&a.date===date&&a.kind!=='payment');if(existing){existing.type=Number($('attType').value);existing.note=$('attNote').value;existing.kind='attendance'}else{db.attendance.push({id:id(),workerId:wid,date,type:Number($('attType').value),payment:0,note:$('attNote').value,kind:'attendance'})}$('attNote').value='';$('attMonth').value=date.slice(0,7);persist();$('attWorker').value=wid;updateAttendanceStatus();alert('حاضری محفوظ ہوگئی: '+attendanceLabel($('attType').value))}
+function saudiStamp(){const now=new Date();const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);const time=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit',hour12:true}).format(now);return {date,time}}
+function paymentMonth(a){return a.payMonth||a.date.slice(0,7)}
+function wageMonthName(m){const [y,n]=m.split("-");return (["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"][Number(n)-1]||m)+" "+y;}
+function savePayment(){const wid=$('payWorker').value,date=$('payDate').value,payMonth=$('payMonth').value,amount=Number($('payAmount').value)||0;if(!wid||!date||!payMonth||amount<=0){alert('ادائیگی کے لیے مزدور، تاریخ اور رقم درج کریں');return}db.attendance.push({id:id(),workerId:wid,date,payMonth,paymentTime:saudiStamp().time,type:0,payment:amount,note:$('payNote').value,kind:'payment'});$('payAmount').value=0;$('payNote').value='';persist()}
+function savePaymentAndMessage(){
+ const wid=$('payWorker').value,date=$('payDate').value,payMonth=$('payMonth').value,amount=Number($('payAmount').value)||0,note=$('payNote').value;
+ const w=db.workers.find(x=>x.id===wid);
+ if(!w||!date||!payMonth||amount<=0){alert('ادائیگی کے لیے مزدور، تاریخ اور درست رقم درج کریں');return}
+ db.attendance.push({id:id(),workerId:wid,date,payMonth,paymentTime:saudiStamp().time,type:0,payment:amount,note,kind:'payment'});persist();
+ const t=workerTotals(w,payMonth),stamp=saudiStamp();
+ const overpaid=Math.max(0,t.paid-t.earned);
+ const balanceLine=overpaid>0?`آپ منتخب مہینے کی مستحق اجرت سے ${money(overpaid)} ریال زیادہ وصول کر رہے ہیں۔ یہ اضافی رقم اگلے حساب میں آپ کی اجرت سے منہا کی جائے گی۔`:t.balance>0?`باقی اجرت: ${money(t.balance)} ریال۔ آپ کا باقی حساب ان شاء اللہ جلد ہی آپ کے حوالے کیا جائے گا۔`:`اس مہینے کا حساب برابر ہوگیا، کوئی بقایا نہیں ہے۔`;
+ const msg=`محترم ${respectfulName(w.name)}،\nآپ کو ${money(amount)} ریال ادا کیے گئے۔\nادائیگی کی تاریخ: ${date}\nادائیگی کا وقت: ${stamp.time} (سعودی وقت)\nتفصیل: ${note||'ادائیگی'}\nاجرت کا مہینہ: ${wageMonthName(payMonth)}\nحاضری: ${t.days} دن\nکل مستحق اجرت: ${money(t.earned)} ریال\nاس مہینے کی کل ادا شدہ رقم: ${money(t.paid)} ریال\n${balanceLine}\nبراہِ کرم وصولی کی تصدیق محفوظ رکھیں۔\nبراق ڈیکوریشن کی طرف سے آپ کا شکریہ۔`;
+ $('payAmount').value=0;$('payNote').value='';renderManager();openWhatsApp(w.phone,msg);
+}
+function recordOwnerCollection(pid){
+ const p=db.projects.find(x=>x.id===pid);if(!p)return;
+ const raw=prompt('آج کتنی رقم وصول ہوئی؟ (ریال)','0');if(raw===null)return;
+ const amount=Number(raw);if(!Number.isFinite(amount)||amount<=0){alert('درست وصولی کی رقم درج کریں');return}
+ p.received=(Number(p.received)||0)+amount;persist();
+ const balance=Math.max(0,Number(p.quote)-p.received),stamp=saudiStamp();
+ const msg=`محترم ${respectfulName(p.owner)}،\nالموقع: ${p.site}\nالمبلغ المستلم اليوم: ${money(amount)} ريال\nإجمالي المبلغ المستلم: ${money(p.received)} ريال\nالمبلغ المتبقي: ${money(balance)} ريال\nالتاريخ: ${stamp.date}\nالوقت: ${stamp.time} بتوقيت السعودية\nشكراً لثقتكم وتعاونكم.\nمع تحيات براق ديكوراشن، شكراً لكم.`;
+ renderManager();openWhatsApp(p.phone,msg);
+}
+function openCorrection(kind){
+ const month=$('attMonth').value;
+ const records=db.attendance.filter(a=>(kind==='payment'?a.kind==='payment'&&paymentMonth(a)===month:a.kind!=='payment'&&a.date.startsWith(month)));
+ let box=$('correctionPanel');if(box)box.remove();
+ box=document.createElement('section');box.id='correctionPanel';box.className='card';
+ const field=$(kind==='payment'?'payWorker':'attWorker');field.closest('section').after(box);
+ box.innerHTML=`<h3>${kind==='payment'?'پیمنٹ':'حاضری'} کی درستگی — ${esc(month)}</h3><div class="actions"><button type="button" class="secondary" onclick="this.closest('section').remove()">بند کریں</button></div><label>محفوظ اندراج منتخب کریں</label><select id="correctionRecord"></select><div id="correctionFields"></div>`;
+ const sel=$('correctionRecord');sel.add(new Option('اندراج منتخب کریں',''));
+ records.forEach((a,i)=>sel.add(new Option((db.workers.find(w=>w.id===a.workerId)?.name||'مزدور')+' — '+a.date+' — '+(kind==='payment'?money(a.payment)+' ریال':attendanceLabel(a.type)),String(i))));
+ if(!records.length)$('correctionFields').textContent='اس ماہ کوئی اندراج نہیں۔';
+ sel.onchange=()=>{const a=sel.value===''?null:records[Number(sel.value)];const f=$('correctionFields');f.innerHTML='';if(!a)return;
+ f.innerHTML=`<div class="grid"><div><label>مزدور</label><select id="correctionWorker"></select></div><div><label>تاریخ</label><input type="date" id="correctionDate"></div><div><label>${kind==='payment'?'رقم (ریال)':'حاضری'}</label>${kind==='payment'?'<input type="number" min="0.01" step=".01" id="correctionValue">':'<select id="correctionValue"><option value="1">حاضر</option><option value="0.5">آدھا دن</option><option value="0">غیر حاضر</option></select>'}</div>${kind==='payment'?'<div><label>اجرت کا مہینہ</label><input type="month" id="correctionPayMonth"></div>':''}<div><label>نوٹ</label><input id="correctionNote"></div></div><div class="actions" style="margin-top:8px"><button type="button" id="correctionSave">درستگی محفوظ کریں</button><button type="button" class="secondary" id="correctionDelete">غلط اندراج ختم کریں</button></div>`;
+ db.workers.forEach(w=>$('correctionWorker').add(new Option(w.name,w.id)));$('correctionWorker').value=a.workerId;$('correctionDate').value=a.date;$('correctionValue').value=kind==='payment'?a.payment:a.type;$('correctionNote').value=a.note||'';if(kind==='payment')$('correctionPayMonth').value=paymentMonth(a);
+ $('correctionSave').onclick=()=>{const workerId=$('correctionWorker').value,date=$('correctionDate').value,v=Number($('correctionValue').value),note=$('correctionNote').value,payMonth=kind==='payment'?$('correctionPayMonth').value:'';if((kind==='payment'&&!payMonth)||!workerId||!date||!Number.isFinite(v)||(kind==='payment'?v<=0:![0,.5,1].includes(v))){alert('درست معلومات درج کریں');return}if(!db.attendance.includes(a)){alert('اندراج موجود نہیں');return}if(kind==='attendance'&&db.attendance.some(b=>b!==a&&b.kind!=='payment'&&b.workerId===workerId&&b.date===date)){alert('اس مزدور کی اس تاریخ پر حاضری پہلے سے موجود ہے');return}if(!confirm('کیا یہ درستگی محفوظ کریں؟'))return;Object.assign(a,{workerId,date,note},kind==='payment'?{payment:v,payMonth}:{type:v});$('attMonth').value=kind==='payment'?payMonth:date.slice(0,7);persist();openCorrection(kind);};
+ $('correctionDelete').onclick=()=>{const i=db.attendance.indexOf(a);if(i<0||!confirm('کیا صرف یہ اندراج ختم کریں؟'))return;db.attendance.splice(i,1);persist();openCorrection(kind);};
+ };box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function workerTotals(w,month){const a=db.attendance.filter(x=>x.workerId===w.id&&(x.kind==='payment'?paymentMonth(x)===month:x.date.startsWith(month)));const days=a.reduce((s,x)=>s+(Number(x.type)||0),0),paid=a.reduce((s,x)=>s+(Number(x.payment)||0),0),earned=days*w.wage;return {days,paid,earned,balance:earned-paid}}
+function showProjectWorkerNames(){const selected=new Set([...$('pWorkers').querySelectorAll('input:checked')].map(o=>o.value));$('pWorkerNames').textContent=db.workers.filter(w=>selected.has(w.id)).map(w=>w.name).join('، ')||'کوئی مزدور منتخب نہیں';}
+function renderManager(){
+ const chosen=new Set([...$('pWorkers').querySelectorAll('input:checked')].map(o=>o.value)); $('pWorkers').innerHTML=db.workers.map(w=>`<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:auto" value="${esc(w.id)}" ${chosen.has(w.id)?'checked':''} onchange="showProjectWorkerNames()">${esc(w.name)}</label>`).join('');showProjectWorkerNames();$('attWorker').innerHTML=db.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');$('payWorker').innerHTML=db.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');
+ const month=$('attMonth')?.value||new Date().toISOString().slice(0,7);const current=db.attendance.filter(a=>a.date.startsWith(month));
+ const monthlyRows=db.workers.map(w=>({w,t:workerTotals(w,month)}));
+ const sumDays=monthlyRows.reduce((n,x)=>n+x.t.days,0),sumEarned=monthlyRows.reduce((n,x)=>n+x.t.earned,0),sumPaid=monthlyRows.reduce((n,x)=>n+x.t.paid,0),sumBalance=monthlyRows.reduce((n,x)=>n+x.t.balance,0);
+ $('monthlyWorkerSummary').innerHTML=`<table><thead><tr><th>مزدور</th><th>حاضری</th><th>مستحق اجرت</th><th>ادا شدہ</th><th>باقی</th></tr></thead><tbody>${monthlyRows.map(x=>`<tr><td>${esc(x.w.name)}</td><td>${x.t.days}</td><td>${money(x.t.earned)}</td><td>${money(x.t.paid)}</td><td>${money(x.t.balance)}</td></tr>`).join('')}</tbody><tfoot><tr><th>کل</th><th>${sumDays}</th><th>${money(sumEarned)}</th><th>${money(sumPaid)}</th><th>${money(sumBalance)}</th></tr></tfoot></table>`;
+
+ $('dProjects').textContent=db.projects.length;$('dQuotes').textContent=money(db.projects.reduce((s,p)=>s+p.quote,0));$('dReceived').textContent=money(db.projects.reduce((s,p)=>s+p.received,0));$('dBalance').textContent=money(db.projects.reduce((s,p)=>s+Math.max(0,p.quote-p.received),0));$('dWorkers').textContent=db.workers.length;$('dAttendance').textContent=current.reduce((s,a)=>s+a.type,0);
+ $('workerList').innerHTML=db.workers.map(w=>{const t=workerTotals(w,month);return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${w.photo?`<img src="${w.photo}" alt="مزدور کی تصویر" style="width:64px;height:64px;object-fit:cover;border-radius:50%">`:`<div class="profile-placeholder worker-placeholder" aria-label="مزدور پروفائل">👷</div>`}<div><b>${esc(w.name)}</b><div>${esc(w.phone||'')}</div><small>روزانہ اجرت: ${money(w.wage)} ریال</small></div></div><p>اس ماہ حاضری: ${t.days} دن | مستحق: ${money(t.earned)} | ادا شدہ: ${money(t.paid)} | بقایا: ${money(t.balance)} ریال</p><div class="actions"><button class="secondary" onclick="editWorker('${w.id}')">مزدور کی معلومات تبدیل کریں</button><button class="secondary" onclick="deleteWorker('${w.id}')">مزدور حذف کریں</button><button class="secondary" onclick="sendWorkerReceipt('${w.id}')">مزدور کو ادائیگی کی رسید</button></div></div>`}).join('')||'ابھی کوئی مزدور شامل نہیں';
+ $('projectList').innerHTML=db.projects.map(p=>`<div class="card">${p.photo?`<img src="${p.photo}" alt="سائٹ تصویر" style="width:100%;max-height:170px;object-fit:cover;border-radius:10px;margin-bottom:8px">`:`<div class="profile-placeholder site-placeholder" aria-label="سائٹ پروفائل">🏗️ <span>سائٹ / پروجیکٹ</span></div>`}<b>${esc(p.site)}</b> — ${esc(p.status)}<p>مالک: ${esc(p.owner)} (${esc(p.phone)})<br>مقام: ${esc(p.location)}<br>عمارت: ${esc(p.building)}<br>مدت: ${esc(p.start)} تا ${esc(p.end)}<br>کوٹیشن: ${money(p.quote)} | وصولی: ${money(p.received)} | بقایا: ${money(Math.max(0,p.quote-p.received))} ریال</p><div class="actions"><button class="secondary" onclick="editProject('${p.id}')">پروجیکٹ کی معلومات تبدیل کریں</button><button class="secondary" onclick="deleteProject('${p.id}')">پروجیکٹ حذف کریں</button><button class="secondary" onclick="sendOwnerReceipt('${p.id}')">مالک کو وصولی کی رسید</button><button class="secondary" onclick="recordOwnerCollection('${p.id}')">نئی وصولی درج کریں اور میسج کریں</button></div></div>`).join('')||'ابھی کوئی پروجیکٹ شامل نہیں';
+ renderAttendanceGrid(month,current);
+
+}
+function renderAttendanceGrid(month,current){
+ const box=$('attendanceTable'), previous=box.querySelector('select')?.value||'';
+ const project=db.projects.find(p=>p.id===previous);
+ const workers=project?db.workers.filter(w=>(project.workers||[]).includes(w.id)):db.workers;
+ const [year,m]=month.split('-').map(Number), days=new Date(year,m,0).getDate();
+ const dates=Array.from({length:days},(_,i)=>i+1);
+ box.innerHTML=`<h3>ماہانہ حاضری — ${esc(month)}</h3><label>پراجیکٹ<select id="attendanceProject" onchange="renderManager()"><option value="">تمام مزدور</option>${db.projects.map(p=>`<option value="${esc(p.id)}" ${p.id===previous?'selected':''}>${esc(p.site)}</option>`).join('')}</select></label><div style="overflow-x:auto;direction:ltr"><table class="attendance-grid"><thead><tr><th>مزدور</th>${dates.map(d=>`<th>${d}</th>`).join('')}<th>کل</th></tr></thead><tbody>${workers.map(w=>{let total=0;const cells=dates.map(d=>{const date=month+'-'+String(d).padStart(2,'0'), a=current.find(a=>a.workerId===w.id&&a.date===date&&a.kind!=='payment');const n=Number(a?.type||0);total+=n;return `<td class="${n===1?'present':''}">${a?(n===1?'✔':n===.5?'½':'✕'):''}</td>`}).join('');return `<tr><th dir="rtl">${esc(w.name)}</th>${cells}<th>${total}</th></tr>`}).join('')}</tbody></table></div>`;
+ const select=$('attWorker'), selected=select.value;select.innerHTML=workers.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('');if(workers.some(w=>w.id===selected))select.value=selected;updateAttendanceStatus();
+}
+function respectfulName(name){const n=String(name||'').trim();if(!n)return 'صاحب';return /صاحب\s*$/.test(n)?n:n+' صاحب'}
+function openWhatsApp(phone,message){let digits=String(phone||'').replace(/[^0-9]/g,'');if(digits.startsWith('00'))digits=digits.slice(2);if(digits.startsWith('0'))digits='966'+digits.slice(1);else if(digits.length===9&&digits.startsWith('5'))digits='966'+digits;if(!digits||digits.length<10){alert('درست موبائل نمبر درج کریں، مثال: 05xxxxxxxx');return}/* ہر سطر کو RTL نشان دیں تاکہ اردو/عربی اور اعداد صاف ترتیب میں نظر آئیں */const cleanMessage=String(message||'').replace(/\r/g,'').split('\n').map(line=>'\u200F'+line.trim()).join('\n');const url='https://wa.me/'+digits+'?text='+encodeURIComponent(cleanMessage);const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.style.display='none';document.body.appendChild(a);a.click();a.remove()}
+function sendOwnerReceipt(pid){
+ const p=db.projects.find(x=>x.id===pid);if(!p)return;
+ const balance=Math.max(0,Number(p.quote)-Number(p.received)),stamp=saudiStamp();
+ const msg=`محترم ${respectfulName(p.owner)}،\nالموقع: ${p.site}\nإجمالي عرض السعر: ${money(p.quote)} ريال\nإجمالي المبلغ المستلم: ${money(p.received)} ريال\nالمبلغ المتبقي: ${money(balance)} ريال\nالتاريخ: ${stamp.date}\nالوقت: ${stamp.time} بتوقيت السعودية\nشكراً لكم على ثقتكم وتعاونكم.\nمع تحيات براق ديكوراشن، شكراً لكم.`;
+ openWhatsApp(p.phone,msg);
+}
+function sendWorkerReceipt(wid){
+ const w=db.workers.find(x=>x.id===wid);if(!w)return;
+ const month=$('attMonth').value||new Date().toISOString().slice(0,7),t=workerTotals(w,month),stamp=saudiStamp();
+ const latest=db.attendance.filter(a=>a.workerId===wid&&a.kind==='payment'&&paymentMonth(a)===month).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ const overpaid=Math.max(0,t.paid-t.earned);
+ const balanceLine=overpaid>0?`اجرت سے زیادہ وصول شدہ رقم: ${money(overpaid)} ریال۔ یہ رقم اگلے حساب میں آپ کی اجرت سے منہا کی جائے گی۔`:t.balance>0?`باقی اجرت: ${money(t.balance)} ریال۔ آپ کا باقی حساب ان شاء اللہ جلد ہی آپ کے حوالے کیا جائے گا۔`:`اس مہینے کا حساب برابر ہوگیا، کوئی بقایا نہیں ہے۔`;
+ const msg=`محترم ${respectfulName(w.name)}،\nمہینہ: ${wageMonthName(month)}\nحاضری: ${t.days} دن\nکل مستحق اجرت: ${money(t.earned)} ریال\nکل ادا شدہ رقم: ${money(t.paid)} ریال${latest?'\nآخری ادائیگی: '+money(latest.payment)+' ریال، تاریخ: '+latest.date+'، ادائیگی کا وقت: '+(latest.paymentTime||'محفوظ نہیں')+' (سعودی وقت)':''}\n${balanceLine}\nپیغام کی تاریخ: ${stamp.date}\nوقت: ${stamp.time} (سعودی وقت)\nبراہِ کرم ادائیگی کی رسید محفوظ رکھیں۔\nبراق ڈیکوریشن کی طرف سے آپ کا شکریہ۔`;
+ openWhatsApp(w.phone,msg);
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function editWorker(wid){
+ const w=db.workers.find(x=>x.id===wid);if(!w)return;
+ const name=prompt('مزدور کا نام',w.name);if(name===null)return;
+ const phone=prompt('موبائل نمبر',w.phone||'');if(phone===null)return;
+ const wage=prompt('روزانہ اجرت (ریال)',String(w.wage));if(wage===null)return;
+ if(!name.trim()||!Number.isFinite(Number(wage))||Number(wage)<0){alert('درست نام اور اجرت درج کریں');return}
+ w.name=name.trim();w.phone=phone;w.wage=Number(wage);persist();
+}
+function editProject(pid){
+ const p=db.projects.find(x=>x.id===pid);if(!p)return;
+ const site=prompt('سائٹ / پروجیکٹ کا نام',p.site);if(site===null)return;
+ const owner=prompt('مالک کا نام',p.owner||'');if(owner===null)return;
+ const phone=prompt('مالک موبائل',p.phone||'');if(phone===null)return;
+ const quote=prompt('کل کوٹیشن (ریال)',String(p.quote));if(quote===null)return;
+ const received=prompt('وصول شدہ رقم (ریال)',String(p.received));if(received===null)return;
+ if(!site.trim()||![quote,received].every(v=>Number.isFinite(Number(v))&&Number(v)>=0)){alert('درست معلومات درج کریں');return}
+ p.site=site.trim();p.owner=owner;p.phone=phone;p.quote=Number(quote);p.received=Number(received);persist();
+}
+function deleteWorker(wid){if(!confirm('کیا مزدور کا پروفائل حذف کریں؟ متعلقہ حاضری ریکارڈ بھی ختم ہوگا۔'))return;db.workers=db.workers.filter(w=>w.id!==wid);db.attendance=db.attendance.filter(a=>a.workerId!==wid);persist()}
+function deleteProject(pid){if(!confirm('کیا یہ پروجیکٹ حذف کریں؟'))return;db.projects=db.projects.filter(p=>p.id!==pid);persist()}
+function buildBackupPayload(){return {db,calculator:[...document.querySelectorAll('#calculator input,#calculator select')].map(e=>({id:e.id,value:e.value,checked:e.checked})),calculatorState:localStorage.getItem('quotation_calc_state_v1'),vehicleState:localStorage.getItem('vehicle_calc_v1'),vehicleLogs:JSON.parse(localStorage.getItem('vehicle_trip_logs_v1')||'[]'),stockEntries:JSON.parse(localStorage.getItem('buraq_stock_entries_v1')||'[]'),createdAt:new Date().toISOString(),appVersion:'green-central-settings'};}
+function exportBackup(){try{const payload=buildBackupPayload();const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='quotation-manager-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(err){alert('بیک اَپ تیار نہیں ہو سکا۔ فون میں خالی جگہ چیک کریں۔')}}
+function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.db||!Array.isArray(x.db.workers)||!Array.isArray(x.db.projects)||!Array.isArray(x.db.attendance))throw Error();if(!confirm('موجودہ مزدور، حاضری اور پروجیکٹ ریکارڈ بیک اپ والے ریکارڈ سے تبدیل ہوں گے۔ جاری رکھیں؟'))return;db=x.db;persist();if(Array.isArray(x.calculator)){for(const f of x.calculator){const el=$(f.id);if(el){if(el.type==='radio')el.checked=!!f.checked;else if(f.value!==undefined)el.value=f.value}}}if(typeof x.calculatorState==='string'&&x.calculatorState){localStorage.setItem('quotation_calc_state_v1',x.calculatorState);restoreCalcState()}if(typeof x.vehicleState==='string'){localStorage.setItem('vehicle_calc_v1',x.vehicleState);restoreVehicleCalc()}if(Array.isArray(x.vehicleLogs)){localStorage.setItem('vehicle_trip_logs_v1',JSON.stringify(x.vehicleLogs));renderVehicleLogs()}if(Array.isArray(x.stockEntries)){localStorage.setItem('buraq_stock_entries_v1',JSON.stringify(x.stockEntries));renderStockEntries()}saveCalcState();calc();alert('بیک اَپ، مزدور، حاضری، پروجیکٹ اور دستیاب کیلکولیٹر سیٹنگز بحال ہوگئیں')}catch(_){alert('یہ درست بیک اپ فائل نہیں ہے')}finally{e.target.value=''}};r.readAsText(f)}
+$('attMonth').value=new Date().toISOString().slice(0,7);$('attDate').value=(()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)})();$('payDate').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());$('payMonth').value=$('attMonth').value;$('attMonth').addEventListener('change',()=>{$('payMonth').value=$('attMonth').value;renderManager();});$('attWorker').addEventListener('change',updateAttendanceStatus);$('attDate').addEventListener('change',updateAttendanceStatus);$('attType').addEventListener('change',updateAttendanceStatus);renderManager();updateAttendanceStatus();
+
+const num=id=>Math.max(0,Number($(id).value)||0);
+const ceil=n=>Math.ceil(n);
+const fmt=n=>(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let roomCounter=0;
+let wallCounter=0;
+function addWall(length="",height="") {
+ wallCounter++; const row=document.createElement("div"); row.className="wall-row grid"; row.style.cssText="padding:12px 0;border-bottom:1px solid #e8ebf1;align-items:end";
+ row.innerHTML=`<div><label>دیوار ${wallCounter} — لمبائی (میٹر)</label><input class="wall-length" type="number" min="0" step=".01" value="${length}" placeholder="مثلاً 5"></div><div><label>اونچائی (میٹر)</label><input class="wall-height" type="number" min="0" step=".01" value="${height}" placeholder="مثلاً 3"></div><div style="grid-column:1/-1;text-align:left"><button type="button" class="secondary" onclick="this.closest('.wall-row').remove();renumberWalls();calc()">یہ دیوار حذف کریں</button></div>`;
+ $("wallList").appendChild(row); row.querySelectorAll("input").forEach(el=>el.addEventListener("input",calc)); calc();
+}
+function renumberWalls(){document.querySelectorAll(".wall-row").forEach((r,i)=>r.querySelector("label").textContent=`دیوار ${i+1} — لمبائی (میٹر)`); wallCounter=document.querySelectorAll(".wall-row").length;}
+function addRoom(length='',width=''){
+ roomCounter++;
+ const row=document.createElement('div');
+ row.className='room-row grid';
+ row.style.cssText='padding:12px 0;border-bottom:1px solid #e8ebf1;align-items:end';
+ row.innerHTML=`<div><label>کمرہ ${roomCounter} — لمبائی (میٹر)</label><input class="room-length" type="number" min="0" step=".01" value="${length}" placeholder="مثلاً 4"></div>
+ <div><label>چوڑائی (میٹر)</label><input class="room-width" type="number" min="0" step=".01" value="${width}" placeholder="مثلاً 5"></div>
+ <div style="grid-column:1/-1;text-align:left"><button type="button" class="secondary" onclick="this.closest('.room-row').remove();renumberRooms();calc()">یہ کمرہ حذف کریں</button></div>`;
+ $('roomList').appendChild(row);
+ row.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+ calc();
+}
+function renumberRooms(){
+ document.querySelectorAll('.room-row').forEach((row,i)=>{
+  row.querySelector('label').textContent=`کمرہ ${i+1} — لمبائی (میٹر)`;
+ });
+ roomCounter=document.querySelectorAll('.room-row').length;
+}
+function calc(){
+ const mode=window.APP_MODE||'combined';
+ const roomData=[...document.querySelectorAll('.room-row')].map(row=>({
+  length:Math.max(0,Number(row.querySelector('.room-length').value)||0),
+  width:Math.max(0,Number(row.querySelector('.room-width').value)||0)
+ }));
+ const A=roomData.reduce((s,r)=>s+r.length*r.width,0);
+ const P=roomData.reduce((s,r)=>s+2*(r.length+r.width),0);
+ const drop=Math.max(1,num('drop'));
+ const board=document.querySelector('input[name="board"]:checked').value;
+ const rate=board==='hayat'?num('boardHayat'):board==='madi'?num('boardMadi'):num('boardGreen');
+ const ceilingWastePct=Math.max(0,num('ceilingWaste')),wallWastePct=Math.max(0,num('wallWaste'));
+ const x=Math.max(1,num('x')),y=Math.max(1,num('y'));
+ const boards=ceil(A/2.88);
+ const jaser=ceil(A*2.5/3),omega=ceil(A*2.5/3),angle=ceil(P/3);
+ const masmar=ceil(A*2/1000),fastener=ceil(A*10/100);
+ const points=roomData.reduce((sum,r)=>sum+(ceil(r.length*100/x)+1)*(ceil(r.width*100/y)+1),0);
+ const cuts=Math.max(1,Math.floor(300/drop)),rods=ceil(points/cuts);
+ const ceilingRows=[
+  ['سیلنگ بورڈ',boards,boards*rate,board==='hayat'?'boardHayat':board==='madi'?'boardMadi':'boardGreen'],
+  ['جسر 3 میٹر',jaser,jaser*num('jaser'),'jaser'],
+  ['اومیگا 3 میٹر',omega,omega*num('omega'),'omega'],
+  ['زاویہ 3 میٹر',angle,angle*num('angle'),'angle'],
+  ['سیلنگ مسمار (1000 عدد فی ڈبہ)',masmar,masmar*num('masmar'),'masmar'],
+  ['سیلنگ پاسنر (100 عدد فی ڈبہ)',fastener,fastener*num('fastener'),'fastener'],
+  ['سیخ 3 میٹر',rods,rods*num('rod'),'rod']
+ ];
+ // Drywall / partition estimate
+ const walls=[...document.querySelectorAll('.wall-row')].map(r=>({L:Math.max(0,Number(r.querySelector('.wall-length').value)||0),H:Math.max(0,Number(r.querySelector('.wall-height').value)||0)}));
+ const gross=walls.reduce((s,w)=>s+w.L*w.H,0);
+ const netArea=gross, sides=num('dwSides');
+ const dwBoards=ceil(netArea*sides/2.88), spacing=Math.max(1,num('dwSpacing'))/100;
+ const studPositions=walls.reduce((s,w)=>s+(w.L>0?Math.ceil(w.L/spacing)+1:0),0);
+ const studMeters=walls.reduce((s,w)=>s+(w.L>0?Math.ceil(w.L/spacing)+1:0)*w.H,0);
+ const studPieces=ceil(studMeters/Math.max(.1,num('dwStudLength')));
+ const runnerMeters=walls.reduce((s,w)=>s+2*w.L,0);
+ const runnerPieces=ceil(runnerMeters/Math.max(.1,num('dwRunnerLength')));
+ const dwScrewCount=ceil(netArea*sides*num('dwScrewsPerM2')), dwScrewBoxes=ceil(dwScrewCount/1000);
+ const dwFastCount=ceil(runnerMeters*num('dwFastPerM2')), dwFastBoxes=ceil(dwFastCount/100);
+ const dwBoardRate=$('dwBoard').value==='cement'?num('dwCementPrice'):num('dwGypsumPrice');
+ const drywallRows=[['دیوار '+($('dwBoard').value==='cement'?'سیمنٹ بورڈ':'جپسم بورڈ')+' (1.2×2.4)',dwBoards,dwBoards*dwBoardRate,$('dwBoard').value==='cement'?'dwCementPrice':'dwGypsumPrice'],
+ ['اسٹڈ کی کل لمبائی '+fmt(studMeters)+' میٹر (عمودی اسٹڈ '+studPositions+' عدد)',studPieces,studPieces*num('dwStudPrice'),'dwStudPrice'],
+ ['رنر کی کل لمبائی '+fmt(runnerMeters)+' میٹر (اوپر/نیچے)',runnerPieces,runnerPieces*num('dwRunnerPrice'),'dwRunnerPrice'],
+ ['دیوار کے مسمار '+dwScrewCount+' عدد (1000 عدد فی ڈبہ؛ ڈبے)',dwScrewBoxes,dwScrewBoxes*num('dwScrewPrice'),'dwScrewPrice'],
+ ['دیوار کے فاسٹنر '+dwFastCount+' عدد (100 عدد فی ڈبہ؛ ڈبے)',dwFastBoxes,dwFastBoxes*num('dwFastPrice'),'dwFastPrice']];
+ if($('dwQtyExplain')) $('dwQtyExplain').textContent=`کل رقبہ ${fmt(gross)} م²۔ `+walls.map((w,i)=>`دیوار ${i+1}: ${fmt(w.L)} میٹر × ${fmt(w.H)} میٹر`).join(' | ') + `۔ اسٹڈ فاصلہ ${fmt(spacing*100)} سینٹی میٹر؛ کل اسٹڈ ${studPositions} عدد / ${fmt(studMeters)} میٹر (${studPieces} پیس)، رنر ${fmt(runnerMeters)} میٹر (${runnerPieces} پیس)، مسمار ${dwScrewCount} عدد (${dwScrewBoxes} ڈبے)، فاسٹنر ${dwFastCount} عدد (${dwFastBoxes} ڈبے)۔`;
+ const rows=mode==='ceiling'?ceilingRows:mode==='wall'?drywallRows:[...ceilingRows,...drywallRows];
+ const taxPct=Math.max(0,num('taxRate'));
+ const applyWaste=(list,pct)=>list.map(r=>{const baseQty=Math.max(0,r[1]),unit=baseQty?r[2]/baseQty:0,finalQty=r[3]==='dwFastPrice'?Math.ceil(dwFastCount*(1+pct/100)/100):r[3]==='dwScrewPrice'?Math.ceil(dwScrewCount*(1+pct/100)/1000):Math.ceil(baseQty*(1+pct/100)),wasteQty=finalQty-baseQty;return {name:r[0],baseQty,wasteQty,finalQty,unit,total:finalQty*unit,rateId:r[3]||''};});
+ const cRows=applyWaste(ceilingRows,ceilingWastePct),wRows=applyWaste(drywallRows,wallWastePct);
+ const cMat=cRows.reduce((s,r)=>s+r.total,0),wMat=wRows.reduce((s,r)=>s+r.total,0);
+ const cBaseMat=ceilingRows.reduce((s,r)=>s+r[2],0),wBaseMat=drywallRows.reduce((s,r)=>s+r[2],0);
+ const cWaste=cMat-cBaseMat,wWaste=wMat-wBaseMat;
+ const cLabor=A*num('labor'),wLabor=netArea*num('dwLabor');
+ const ceilingTransport=Math.max(0,num('ceilingTransportManual'));
+ const wallTransport=Math.max(0,num('wallTransportManual'));
+ const transport=ceilingTransport+wallTransport;
+ const cTransport=ceilingTransport,wTransport=wallTransport;
+ const ceilingProfitPct=Math.max(0,num('ceilingProfit')),wallProfitPct=Math.max(0,num('wallProfit'));
+ const cBase=cMat+cLabor+cTransport,wBase=wMat+wLabor+wTransport;
+ const cProfit=cBase*ceilingProfitPct/100,wProfit=wBase*wallProfitPct/100;
+ const cTax=(cBase+cProfit)*taxPct/100,wTax=(wBase+wProfit)*taxPct/100;
+ const cTotal=cBase+cProfit+cTax,wTotal=wBase+wProfit+wTax;
+ const combinedBase=cMat+wMat+cLabor+wLabor+transport;
+ const combinedProfit=cProfit+wProfit;
+ const combinedTax=(combinedBase+combinedProfit)*taxPct/100;
+ const combinedTotal=combinedBase+combinedProfit+combinedTax;
+ window.quoteParts={ceiling:{total:cTotal,area:A,material:cMat,labor:cLabor,waste:cWaste,transport:cTransport,profit:cProfit,tax:cTax},wall:{total:wTotal,area:netArea,material:wMat,labor:wLabor,waste:wWaste,transport:wTransport,profit:wProfit,tax:wTax},combined:{total:combinedTotal,material:cMat+wMat,labor:cLabor+wLabor,waste:cWaste+wWaste,profit:combinedProfit,tax:combinedTax,transport:transport}};
+ const material=(mode==='ceiling'?cMat:mode==='wall'?wMat:cMat+wMat);
+ const labor=(mode==='ceiling'?cLabor:mode==='wall'?wLabor:cLabor+wLabor);
+ const wasteCost=(mode==='ceiling'?cWaste:mode==='wall'?wWaste:cWaste+wWaste);
+ const profit=(mode==='ceiling'?cProfit:mode==='wall'?wProfit:combinedProfit);
+ const tax=(mode==='ceiling'?cTax:mode==='wall'?wTax:combinedTax);
+ const total=(mode==='ceiling'?cTotal:mode==='wall'?wTotal:combinedTotal);
+ const billTransport=(mode==='ceiling'?cTransport:mode==='wall'?wTransport:transport);
+ const tableHtml=(list,wasteCost,laborCost,vehicleCost,profitCost,taxCost,totalCost)=>{
+  const body=list.map(r=>`<tr><td>${r.name}</td><td>${fmt(r.baseQty)}</td><td>${fmt(r.finalQty)}</td><td><input class="material-unit-price" type="number" min="0" step=".01" value="${r.unit.toFixed(2)}" data-rate-id="${r.rateId}" aria-label="فی یونٹ قیمت" style="width:72px;padding:4px"></td><td>${fmt(r.total)}</td></tr>`).join('');
+  return body+`<tr><th colspan="4">ویسٹج کی رقم (سامان میں شامل)</th><td>${fmt(wasteCost)}</td></tr><tr><th colspan="4">مزدوری</th><td>${fmt(laborCost)}</td></tr><tr><th colspan="4">گاڑی کا کرایہ</th><td>${fmt(vehicleCost)}</td></tr><tr><th colspan="4">مقاول کا فائدہ</th><td>${fmt(profitCost)}</td></tr><tr><th colspan="4">ٹیکس / VAT (${fmt(taxPct)}٪)</th><td>${fmt(taxCost)}</td></tr><tr><th colspan="4">کل کوٹیشن</th><th>${fmt(totalCost)} ریال</th></tr>`;
+ };
+ $('ceilingMaterials').innerHTML=tableHtml(cRows,cWaste,cLabor,cTransport,cProfit,cTax,cTotal);
+ $('drywallMaterials').innerHTML=tableHtml(wRows,wWaste,wLabor,wTransport,wProfit,wTax,wTotal);
+ $('materials').innerHTML=tableHtml(mode==='ceiling'?cRows:mode==='wall'?wRows:[...cRows,...wRows],wasteCost,labor,transport,profit,tax,total);
+ const cMaterialSum=cMat,wMaterialSum=wMat;
+ $('ceilingMaterialTotal').textContent=fmt(cMaterialSum)+' ریال';
+ $('drywallMaterialTotal').textContent=fmt(wMaterialSum)+' ریال';
+ if($('ceilingMaterialPerSqm'))$('ceilingMaterialPerSqm').textContent=fmt(A?cTotal/A:0)+' ریال';
+ if($('wallMaterialPerSqm'))$('wallMaterialPerSqm').textContent=fmt(netArea?wTotal/netArea:0)+' ریال';
+ $('dwGrossArea').textContent=fmt(gross)+' م²';
+ $('dwArea').textContent=fmt(netArea)+' م²';
+ if($('area'))$('area').textContent=fmt(mode==='wall'?0:A)+' م²';
+ const income=Math.max(0,num('contractIncome'));const netProfit=income-(material+labor+billTransport);if($('profitLossResult'))$('profitLossResult').textContent=(netProfit>=0?'فائدہ: ':'نقصان: ')+fmt(Math.abs(netProfit))+' ریال';
+ $('grandTotal').textContent=fmt(total)+' ریال';const billArea=mode==='ceiling'?A:mode==='wall'?netArea:A+netArea;$('perSqm').textContent=fmt(billArea?total/billArea:0)+' ریال';
+ window.quoteText=`${mode==='ceiling'?'سیلنگ':mode==='wall'?'دیوار':'سیلنگ اور دیوار'} کوٹیشن\nگاڑی ڈرائیور: ${$('vehicleDriver')?.value||'درج نہیں'}\nگاڑی کے چکر: ${Math.max(1,Number($('vehicleTrips')?.value)||1)} × ${fmt(num('vehicleRate'))} ریال = ${fmt(billTransport)} ریال\nسیلنگ رقبہ: ${fmt(mode==='wall'?0:A)} مربع میٹر\nدیوار خالص رقبہ: ${fmt(mode==='ceiling'?0:netArea)} مربع میٹر\nسامان (ویسٹج سمیت): ${fmt(material)} ریال\nویسٹج کی رقم: ${fmt(wasteCost)} ریال (سامان میں شامل)\nمزدوری: ${fmt(labor)} ریال\nگاڑی کا کرایہ: ${fmt(billTransport)} ریال\nمقاول کا فائدہ: ${fmt(profit)} ریال\nٹیکس / VAT (${fmt(taxPct)}٪): ${fmt(tax)} ریال\nکل کوٹیشن: ${fmt(total)} ریال\nفی مربع میٹر: ${fmt(billArea?total/billArea:0)} ریال`;
+ for(const [id,val] of [['ceilingQuoteTotal',cTotal],['wallQuoteTotal',wTotal],['combinedQuoteTotal',combinedTotal]])if($(id))$(id).textContent=fmt(val)+' ریال';
+
+}
+function copyQuotePart(type){const q=window.quoteParts?.[type];if(!q){alert('پہلے حساب مکمل کریں۔');return}const title=type==='ceiling'?'سیلنگ':type==='wall'?'دیوار':'سیلنگ اور دیوار مشترکہ';const text=`${title} کوٹیشن\nسامان: ${fmt(q.material||0)} ریال\nویسٹج: ${fmt(q.waste||0)} ریال\nمزدوری: ${fmt(q.labor||0)} ریال\nگاڑی: ${fmt(q.transport||0)} ریال\nمقاول کا فائدہ: ${fmt(q.profit||0)} ریال\nٹیکس / VAT: ${fmt(q.tax||0)} ریال\nکل کوٹیشن: ${fmt(q.total)} ریال`;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert('کوٹیشن کاپی ہوگئی')).catch(()=>fallbackCopy(text));else fallbackCopy(text)}
+function copyQuote(){
+ const t=window.quoteText||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>alert('کوٹیشن کاپی ہوگئی')).catch(()=>fallbackCopy(t));}else fallbackCopy(t);
+}
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();alert('کوٹیشن کاپی ہوگئی');}
+function resetAll(){if(!confirm('صرف کیلکولیٹر کی پیمائش اور ریٹس دوبارہ ابتدائی حالت میں کریں؟ مزدور اور پروجیکٹ ریکارڈ محفوظ رہیں گے۔'))return;localStorage.removeItem('quotation_calc_state_v1');location.reload();}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calc));
+document.addEventListener('change',e=>{const el=e.target;if(!el.classList?.contains('material-unit-price'))return;const id=el.dataset.rateId;if(!id)return;const source=$(id);if(source){source.value=el.value;calc();}});
+document.querySelectorAll('input[name="board"]').forEach(el=>el.addEventListener('change',calc));
+document.querySelectorAll('#dwSides,#dwBoard').forEach(el=>el.addEventListener('change',calc));
+// Calculator inputs and dynamic room/wall rows are auto-saved locally.
+function saveCalcState(){try{localStorage.setItem('quotation_calc_state_v1',JSON.stringify({fields:[...document.querySelectorAll('#calculator input,#calculator select')].map(e=>({id:e.id,value:e.value,checked:e.checked})),rooms:[...document.querySelectorAll('.room-row')].map(r=>[r.querySelector('.room-length').value,r.querySelector('.room-width').value]),walls:[...document.querySelectorAll('.wall-row')].map(r=>[r.querySelector('.wall-length').value,r.querySelector('.wall-height').value])}))}catch(e){}}
+function restoreCalcState(){try{const d=JSON.parse(localStorage.getItem('quotation_calc_state_v1')||'null');if(!d)return;for(const f of d.fields||[]){const e=$(f.id);if(e){if(e.type==='radio'){if(f.checked)e.checked=true}else if(f.value!==undefined)e.value=f.value}}if(d.rooms?.length){$('roomList').innerHTML='';roomCounter=0;d.rooms.forEach(v=>addRoom(v[0],v[1]))}if(d.walls?.length){$('wallList').innerHTML='';wallCounter=0;d.walls.forEach(v=>addWall(v[0],v[1]))}}catch(e){}}
+try{const savedTax=localStorage.getItem('buraq_tax_rate_v1');if(savedTax!==null&&$('taxRate'))$('taxRate').value=savedTax;if($('taxRate'))$('taxRate').addEventListener('input',()=>localStorage.setItem('buraq_tax_rate_v1',$('taxRate').value))}catch(e){}
+restoreCalcState();document.querySelectorAll('#calculator input,#calculator select').forEach(el=>{el.addEventListener('input',saveCalcState);el.addEventListener('change',saveCalcState)});
+const oldCalc=calc;calc=function(){oldCalc();saveCalcState()};
+if(!localStorage.getItem('quotation_calc_state_v1')){if((window.APP_MODE||'combined')!=='wall'){addRoom(4,5);addRoom(6,5)}if((window.APP_MODE||'combined')!=='ceiling'){addWall(4,3);addWall()}}else{calc();}
+
+function vehicleCalc(){const rate=Math.max(0,Number($('vehicleRate')?.value)||0),trips=Math.max(1,Math.floor(Number($('vehicleTrips')?.value)||1)),total=rate*trips;if($('vehicleTotal'))$('vehicleTotal').textContent=fmt(total)+' ریال';if($('transport'))$('transport').value=total.toFixed(2);localStorage.setItem('vehicle_calc_v1',JSON.stringify({driver:$('vehicleDriver')?.value||'',rate,trips,date:$('vehicleDate')?.value||'',site:$('vehicleSite')?.value||''}));if(typeof calc==='function')calc();}
+function setVehicleOneTrip(){if($('vehicleTrips'))$('vehicleTrips').value=1;vehicleCalc()}
+function clearVehicleCalc(){if($('vehicleDriver'))$('vehicleDriver').value='';if($('vehicleRate'))$('vehicleRate').value=0;if($('vehicleTrips'))$('vehicleTrips').value=1;if($('vehicleSite'))$('vehicleSite').value='';vehicleCalc()}
+function restoreVehicleCalc(){try{const v=JSON.parse(localStorage.getItem('vehicle_calc_v1')||'{}');if($('vehicleDriver'))$('vehicleDriver').value=v.driver||'';if($('vehicleRate'))$('vehicleRate').value=v.rate||0;if($('vehicleTrips'))$('vehicleTrips').value=v.trips||1;if($('vehicleDate'))$('vehicleDate').value=v.date||(()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)})();if($('vehicleSite'))$('vehicleSite').value=v.site||'';vehicleCalc()}catch(e){}}
+function getVehicleLogs(){try{return JSON.parse(localStorage.getItem('vehicle_trip_logs_v1')||'[]')}catch(e){return []}}
+function renderVehicleLogs(){const body=$('vehicleLogRows');if(!body)return;const rows=getVehicleLogs().slice().sort((a,b)=>b.date.localeCompare(a.date));body.innerHTML=rows.map((r,i)=>`<tr><td>${esc(r.date)}</td><td>${esc(r.site)}</td><td>${esc(r.driver||'')}</td><td>${r.trips}</td><td>${fmt(r.total)} ریال</td><td><button class="secondary" type="button" onclick="deleteVehicleLog('${r.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="6">ابھی کوئی چکر محفوظ نہیں</td></tr>'}
+function saveVehicleTrip(){const date=$('vehicleDate').value,site=$('vehicleSite').value.trim(),driver=$('vehicleDriver').value.trim(),rate=Math.max(0,Number($('vehicleRate').value)||0),trips=Math.max(1,Math.floor(Number($('vehicleTrips').value)||1));if(!date||!site){alert('براہِ کرم تاریخ اور سائٹ کا نام درج کریں۔');return}const logs=getVehicleLogs();logs.push({id:'v'+Date.now()+Math.random().toString(16).slice(2,6),date,site,driver,rate,trips,total:rate*trips});localStorage.setItem('vehicle_trip_logs_v1',JSON.stringify(logs));renderVehicleLogs();vehicleCalc();alert('گاڑی کا چکر تاریخ اور سائٹ کے ساتھ محفوظ ہوگیا۔')}
+function deleteVehicleLog(id){if(!confirm('کیا یہ گاڑی کا اندراج حذف کرنا چاہتے ہیں؟'))return;localStorage.setItem('vehicle_trip_logs_v1',JSON.stringify(getVehicleLogs().filter(x=>x.id!==id)));renderVehicleLogs()}
+['vehicleDriver','vehicleRate','vehicleTrips','vehicleDate','vehicleSite'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',vehicleCalc)});
+function showPage(id){document.querySelectorAll('.app-page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.page-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0);}
+function openSitePage(){showPage('sitePage');}
+function integrateMaterialPages(){const c=document.querySelector('#ceilingMaterialsPage #ceilingMaterialsBlock');const w=document.querySelector('#wallMaterialsPage #drywallMaterialsBlock');const cp=document.getElementById('ceilingPage');const wp=document.getElementById('wallPage');if(c&&cp){c.querySelector('button')?.remove();cp.appendChild(c);document.getElementById('ceilingMaterialsPage').style.display='none'}if(w&&wp){w.querySelector('button')?.remove();wp.appendChild(w);document.getElementById('wallMaterialsPage').style.display='none'}}
+function integrateSitePage(){const form=$('projectForm'),formMount=$('siteFormMount'),list=$('projectList'),listMount=$('siteListMount');if(form&&formMount){const saveBtn=[...document.querySelectorAll('button[onclick="addProject()"]')][0];formMount.appendChild(form);if(saveBtn)formMount.appendChild(saveBtn.closest('.actions')||saveBtn)}if(list&&listMount)listMount.appendChild(list)}
+function getStockEntries(){try{return JSON.parse(localStorage.getItem('buraq_stock_entries_v1')||'[]')}catch(e){return []}}
+function renderStockEntries(){const body=$('stockLogRows');if(!body)return;body.innerHTML=getStockEntries().slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.site)}</td><td>${esc(x.item)}</td><td>${fmt(x.qty)}</td><td>${fmt(x.qty*x.rate)} ریال</td><td><button class="secondary" type="button" onclick="deleteStockEntry('${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="6">ابھی کوئی سامان درج نہیں</td></tr>'}
+function saveStockEntry(){const date=$('stockDate')?.value||'',site=$('stockSite')?.value.trim()||'',item=$('stockItem')?.value.trim()||'',qty=Math.max(0,Number($('stockQty')?.value)||0),rate=Math.max(0,Number($('stockRate')?.value)||0);if(!date||!site||!item||qty<=0){alert('تاریخ، سائٹ، سامان اور درست مقدار درج کریں۔');return}const a=getStockEntries();a.push({id:'s'+Date.now(),date,site,item,qty,rate});localStorage.setItem('buraq_stock_entries_v1',JSON.stringify(a));renderStockEntries();$('stockItem').value='';$('stockQty').value='0';alert('سامان کا اندراج محفوظ ہوگیا۔')}
+function deleteStockEntry(id){if(!confirm('کیا یہ سامان کا اندراج حذف کرنا چاہتے ہیں؟'))return;localStorage.setItem('buraq_stock_entries_v1',JSON.stringify(getStockEntries().filter(x=>x.id!==id)));renderStockEntries()}
+document.addEventListener('DOMContentLoaded',()=>{integrateMaterialPages();integrateSitePage();document.querySelectorAll('.page-tab').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));showPage('ceilingPage');renderStockEntries();calc();const d=new Date();const today=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);if($('stockDate'))$('stockDate').value=today;});
+restoreVehicleCalc();if($('vehicleDate')&&!$('vehicleDate').value)$('vehicleDate').value=(()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)})();renderVehicleLogs();if($('googleClientId'))$('googleClientId').value=localStorage.getItem('google_drive_client_id_v1')||'';
+
+let googleDriveToken=null,googleTokenClient=null;
+function driveStatus(msg){const e=$('googleDriveStatus');if(e)e.textContent=msg;const old=$('googleAccountStatus');if(old)old.textContent=msg;}
+function saveGoogleClientId(){const id=($('googleClientId')?.value||'').trim();if(!id||!id.endsWith('.apps.googleusercontent.com')){alert('درست Google OAuth Web Client ID درج کریں۔');return}localStorage.setItem('google_drive_client_id_v1',id);driveStatus('Client ID محفوظ ہوگئی۔ اب Google اکاؤنٹ سے منسلک کریں۔')}
+function loadGoogleIdentity(){return new Promise((resolve,reject)=>{if(window.google?.accounts?.oauth2){resolve();return}const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=resolve;sc.onerror=()=>reject(Error('Google سائن اِن لائبریری لوڈ نہیں ہوئی؛ انٹرنیٹ چیک کریں۔'));document.head.appendChild(sc)})}
+async function googleDriveSignIn(){try{const clientId=localStorage.getItem('google_drive_client_id_v1')||($('googleClientId')?.value||'').trim();if(!clientId){driveStatus('پہلے Google OAuth Web Client ID درج کرکے محفوظ کریں۔');return}await loadGoogleIdentity();googleTokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:'https://www.googleapis.com/auth/drive.appdata',callback:(resp)=>{if(resp.error){driveStatus('Google اجازت نہیں ملی: '+resp.error);return}googleDriveToken=resp.access_token;driveStatus('Google اکاؤنٹ منسلک ہوگیا۔ اب Drive بیک اَپ یا بحالی کر سکتے ہیں۔')}});googleTokenClient.requestAccessToken({prompt:'consent'})}catch(e){driveStatus(e.message||'Google سائن اِن مکمل نہیں ہوا۔')}}
+async function ensureDriveToken(){if(googleDriveToken)return googleDriveToken;await googleDriveSignIn();if(!googleDriveToken)throw Error('پہلے Google اکاؤنٹ سے سائن اِن کریں، پھر دوبارہ کوشش کریں۔');return googleDriveToken}
+async function googleDriveBackup(){try{const token=await ensureDriveToken();const payload=JSON.stringify(buildBackupPayload());const meta={name:'BuraqDecor-backup.json',mimeType:'application/json',parents:['appDataFolder']};const boundary='buraq_backup_boundary';const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+payload+'\r\n--'+boundary+'--';const list=await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27BuraqDecor-backup.json%27%20and%20trashed%3Dfalse&fields=files(id,name)",{headers:{Authorization:'Bearer '+token}});if(!list.ok)throw Error('Drive فائل تلاش نہیں ہوسکی: '+list.status);const found=await list.json();const existing=found.files?.[0];const url=existing?'https://www.googleapis.com/upload/drive/v3/files/'+existing.id+'?uploadType=multipart':'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';const res=await fetch(url,{method:existing?'PATCH':'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'multipart/related; boundary='+boundary},body});if(!res.ok)throw Error('Drive بیک اَپ ناکام: '+res.status+' '+(await res.text()).slice(0,250));driveStatus('بیک اَپ کامیابی سے Google Drive کے نجی App Data میں محفوظ ہوگیا۔')}catch(e){driveStatus(e.message||'Drive بیک اَپ نہیں ہو سکا۔')}}
+async function googleDriveRestore(){try{const token=await ensureDriveToken();const list=await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27BuraqDecor-backup.json%27%20and%20trashed%3Dfalse&fields=files(id,name,modifiedTime)",{headers:{Authorization:'Bearer '+token}});if(!list.ok)throw Error('Drive ریکارڈ نہیں پڑھا جا سکا: '+list.status);const found=await list.json();if(!found.files?.length){driveStatus('Google Drive میں ابھی کوئی بیک اَپ موجود نہیں۔');return}if(!confirm('Google Drive والا بیک اَپ موجودہ مزدور، حاضری، پروجیکٹ اور حساب کے ریکارڈ کی جگہ لے گا۔ پہلے موجودہ ڈیٹا کا بیک اَپ ڈاؤن لوڈ کرلیں۔ کیا بحال کریں؟'))return;const res=await fetch('https://www.googleapis.com/drive/v3/files/'+found.files[0].id+'?alt=media',{headers:{Authorization:'Bearer '+token}});if(!res.ok)throw Error('بیک اَپ ڈاؤن لوڈ نہیں ہوا: '+res.status);const x=await res.json();if(!x.db||!Array.isArray(x.db.workers)||!Array.isArray(x.db.projects)||!Array.isArray(x.db.attendance))throw Error('Drive میں موجود فائل درست بیک اَپ نہیں ہے۔');db=x.db;persist();if(typeof x.calculatorState==='string'){localStorage.setItem('quotation_calc_state_v1',x.calculatorState);restoreCalcState()}if(typeof x.vehicleState==='string'){localStorage.setItem('vehicle_calc_v1',x.vehicleState);restoreVehicleCalc()}if(Array.isArray(x.vehicleLogs)){localStorage.setItem('vehicle_trip_logs_v1',JSON.stringify(x.vehicleLogs));renderVehicleLogs()}if(Array.isArray(x.stockEntries)){localStorage.setItem('buraq_stock_entries_v1',JSON.stringify(x.stockEntries));renderStockEntries()}if(Array.isArray(x.calculator)){for(const f of x.calculator){const el=$(f.id);if(el){if(el.type==='radio')el.checked=!!f.checked;else if(f.value!==undefined)el.value=f.value}}}calc();renderManager();driveStatus('Google Drive سے پرانا ڈیٹا کامیابی سے واپس آگیا۔')}catch(e){driveStatus(e.message||'Drive سے بحالی ناکام ہوئی۔')}}
+function googleAccountSetup(){googleDriveSignIn()}function toggleSettings(open){const p=document.getElementById('settingsPanel');if(p)p.classList.toggle('open',!!open)}
+function prepareSystemUpdate(e){const f=e.target.files&&e.target.files[0];if(!f)return;const msg=document.getElementById('updateMessage');const reader=new FileReader();reader.onload=()=>{const html=String(reader.result||'');if(!/<\s*html[\s>]/i.test(html)||!/<\s*body[\s>]/i.test(html)){msg.textContent='یہ درست HTML اپڈیٹ فائل نہیں ہے۔';e.target.value='';return}if(!confirm('اپڈیٹ سے پہلے موجودہ ڈیٹا کا بیک اَپ ڈاؤن لوڈ کیا جائے گا۔ نئی HTML فائل الگ محفوظ کرکے کھولنی ہوگی؛ براؤزر موجودہ فائل کو خود سے اووررائٹ نہیں کر سکتا۔ جاری رکھیں؟')){e.target.value='';return}exportBackup();const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=f.name||'quotation-manager-update.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);msg.textContent='اپڈیٹ فائل ڈاؤن لوڈ کے لیے تیار ہے۔ اسے محفوظ کریں، پھر نئی فائل کھولیں اور ضرورت پڑنے پر بیک اَپ بحال کریں۔';e.target.value=''};reader.onerror=()=>{msg.textContent='فائل پڑھی نہیں جا سکی۔ دوبارہ کوشش کریں۔';e.target.value=''};reader.readAsText(f)}
+</script></body>
+</html>
