@@ -177,7 +177,12 @@ th,td{padding:5px 3px;overflow-wrap:anywhere;word-break:break-word}
 #siteFormMount > .actions{margin-top:5px!important;gap:4px!important}
 #siteFormMount > .actions button{font-size:11px!important;padding:5px 7px!important}
 </style>
-</head>
+</head><script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .catch(console.error);
+}
+</script>
 <body>
 <div class="wrap">
 <h1 class="home-title">کوٹیشن اور منجمنٹ سسٹم</h1>
