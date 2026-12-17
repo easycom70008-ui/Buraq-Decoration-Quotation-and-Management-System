@@ -544,7 +544,7 @@ function calc(){
  const roomData=[...document.querySelectorAll('.room-row')].map(row=>({
   length:Math.max(0,Number(row.querySelector('.room-length').value)||0),
   width:Math.max(0,Number(row.querySelector('.room-width').value)||0)
- }));
+ })).filter(r=>r.length>0&&r.width>0);
  const A=roomData.reduce((s,r)=>s+r.length*r.width,0);
  const P=roomData.reduce((s,r)=>s+2*(r.length+r.width),0);
  const drop=Math.max(1,num('drop'));
@@ -568,7 +568,7 @@ function calc(){
   ['سیخ 3 میٹر',rods,rods*num('rod'),'rod']
  ];
  // Drywall / partition estimate
- const walls=[...document.querySelectorAll('.wall-row')].map(r=>({L:Math.max(0,Number(r.querySelector('.wall-length').value)||0),H:Math.max(0,Number(r.querySelector('.wall-height').value)||0)}));
+ const walls=[...document.querySelectorAll('.wall-row')].map(r=>({L:Math.max(0,Number(r.querySelector('.wall-length').value)||0),H:Math.max(0,Number(r.querySelector('.wall-height').value)||0)})).filter(w=>w.L>0&&w.H>0);
  const gross=walls.reduce((s,w)=>s+w.L*w.H,0);
  const netArea=gross, sides=num('dwSides');
  const dwBoards=ceil(netArea*sides/2.88), spacing=Math.max(1,num('dwSpacing'))/100;
@@ -594,8 +594,8 @@ function calc(){
  const cBaseMat=ceilingRows.reduce((s,r)=>s+r[2],0),wBaseMat=drywallRows.reduce((s,r)=>s+r[2],0);
  const cWaste=cMat-cBaseMat,wWaste=wMat-wBaseMat;
  const cLabor=A*num('labor'),wLabor=netArea*num('dwLabor');
- const ceilingTransport=Math.max(0,num('ceilingTransportManual'));
- const wallTransport=Math.max(0,num('wallTransportManual'));
+ const ceilingTransport=A>0?Math.max(0,num('ceilingTransportManual')):0;
+ const wallTransport=netArea>0?Math.max(0,num('wallTransportManual')):0;
  const transport=ceilingTransport+wallTransport;
  const cTransport=ceilingTransport,wTransport=wallTransport;
  const ceilingProfitPct=Math.max(0,num('ceilingProfit')),wallProfitPct=Math.max(0,num('wallProfit'));
