@@ -1,9 +1,9 @@
-const CACHE = "buraq-offline-v1";
+const CACHE = "buraq-offline-v2";
 const HOME = new URL("./index.html", self.location).href;
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.add(HOME))
+    caches.open(CACHE).then(cache => cache.addAll([HOME, new URL("./manifest.webmanifest", self.location).href, new URL("./buraq-icon.png?v=2", self.location).href]))
   );
   self.skipWaiting();
 });
@@ -26,7 +26,7 @@ self.addEventListener("fetch", event => {
       }
       return response;
     }).catch(async () => {
-      return await caches.match(event.request)
+      return await caches.open(CACHE).then(cache => cache.match(event.request)) || await caches.match(event.request)
         || (event.request.mode === "navigate"
           ? await caches.match(HOME)
           : Response.error());
