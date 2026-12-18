@@ -463,7 +463,7 @@ if ('serviceWorker' in navigator) {
 </div></section><section class="card management-section"><h2>مزدوروں کے الگ پروفائل</h2><div id="workerList"></div></section><section class="card management-section"><h2>ماہانہ حاضری اور ادائیگی</h2>
 <div class="grid"><div><label>مہینہ</label><input id="attMonth" type="month"/></div></div>
 <section class="card"><h3>حاضری درج کریں</h3><div class="grid">
-<div><label>مزدور</label><select id="attWorker"></select></div><div><label>تاریخ</label><input id="attDate" type="date"/></div>
+<div><label>مزدور</label><select id="attWorker"></select></div><div class="bd-att-date"><label for="attDate">تاریخ <button type="button" id="attCalendar" aria-label="کیلنڈر کھولیں" onclick="document.getElementById('attDate').showPicker?.()">📅</button></label><div class="bd-att-date-field"><output id="attDateDisplay" aria-hidden="true"></output><input id="attDate" type="date" aria-label="حاضری کی تاریخ"/></div></div>
 <div><label>حاضری</label><select id="attType"><option value="1">حاضر</option><option value="0.5">آدھا دن</option><option value="0">غیر حاضر</option></select></div>
 <div><label>حاضری کا نوٹ</label><input id="attNote" placeholder="اختیاری"/></div></div>
 <div class="actions" style="margin-top:10px"><button onclick="saveAttendance()" type="button">حاضری محفوظ کریں</button><button class="secondary" type="button" onclick="openCorrection('attendance')">حاضری کی درستگی</button></div><div id="attendanceStatus" class="summary" style="margin-top:10px" aria-live="polite">مزدور اور تاریخ منتخب کریں؛ یہاں حاضری کی موجودہ حالت نظر آئے گی۔</div></section>
@@ -957,5 +957,13 @@ setInterval(driveAutoTick,5000);window.addEventListener('online',()=>{driveNextT
 #projectList#projectList .bd-grid .bd-empty{display:inline-block!important;width:12px!important;height:12px!important;border:1px solid #b7c8b9!important;border-radius:3px!important;background:transparent!important}
 #attendanceTable#attendanceTable .attendance-grid tbody td:empty::after{content:"";display:inline-block;width:12px;height:12px;border:1px solid #b7c8b9;border-radius:3px;vertical-align:middle}
 #attendanceTable#attendanceTable .attendance-grid tbody tr>*:last-child,#projectList#projectList .bd-grid tbody tr>*:nth-last-child(2){background:#e9f0e5!important;color:#174d35!important;font-weight:bold!important}
-</style></body>
+</style><style>
+.bd-att-date label{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#attCalendar{padding:0!important;min-height:0!important;width:28px!important;height:28px!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:18px!important}
+.bd-att-date-field{position:relative;min-width:0}
+#attDate{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer;z-index:1}
+#attDateDisplay{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #bdd9ca;border-radius:12px;background:#f7fcf9;color:#104c3b;font-size:clamp(13px,4.2vw,20px);direction:ltr;white-space:nowrap;box-sizing:border-box}
+</style><script>
+(function(){const d=document.getElementById('attDate'),o=document.getElementById('attDateDisplay');if(!d||!o)return;function sync(){const p=d.value.split('-');o.textContent=p.length===3?p.reverse().join('/'):'—';}d.addEventListener('input',sync);d.addEventListener('change',sync);const descriptor=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');Object.defineProperty(d,'value',{configurable:true,get(){return descriptor.get.call(this)},set(v){descriptor.set.call(this,v);sync();}});sync();})();
+</script></body>
 </html>
