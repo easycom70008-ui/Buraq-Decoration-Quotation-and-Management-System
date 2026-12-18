@@ -1122,7 +1122,7 @@ async function bdBillImage(input){if(!input.files[0])return;const v=++bdBillVers
 function bdBillParse(t){let total=null,rank=0;for(const line of t.replace(/[۰-۹٠-٩]/g,x=>String(x.charCodeAt(0)-(x.charCodeAt(0)>=1776?1776:1632))).replace(/٫/g,'.').replace(/٬/g,',').split(/\n/)){const strong=/grand\s*total|amount due|total\s*(?:incl|with)|المبلغ المستحق|الإجمالي النهائي|الاجمالي النهائي|شامل/i.test(line);if(!strong&&/subtotal|sub total|without|excluding|قبل/i.test(line))continue;if(!strong&&/الضريبة|vat|tax/i.test(line)&&!/\btotal\b|الإجمالي|الاجمالي|المجموع/i.test(line))continue;if(!strong&&!/\btotal\b|الإجمالي|الاجمالي|المجموع/i.test(line))continue;const vals=line.match(/\d[\d,]*\.\d{2}\b/g)||[];const p=strong?3:2;const nums=vals.map(x=>Math.round(Number(x.replace(/,/g,''))*100));let candidate=null,score=p;if(nums.length===1&&!(!strong&&/vat|tax|الضريبة/i.test(line)))candidate=nums[0];else if(nums.length===3){for(let j=0;j<3;j++){const others=nums.filter((_,i)=>i!==j);if(nums[j]>0&&Math.abs(others[0]+others[1]-nums[j])<=1){candidate=nums[j];score=4;break;}}}if(candidate!==null&&candidate>0&&score>=rank){total=candidate/100;rank=score;}}return {total,rank};}
 async function bdBillOCR(v,photo){
 const e=k=>document.getElementById('bdBill'+k);let worker,expired=false;const active=()=>v===bdBillVersion&&!expired&&e('Dialog').open;
-const timer=setTimeout(()=>{expired=true;if(v===bdBillVersion&&e('Dialog').open)e('Status').textContent='رقم نہیں پڑھی گئی؛ خود درج کریں۔';if(worker)worker.terminate().catch(()=>{});},90000);
+const timer=setTimeout(()=>{expired=true;if(v===bdBillVersion&&e('Dialog').open)e('Status').textContent='رقم نہیں پڑھی گئی؛ خود درج کریں۔';if(worker)worker.terminate().catch(()=>{});},150000);
 try{
 if(!window.Tesseract)await new Promise((ok,fail)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=fail;document.head.append(s)});
 if(!active())return;
@@ -1130,21 +1130,12 @@ worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(active()&&m.status===
 if(!active())return;
 const img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=photo});
 let best={total:null,rank:0};
-function arithmetic(text){const lines=text.replace(/[۰-۹٠-٩]/g,x=>String(x.charCodeAt(0)-(x.charCodeAt(0)>=1776?1776:1632))).split(/\n/);for(const line of lines){const nums=(line.match(/\d[\d,]*\.\d{2}\b/g)||[]).map(x=>Math.round(Number(x.replace(/,/g,''))*100));if(nums.length!==3)continue;const [a,b,c]=nums;if(a>0&&b>0&&Math.abs(a+b-c)<=1&&Math.abs(Math.round(a*.15)-b)<=2)return {total:c/100,rank:5};}return {total:null,rank:0};}
-for(const angle of (img.width>img.height?[90,270,0]:[0,180,90,270])){
-if(!active())return;
-const cv=document.createElement('canvas'),swap=angle%180!==0;cv.width=swap?img.height:img.width;cv.height=swap?img.width:img.height;const ctx=cv.getContext('2d');ctx.translate(cv.width/2,cv.height/2);ctx.rotate(angle*Math.PI/180);ctx.drawImage(img,-img.width/2,-img.height/2);
-for(const region of [[0,.35,1,.30],[0,.48,1,.32],[0,.25,1,.55],[0,0,1,1]]){
-if(!active())return;
-const [x,y,w,h]=region, crop=document.createElement('canvas');const zoom=Math.max(1,Math.min(2,3200/(cv.width*w)));crop.width=Math.round(cv.width*w*zoom);crop.height=Math.round(cv.height*h*zoom);const cx=crop.getContext('2d');cx.filter='grayscale(1) contrast(1.55)';cx.drawImage(cv,Math.round(cv.width*x),Math.round(cv.height*y),crop.width,crop.height,0,0,crop.width,crop.height);
-await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});const res=await worker.recognize(crop);if(!active())return;
-const p=bdBillParse(res.data.text),q=arithmetic(res.data.text),candidate=q.rank>p.rank?q:p;if(candidate.rank>best.rank)best=candidate;
-if(best.rank>=4)break;
+function inspect(t){const p=bdBillParse(t);if(p.rank>best.rank)best=p;const lines=t.replace(/[,،](?=\d{3}\b)/g,'').split(/\n/);for(const line of lines){const ns=(line.match(/\d+\.\d{2}\b/g)||[]).map(x=>Math.round(Number(x)*100));for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++)for(let k=j+1;k<ns.length;k++){const [a,b,c]=[ns[i],ns[j],ns[k]].sort((a,b)=>a-b);if(a>0&&Math.abs(a+b-c)<=2&&Math.abs(Math.round(b*.15)-a)<=2)best={total:c/100,rank:5};}}}
+for(const [x,y,w,h,mode,contrast] of [[0,0,1,1,'11',1.2],[.25,.20,.75,.55,'11',1.5],[0,.25,1,.45,'6',1.8],[.25,.45,.75,.55,'11',1.5],[0,0,1,1,'6',1.6],[0,.15,1,.65,'11',1]]){
+if(!active())return;const crop=document.createElement('canvas'),zoom=Math.min(3,3600/(img.width*w));crop.width=Math.max(1,Math.round(img.width*w*zoom));crop.height=Math.max(1,Math.round(img.height*h*zoom));const cx=crop.getContext('2d');cx.filter='grayscale(1) contrast('+contrast+')';cx.drawImage(img,img.width*x,img.height*y,img.width*w,img.height*h,0,0,crop.width,crop.height);
+await worker.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});const res=await worker.recognize(crop);if(!active())return;inspect(res.data.text);if(best.rank>=4)break;
 }
-if(best.rank>=3)break;
-}
-if(!active())return;
-if(best.rank>=2&&best.total!==null){if(!e('Total').value)e('Total').value=best.total.toFixed(2);e('Status').textContent='کل رقم اصل بل سے تصدیق کریں۔';}else e('Status').textContent='کل رقم یقینی طور پر نہیں پڑھی گئی؛ خود درج کریں۔';
+if(!active())return;if(best.rank>=2&&best.total!==null){if(!e('Total').value)e('Total').value=best.total.toFixed(2);e('Status').textContent='کل رقم اصل بل سے تصدیق کریں۔';}else e('Status').textContent='کل رقم یقینی طور پر نہیں پڑھی گئی؛ خود درج کریں۔';
 }catch(err){if(active())e('Status').textContent='اسکینر لوڈ نہیں ہوا؛ انٹرنیٹ چیک کریں یا رقم خود درج کریں۔';}finally{clearTimeout(timer);if(worker)try{await worker.terminate()}catch(err){}}
 }
 function bdBillSave(){const e=k=>document.getElementById('bdBill'+k),project=e('Project').value,date=e('Date').value,total=Math.round(Number(e('Total').value)*100)/100;if(!bdBillPhoto||!db.projects.some(p=>String(p.id)===project)||!date||!Number.isFinite(total)||total<=0){alert('تصویر، پروجیکٹ اور درست رقم درج کریں۔');return;}if(!confirm('بل کی کل رقم '+money(total)+' ریال منتخب پروجیکٹ میں شامل کریں؟'))return;const b=bizData();const row={id:id(),project,kind:'purchase',amount:total,name:'دکاندار کا بل',note:'تصویری بل',date,photo:bdBillPhoto,item:'تصویری بل',qty:1,rate:total};b.entries.push(row);try{persist()}catch(err){b.entries=b.entries.filter(x=>x.id!==row.id);alert('محفوظ نہیں ہوا؛ فون کی اسٹوریج چیک کریں۔');return;}bdBillVersion++;bdBillPhoto='';e('Dialog').close();bdAccountRender();bdLiveRender();alert('بل اور رقم پروجیکٹ میں محفوظ ہوگئے۔');}
