@@ -1,9 +1,9 @@
-const CACHE = "buraq-offline-v2";
+const CACHE = "buraq-offline-v3";
 const HOME = new URL("./index.html", self.location).href;
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll([HOME, new URL("./manifest.webmanifest", self.location).href, new URL("./buraq-icon.png?v=2", self.location).href]))
+    caches.open(CACHE).then(cache => cache.addAll([HOME, new URL("./manifest.webmanifest", self.location).href, new URL("./icon.svg?v=3", self.location).href]))
   );
   self.skipWaiting();
 });
