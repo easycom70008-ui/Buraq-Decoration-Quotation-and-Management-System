@@ -1130,14 +1130,14 @@ worker=await Tesseract.createWorker('ara+eng',1,{logger:m=>{if(active()&&m.statu
 if(!active())return;
 const img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=photo});
 let best={total:null,rank:0};
-function inspect(t){const p=bdBillParse(t.replace(/(\d)\s*[.٫]\s*(\d{2})\b/g,'$1.$2'));if(p.rank>best.rank)best=p;const lines=t.replace(/[,،](?=\d{3}\b)/g,'').split(/\n/);for(const line of lines){const normalized=line.replace(/[۰-۹٠-٩]/g,x=>String(x.charCodeAt(0)-(x.charCodeAt(0)>=1776?1776:1632))).replace(/٫/g,'.').replace(/٬/g,'').replace(/(\d)[, ](?=\d{3}\.\d{2}\b)/g,'$1').replace(/(\d)\s*\.\s*(\d{2})\b/g,'$1.$2');const ns=(normalized.match(/\d+\.\d{2}\b/g)||[]).map(x=>Math.round(Number(x)*100));for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++)for(let k=j+1;k<ns.length;k++){const [a,b,c]=[ns[i],ns[j],ns[k]].sort((a,b)=>a-b);if(a>0&&Math.abs(a+b-c)<=2&&Math.abs(Math.round(b*.15)-a)<=2)best={total:c/100,rank:5};}}}
-for(const [x,y,w,h,mode,contrast] of [[0,.35,1,.65,'11',1.7],[.25,.35,.75,.65,'6',2],[0,.45,1,.55,'11',2],[0,0,1,1,'11',1.2],[0,.25,1,.45,'6',1.8],[0,0,1,1,'6',1.6]]){
+function inspect(t){const p=bdBillParse(t);if(p.rank>best.rank)best=p;const lines=t.replace(/[۰-۹٠-٩]/g,x=>String(x.charCodeAt(0)-(x.charCodeAt(0)>=1776?1776:1632))).replace(/٫/g,'.').replace(/٬/g,',').replace(/(\d)\s*\.\s*(\d{2})\b/g,'$1.$2').split(/\n/);for(const line of lines){const ns=(line.match(/\d[\d,]*\.\d{2}\b/g)||[]).map(x=>Math.round(Number(x.replace(/,/g,''))*100));if(!/\btotal\b|الإجمالي|الاجمالي|المجموع/i.test(line)||/subtotal|excluding|without/i.test(line))continue;for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++)for(let k=j+1;k<ns.length;k++){const [a,b,c]=[ns[i],ns[j],ns[k]].sort((a,b)=>a-b);if(a>0&&Math.abs(a+b-c)<=2&&Math.abs(Math.round(b*.15)-a)<=2)best={total:c/100,rank:6};}}}
+for(const [x,y,w,h,mode,contrast] of [[0,.62,1,.14,'6',2],[0,.55,1,.25,'6',1.8],[0,.35,1,.65,'11',1.7],[.25,.35,.75,.65,'6',2],[0,.45,1,.55,'11',2],[0,0,1,1,'11',1.2],[0,.25,1,.45,'6',1.8],[0,0,1,1,'6',1.6]]){
 if(!active())return;const crop=document.createElement('canvas'),zoom=Math.min(3,3600/(img.width*w));crop.width=Math.max(1,Math.round(img.width*w*zoom));crop.height=Math.max(1,Math.round(img.height*h*zoom));const cx=crop.getContext('2d');cx.filter='grayscale(1) contrast('+contrast+')';cx.drawImage(img,img.width*x,img.height*y,img.width*w,img.height*h,0,0,crop.width,crop.height);
 await worker.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});const res=await worker.recognize(crop);if(!active())return;inspect(res.data.text);
 const words=res.data.words||[];const rows=[];
 for(const word of words){const b=word.bbox;if(!b)continue;const y=(b.y0+b.y1)/2;let row=rows.find(q=>Math.abs(q.y-y)<Math.max(5,(b.y1-b.y0)*.65));if(!row){row={y,words:[]};rows.push(row);}row.words.push(word);}
 for(const row of rows){inspect(row.words.sort((a,b)=>a.bbox.x0-b.bbox.x0).map(w=>w.text).join(' '));}
-if(best.rank>=5)break;
+if(best.rank>=6)break;
 }
 if(!active())return;if(best.rank>=2&&best.total!==null){if(!e('Total').value)e('Total').value=best.total.toFixed(2);e('Status').textContent='کل رقم اصل بل سے تصدیق کریں۔';}else e('Status').textContent='کل رقم یقینی طور پر نہیں پڑھی گئی؛ خود درج کریں۔';
 }catch(err){if(active())e('Status').textContent='اسکینر لوڈ نہیں ہوا؛ انٹرنیٹ چیک کریں یا رقم خود درج کریں۔';}finally{clearTimeout(timer);if(worker)try{await worker.terminate()}catch(err){}}
