@@ -283,6 +283,17 @@ section.card:has(>#attendanceTable),#projectList .summary:has(.project-attendanc
 #projectList .bd-grid thead th:last-child{background:#075638!important}
 #projectList .bd-month{margin:4px 0!important}
 #projectList .bd-att{margin-top:5px!important}
+
+#projectList .bd-info{grid-template-columns:minmax(0,1fr) 27%;gap:4px;padding:7px;background:#fff;border-radius:13px}
+#projectList .bd-photo{min-height:94px;align-self:center;border-radius:10px}
+#projectList .bd-photo img{height:100px;max-height:100px}
+#projectList .bd-details{font-size:12px;line-height:1.5;color:#14251c}
+#projectList .bd-heading{background:linear-gradient(100deg,#087b32,#00452e);border-radius:12px 12px 0 12px;padding:4px;font-size:16px}
+#projectList .bd-info .bd-strip{background:#e5f1e8;padding:4px;margin:0;font-size:12px}
+#projectList .bd-att-title{position:relative;background:linear-gradient(100deg,#087b32,#00452e);border-radius:22px;padding:7px 8px 7px 44px;font-size:15px;line-height:1.45}
+#projectList .bd-att-title .bd-team{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:25px}
+#projectList .bd-grid .bd-name{width:68px!important;min-width:68px!important;max-width:68px!important;padding:1px!important}
+#projectList .bd-grid tbody .bd-name{font-size:11px!important;line-height:1.25!important}
 </style>
 </head><script>
 if ('serviceWorker' in navigator) {
@@ -542,7 +553,7 @@ function bdEditAttendance(wid,month){const f=$('attWorker');f.value=wid;const to
 function projectAttendance(p,month){
  const workers=db.workers.filter(w=>(p.workers||[]).includes(w.id));
  const [y,m]=month.split('-').map(Number), dates=Array.from({length:new Date(y,m,0).getDate()},(_,i)=>i+1).reverse();
- return `<div class="bd-att"><div class="bd-att-title">👷 پروجیکٹ کی مزدوروں کی حاضری<small>مہینہ منتخب کریں</small></div><div class="bd-month"><button onclick="bdMonth(-1)">‹</button><input type="month" aria-label="مہینہ منتخب کریں" value="${esc(month)}" onchange="if(this.value){$('attMonth').value=this.value;renderManager()}"><button onclick="bdMonth(1)">›</button></div>${workers.length?`<div class="bd-scroll"><table class="bd-grid"><thead><tr><th class="bd-num">#</th><th class="bd-name">مزدور کا نام</th>${dates.map(d=>`<th>${d}</th>`).join('')}<th>کل</th><th>عمل</th></tr></thead><tbody>${workers.map((w,i)=>{let total=0;return `<tr><td class="bd-num">${i+1}</td><th class="bd-name">👷 ${esc(w.name)}</th>${dates.map(d=>{const a=db.attendance.find(a=>a.workerId===w.id&&a.date===month+'-'+String(d).padStart(2,'0')&&a.kind!=='payment');const n=Number(a?.type)||0;total+=n;return `<td>${a?(n===1?'<span class="bd-check">✓</span>':n===.5?'½':'✕'):'<span class="bd-empty" aria-label="حاضری درج نہیں"></span>'}</td>`}).join('')}<td>${total}</td><td><button class="bd-edit" aria-label="حاضری درست کریں" onclick="bdEditAttendance('${w.id}','${month}')">✎</button></td></tr>`}).join('')}</tbody></table></div>`:'اس پروجیکٹ میں کوئی مزدور شامل نہیں۔'}<div class="bd-strip">منسلک مزدوروں کا عمومی حاضری ریکارڈ</div></div>`;
+ return `<div class="bd-att"><div class="bd-att-title"><span class="bd-team" aria-hidden="true">👷</span>پروجیکٹ کی مزدوروں کی حاضری<small>مہینہ منتخب کریں</small></div><div class="bd-month"><button onclick="bdMonth(-1)">‹</button><input type="month" aria-label="مہینہ منتخب کریں" value="${esc(month)}" onchange="if(this.value){$('attMonth').value=this.value;renderManager()}"><button onclick="bdMonth(1)">›</button></div>${workers.length?`<div class="bd-scroll"><table class="bd-grid"><thead><tr><th class="bd-num">#</th><th class="bd-name">مزدور کا نام</th>${dates.map(d=>`<th>${d}</th>`).join('')}<th>کل</th><th>عمل</th></tr></thead><tbody>${workers.map((w,i)=>{let total=0;return `<tr><td class="bd-num">${i+1}</td><th class="bd-name">👷 ${esc(w.name)}</th>${dates.map(d=>{const a=db.attendance.find(a=>a.workerId===w.id&&a.date===month+'-'+String(d).padStart(2,'0')&&a.kind!=='payment');const n=Number(a?.type)||0;total+=n;return `<td>${a?(n===1?'<span class="bd-check">✓</span>':n===.5?'½':'✕'):'<span class="bd-empty" aria-label="حاضری درج نہیں"></span>'}</td>`}).join('')}<td>${total}</td><td><button class="bd-edit" aria-label="حاضری درست کریں" onclick="bdEditAttendance('${w.id}','${month}')">✎</button></td></tr>`}).join('')}</tbody></table></div>`:'اس پروجیکٹ میں کوئی مزدور شامل نہیں۔'}<div class="bd-strip">منسلک مزدوروں کا عمومی حاضری ریکارڈ</div></div>`;
 }
 function renderAttendanceGrid(month,current){
  const box=$('attendanceTable'), previous=box.querySelector('select')?.value||'';
