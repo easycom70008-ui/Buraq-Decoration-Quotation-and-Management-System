@@ -929,5 +929,17 @@ setInterval(driveAutoTick,5000);window.addEventListener('online',()=>{driveNextT
 .bd-weekday{display:block;font-size:9px;line-height:1.4;white-space:nowrap;font-weight:normal}
 #projectList#projectList .bd-grid tbody .bd-name,#attendanceTable#attendanceTable .attendance-grid tbody th{background:#f5f1e5!important;color:#174d35!important}
 #projectList#projectList .bd-grid tbody td:has(.bd-check),#attendanceTable#attendanceTable .attendance-grid td.present{background:#dcebdd!important}
+</style><style id="attendance-restored-compact">
+#projectList#projectList .bd-grid,#attendanceTable#attendanceTable .attendance-grid{table-layout:fixed!important;width:max-content!important;min-width:0!important}
+#projectList#projectList .bd-grid tr>*,#attendanceTable#attendanceTable .attendance-grid tr>*{box-sizing:border-box!important;width:30px!important;min-width:30px!important;max-width:30px!important;height:25px!important;padding:1px!important;border:1px solid #91ad99!important}
+#projectList#projectList .bd-grid thead th,#attendanceTable#attendanceTable .attendance-grid thead th{height:34px!important;background:#174d35!important;color:white!important}
+#projectList#projectList .bd-grid thead th.bd-friday,#attendanceTable#attendanceTable .attendance-grid thead th.bd-friday{background:#9b7c40!important}
+#projectList#projectList .bd-grid .bd-name,#attendanceTable#attendanceTable .attendance-grid tr>*:first-child{width:76px!important;min-width:76px!important;max-width:76px!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:11px!important;position:sticky!important;z-index:4!important}
+#projectList#projectList .bd-grid .bd-name{right:23px!important;left:auto!important}
+#projectList#projectList .bd-grid .bd-num{width:23px!important;min-width:23px!important;max-width:23px!important;position:sticky!important;right:0!important;left:auto!important;z-index:5!important}
+#attendanceTable#attendanceTable .attendance-grid tr>*:first-child{left:0!important;right:auto!important}
+#projectList#projectList .bd-grid tbody .bd-name,#projectList#projectList .bd-grid tbody .bd-num,#attendanceTable#attendanceTable .attendance-grid tbody tr>*:first-child{background:#edf5ee!important;color:#174d35!important}
+#projectList#projectList .bd-grid .bd-weekday,#attendanceTable#attendanceTable .attendance-grid .bd-weekday{font-size:8px!important;line-height:1.25!important}
+#projectList#projectList .bd-grid .bd-check,#attendanceTable#attendanceTable .attendance-grid td.present::after{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:15px!important;height:15px!important;background:#168447!important;color:white!important;border-radius:3px!important;font-size:12px!important}
 </style></body>
 </html>
