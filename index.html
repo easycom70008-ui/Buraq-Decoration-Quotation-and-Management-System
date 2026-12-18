@@ -269,6 +269,20 @@ section.card:has(>#attendanceTable),#projectList .summary:has(.project-attendanc
 .bd-photo{min-height:82px}.bd-details{font-size:12px;font-weight:600;line-height:1.45}.bd-heading{border-radius:9px 9px 0 9px;font-size:15px;padding:3px}.bd-strip{margin:1px 0;padding:3px;font-size:11px;font-weight:600}
 .bd-att{margin-top:7px}.bd-att-title{padding:6px 3px;border-radius:16px;font-size:15px}.bd-month{gap:12px;margin:6px 0}.bd-month input{flex:1;max-width:65%;text-align:center;font-weight:bold;background:#eff7f0;border-radius:10px}
 .bd-grid{table-layout:auto!important}.bd-grid .bd-name{width:76px!important;min-width:76px!important;max-width:76px!important;font-size:11px!important}.bd-grid th,.bd-grid td{height:25px!important;padding:2px!important}.bd-grid tbody tr:nth-child(even) td{background:#e2f3e5}.bd-grid .bd-edit{box-shadow:none}.bd-actions{gap:5px;margin-top:6px}.bd-actions button{min-height:36px;border-radius:12px;box-shadow:0 2px 3px #14532d25}.bd-att>.bd-strip{margin-top:5px;background:#d9f0d9}
+
+#projectList .bd-grid .bd-name{width:68px!important;min-width:68px!important;max-width:68px!important;font-size:11px!important;line-height:1.2!important;padding:2px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#projectList .bd-grid th,#projectList .bd-grid td{height:23px!important;min-width:25px;width:25px;padding:1px!important;font-size:11px!important}
+#projectList .bd-grid .bd-num{width:19px!important;min-width:19px!important;max-width:19px!important}
+#projectList .bd-grid .bd-name{right:19px!important}
+#projectList .bd-grid tbody th.bd-name{color:#173c2b!important;background:#e1f1e5!important}
+#projectList .bd-grid thead th{background:#075638!important;color:white!important}
+#projectList .bd-check,#projectList .bd-empty{display:inline-grid;vertical-align:middle;box-sizing:border-box;width:15px;height:15px;border-radius:4px;place-items:center}
+#projectList .bd-empty{border:1px solid #91a99a;background:#fff}
+#projectList .bd-grid .bd-edit{height:21px!important;min-height:0!important;width:21px!important;font-size:17px!important}
+#projectList .bd-grid th:last-child,#projectList .bd-grid td:last-child{position:sticky;left:0;z-index:2;background:#e1f1e5}
+#projectList .bd-grid thead th:last-child{background:#075638!important}
+#projectList .bd-month{margin:4px 0!important}
+#projectList .bd-att{margin-top:5px!important}
 </style>
 </head><script>
 if ('serviceWorker' in navigator) {
@@ -528,7 +542,7 @@ function bdEditAttendance(wid,month){const f=$('attWorker');f.value=wid;const to
 function projectAttendance(p,month){
  const workers=db.workers.filter(w=>(p.workers||[]).includes(w.id));
  const [y,m]=month.split('-').map(Number), dates=Array.from({length:new Date(y,m,0).getDate()},(_,i)=>i+1).reverse();
- return `<div class="bd-att"><div class="bd-att-title">👷 پروجیکٹ کی مزدوروں کی حاضری<small>مہینہ منتخب کریں</small></div><div class="bd-month"><button onclick="bdMonth(-1)">‹</button><input type="month" aria-label="مہینہ منتخب کریں" value="${esc(month)}" onchange="if(this.value){$('attMonth').value=this.value;renderManager()}"><button onclick="bdMonth(1)">›</button></div>${workers.length?`<div class="bd-scroll"><table class="bd-grid"><thead><tr><th class="bd-num">#</th><th class="bd-name">مزدور کا نام</th>${dates.map(d=>`<th>${d}</th>`).join('')}<th>کل</th><th>عمل</th></tr></thead><tbody>${workers.map((w,i)=>{let total=0;return `<tr><td class="bd-num">${i+1}</td><th class="bd-name">👷 ${esc(w.name)}</th>${dates.map(d=>{const a=db.attendance.find(a=>a.workerId===w.id&&a.date===month+'-'+String(d).padStart(2,'0')&&a.kind!=='payment');const n=Number(a?.type)||0;total+=n;return `<td>${a?(n===1?'<span class="bd-check">✓</span>':n===.5?'½':'✕'):''}</td>`}).join('')}<td>${total}</td><td><button class="bd-edit" aria-label="حاضری درست کریں" onclick="bdEditAttendance('${w.id}','${month}')">✎</button></td></tr>`}).join('')}</tbody></table></div>`:'اس پروجیکٹ میں کوئی مزدور شامل نہیں۔'}<div class="bd-strip">منسلک مزدوروں کا عمومی حاضری ریکارڈ</div></div>`;
+ return `<div class="bd-att"><div class="bd-att-title">👷 پروجیکٹ کی مزدوروں کی حاضری<small>مہینہ منتخب کریں</small></div><div class="bd-month"><button onclick="bdMonth(-1)">‹</button><input type="month" aria-label="مہینہ منتخب کریں" value="${esc(month)}" onchange="if(this.value){$('attMonth').value=this.value;renderManager()}"><button onclick="bdMonth(1)">›</button></div>${workers.length?`<div class="bd-scroll"><table class="bd-grid"><thead><tr><th class="bd-num">#</th><th class="bd-name">مزدور کا نام</th>${dates.map(d=>`<th>${d}</th>`).join('')}<th>کل</th><th>عمل</th></tr></thead><tbody>${workers.map((w,i)=>{let total=0;return `<tr><td class="bd-num">${i+1}</td><th class="bd-name">👷 ${esc(w.name)}</th>${dates.map(d=>{const a=db.attendance.find(a=>a.workerId===w.id&&a.date===month+'-'+String(d).padStart(2,'0')&&a.kind!=='payment');const n=Number(a?.type)||0;total+=n;return `<td>${a?(n===1?'<span class="bd-check">✓</span>':n===.5?'½':'✕'):'<span class="bd-empty" aria-label="حاضری درج نہیں"></span>'}</td>`}).join('')}<td>${total}</td><td><button class="bd-edit" aria-label="حاضری درست کریں" onclick="bdEditAttendance('${w.id}','${month}')">✎</button></td></tr>`}).join('')}</tbody></table></div>`:'اس پروجیکٹ میں کوئی مزدور شامل نہیں۔'}<div class="bd-strip">منسلک مزدوروں کا عمومی حاضری ریکارڈ</div></div>`;
 }
 function renderAttendanceGrid(month,current){
  const box=$('attendanceTable'), previous=box.querySelector('select')?.value||'';
