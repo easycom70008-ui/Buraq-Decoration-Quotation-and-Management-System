@@ -11,9 +11,9 @@
   "theme_color": "#07533e",
   "icons": [
     {
-      "src": "./buraq-icon.png?v=2",
-      "sizes": "1254x1254",
-      "type": "image/png",
+      "src": "./icon.svg?v=3",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
