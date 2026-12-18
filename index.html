@@ -210,6 +210,17 @@ th{background:#dceee2!important;color:#174b35!important}td{border-color:#dce7df!
 #ceilingPage .summary,#wallPage .summary,#ceilingMaterialsPage .summary,#wallMaterialsPage .summary{background:linear-gradient(135deg,#e5f4e9,#fffaf0)!important;border:1px solid #bda36a!important}
 #ceilingMaterialsBlock thead th,#drywallMaterialsBlock thead th{background:#075b3c!important;color:#fff!important;border-bottom:2px solid #bda36a!important}
 }
+</style><style id="buraq-picture-home">
+@media screen {
+.home-title{display:none!important}
+#pageTabs{display:block!important;position:relative;max-width:650px;margin:0 auto 10px!important;aspect-ratio:1;direction:ltr}
+#pageTabs .buraq-art{display:block;width:100%;height:100%;object-fit:contain;border-radius:7%}
+#pageTabs .home-tile,#pageTabs .home-tile.active,#pageTabs .home-tile:active{position:absolute;left:var(--x);top:var(--y);width:27.5%;height:23%;min-height:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:12%!important;transform:none!important}
+#pageTabs .home-tile:focus-visible{outline:3px solid white;outline-offset:2px}
+.buraq-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.buraq-project-label{position:absolute;left:8%;bottom:5%;width:58%;height:25%;display:grid;place-items:center;background:linear-gradient(#075300,#003100);color:white;font-size:clamp(13px,4vw,27px);font-weight:bold;direction:rtl}
+.buraq-vehicle{display:block;width:min(100%,650px);margin:0 auto 8px;background:linear-gradient(#087000,#003900)!important;color:white!important;border:2px solid #e6bc42!important;border-radius:12px!important}
+}
 </style></head><script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
@@ -221,13 +232,14 @@ if ('serviceWorker' in navigator) {
 <h1 class="home-title">کوٹیشن اور منجمنٹ سسٹم</h1>
 <section class="no-print" id="mainNav">
 <div class="home-grid" id="pageTabs">
-<button class="home-tile page-tab" data-page="ceilingPage" type="button"><span class="tile-icon">🏠</span><span>سیلنگ</span></button>
-<button class="home-tile page-tab" data-page="wallPage" type="button"><span class="tile-icon">🧱</span><span>دیوار</span></button>
-<button class="home-tile page-tab" data-page="workersPage" type="button"><span class="tile-icon">👷</span><span>مزدور</span></button>
-<button class="home-tile" type="button" onclick="openSitePage()"><span class="tile-icon">🏗️</span><span>پروجیکٹ</span></button>
-<button class="home-tile page-tab" data-page="vehiclePage" type="button"><span class="tile-icon">📦🚚</span><span>سامان کا اندراج / گاڑی کا کرایہ</span></button>
-<button class="home-tile page-tab" data-page="quotePage" type="button"><span class="tile-icon">📊</span><span>مقاول</span></button>
-</div>
+<img class="buraq-art" src="./buraq-icon.png?v=2" alt="براق ڈیکوریشن — کوٹیشن اور منجمنٹ سسٹم">
+<button type="button" class="home-tile page-tab" data-page="wallPage" aria-label="دیوار" style="--x:6.8%;--y:38%"><span class="buraq-sr">دیوار</span></button>
+<button type="button" class="home-tile page-tab" data-page="ceilingPage" aria-label="سیلنگ" style="--x:36.7%;--y:38%"><span class="buraq-sr">سیلنگ</span></button>
+<button type="button" class="home-tile page-tab" data-page="workersPage" aria-label="مزدور" style="--x:65.9%;--y:38%"><span class="buraq-sr">مزدور</span></button>
+<button type="button" class="home-tile page-tab" data-page="quotePage" aria-label="کوٹیشن" style="--x:6.8%;--y:62.4%"><span class="buraq-sr">کوٹیشن</span></button>
+<button type="button" class="home-tile " onclick="openSitePage()" aria-label="پروجیکٹ" style="--x:36.7%;--y:62.4%"><span class="buraq-project-label">پروجیکٹ</span><span class="buraq-sr">پروجیکٹ</span></button>
+<button type="button" class="home-tile " onclick="bizOpen()" aria-label="مقاول" style="--x:65.9%;--y:62.4%"><span class="buraq-sr">مقاول</span></button>
+</div><button class="page-tab buraq-vehicle" data-page="vehiclePage" type="button">📦 🚚 سامان کا اندراج / گاڑی کا کرایہ</button>
 <p class="note" style="text-align:center;margin:0 0 6px">بنیادی حساب اور مقامی ریکارڈ انٹرنیٹ کے بغیر بھی چلتے ہیں۔ WhatsApp اور Google Drive کے لیے انٹرنیٹ ضروری ہے۔</p><div class="home-tools"><button class="secondary" onclick="bizOpen()">📊 کاروباری حساب</button><button class="secondary" onclick="exportBackup()" type="button">بیک اپ</button><label class="secondary" style="border-radius:9px;cursor:pointer">بحال کریں<input accept="application/json" onchange="importBackup(event)" style="display:none" type="file"/></label></div>
 </section>
 <button class="settings-trigger no-print" type="button" onclick="toggleSettings(true)">⚙️ سیٹنگز</button>
