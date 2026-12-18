@@ -823,5 +823,14 @@ setInterval(driveAutoTick,5000);window.addEventListener('online',()=>{driveNextT
 #attendanceTable#attendanceTable .attendance-grid th:first-child{width:66px!important;min-width:66px!important;max-width:66px!important;white-space:normal!important;overflow-wrap:anywhere;position:sticky!important;left:0;z-index:2}
 #attendanceTable#attendanceTable .attendance-grid td.present{font-size:0!important;background:#e1f5e6!important}
 #attendanceTable#attendanceTable .attendance-grid td.present::after{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:#07842d;color:white;font: bold 13px Arial,sans-serif}
+</style><style id="attendance-mobile-tight">
+#attendanceTable#attendanceTable{overflow:visible!important;min-width:0}
+#attendanceTable#attendanceTable>div{direction:ltr!important;overflow-x:auto!important;max-width:100%;scroll-snap-type:none!important}
+#attendanceTable#attendanceTable .attendance-grid{table-layout:fixed!important;width:max-content!important;min-width:0!important;direction:ltr!important}
+#attendanceTable#attendanceTable .attendance-grid tr>*{width:20px!important;min-width:20px!important;max-width:20px!important;height:23px!important;padding:1px!important;font-size:11px!important;box-sizing:border-box!important}
+#attendanceTable#attendanceTable .attendance-grid tr>*:first-child{width:62px!important;min-width:62px!important;max-width:62px!important;position:sticky!important;left:0!important;right:auto!important;z-index:3!important;white-space:normal!important}
+#attendanceTable#attendanceTable .attendance-grid tr>*:last-child{width:29px!important;min-width:29px!important;max-width:29px!important;position:sticky!important;right:0!important;left:auto!important;z-index:3!important}
+#attendanceTable#attendanceTable .attendance-grid td.present{font-size:0!important}
+#attendanceTable#attendanceTable .attendance-grid td.present::after{width:14px;height:14px;font-size:11px}
 </style></body>
 </html>
