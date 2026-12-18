@@ -247,6 +247,19 @@ th{background:#dceee2!important;color:#174b35!important}td{border-color:#dce7df!
 #projectList .project-attendance-grid thead th:not(:first-child){scroll-margin-left:76px}
 #projectList .project-attendance-grid tbody th,#projectList .project-attendance-grid tbody td{height:28px!important;padding:2px!important}
 </style>
+<style id="compact-attendance-green">
+#attendanceTable{margin-top:5px!important}
+#attendanceTable h3,#projectList .summary:has(.project-attendance-scroll)>b{display:block;background:linear-gradient(110deg,#168039,#034a32);color:#fff;border-radius:10px;padding:6px 8px!important;margin:0 0 5px!important;text-align:center;font-size:15px!important}
+#attendanceTable label,#projectList .summary:has(.project-attendance-scroll) label{margin:3px 0!important;padding:0!important;font-size:12px!important}
+#attendanceTable select,#projectList .summary:has(.project-attendance-scroll) input{margin:3px 0!important;padding:4px 7px!important;min-height:30px!important;height:32px!important}
+#attendanceTable .attendance-grid th,#attendanceTable .attendance-grid td,#projectList .project-attendance-grid th,#projectList .project-attendance-grid td{height:27px!important;padding:2px!important;min-width:25px!important;width:25px!important;max-width:25px!important;font-size:12px!important;border-color:#80a992!important;line-height:1.25!important}
+#attendanceTable .attendance-grid th:first-child,#projectList .project-attendance-grid th:first-child{min-width:72px!important;width:72px!important;max-width:72px!important;white-space:normal!important;overflow-wrap:anywhere}
+#attendanceTable .attendance-grid thead th,#projectList .project-attendance-grid thead th{background:#075638!important;color:#fff!important}
+#attendanceTable .attendance-grid tbody th,#projectList .project-attendance-grid tbody th{background:#e1f1e5!important;color:#124b34!important}
+#attendanceTable .attendance-grid td.present,#projectList .project-attendance-grid td.project-present{background:#dff3e3!important;color:#087c32!important;font-size:16px!important;font-weight:800!important}
+section.card:has(>#attendanceTable),#projectList .summary:has(.project-attendance-scroll){padding:6px!important;margin-bottom:6px!important}
+#projectList .project-attendance-grid thead th:not(:first-child){scroll-margin-left:72px}
+</style>
 </head><script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
