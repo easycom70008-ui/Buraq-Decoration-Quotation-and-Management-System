@@ -545,7 +545,7 @@ function renderManager(){
 
  $('dProjects').textContent=db.projects.length;$('dQuotes').textContent=money(db.projects.reduce((s,p)=>s+p.quote,0));$('dReceived').textContent=money(db.projects.reduce((s,p)=>s+p.received,0));$('dBalance').textContent=money(db.projects.reduce((s,p)=>s+Math.max(0,p.quote-p.received),0));$('dWorkers').textContent=db.workers.length;$('dAttendance').textContent=current.reduce((s,a)=>s+a.type,0);
  $('workerList').innerHTML=db.workers.map(w=>{const t=workerTotals(w,month);return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${w.photo?`<img src="${w.photo}" alt="مزدور کی تصویر" style="width:64px;height:64px;object-fit:cover;border-radius:50%">`:`<div class="profile-placeholder worker-placeholder" aria-label="مزدور پروفائل">👷</div>`}<div><b>${esc(w.name)}</b><div>${esc(w.phone||'')}</div><small>روزانہ اجرت: ${money(w.wage)} ریال</small></div></div><p>اس ماہ حاضری: ${t.days} دن | مستحق: ${money(t.earned)} | ادا شدہ: ${money(t.paid)} | بقایا: ${money(t.balance)} ریال</p><div class="actions"><button class="secondary" onclick="editWorker('${w.id}')">مزدور کی معلومات تبدیل کریں</button><button class="secondary" onclick="changeWorkerPhoto('${w.id}')">تصویر تبدیل کریں</button><button class="secondary" onclick="deleteWorker('${w.id}')">مزدور حذف کریں</button><button class="secondary" onclick="sendWorkerReceipt('${w.id}')">مزدور کو ادائیگی کی رسید</button></div></div>`}).join('')||'ابھی کوئی مزدور شامل نہیں';
- $('projectList').innerHTML=db.projects.map(p=>`<div class="bd-project"><div class="bd-info"><div class="bd-details"><b class="bd-heading">پروجیکٹ معلومات</b><div>🏢 پروجیکٹ: ${esc(p.site)}</div><div>👤 مالک: ${esc(p.owner)} (${esc(p.phone)})</div><div>📍 مقام: ${esc(p.location)}</div><div>🏗 عمارت: ${esc(p.building)||'—'}</div></div></div>${projectAttendance(p,month)}<div class="bd-actions"><button onclick="editProject('${p.id}')">ℹ️ پروجیکٹ کی معلومات تبدیل کریں</button><button onclick="deleteProject('${p.id}')">🗑️ پروجیکٹ حذف کریں</button><button onclick="sendOwnerReceipt('${p.id}')">🪙 مالک کو وصولی کی رسید بھیجیں</button><button onclick="recordOwnerCollection('${p.id}')">💬 نئی وصولی درج کریں اور پیغام بھیجیں</button></div></div>`).join('')||'ابھی کوئی پروجیکٹ شامل نہیں';
+ $('projectList').innerHTML=db.projects.map(p=>`<div class="bd-project"><div class="bd-info"><div class="bd-details"><b class="bd-heading">پروجیکٹ معلومات</b><div>🏢 پروجیکٹ: ${esc(p.site)}</div><div>👤 مالک: ${esc(p.owner)} (${esc(p.phone)})</div><div>📍 مقام: ${esc(p.location)}</div><div>🏗 عمارت: ${esc(p.building)||'—'}</div></div><div class="bd-photo">${p.photo?`<img src="${esc(p.photo)}" alt="پروجیکٹ">`:'🏢'}</div><div class="bd-strip">📅 مدت: ${esc(p.start||'—')}${p.end?' — '+esc(p.end):''}</div><div class="bd-strip">کوٹیشن: ${money(p.quote)} | وصولی: ${money(p.received)} | بقایا: ${money(Number(p.quote||0)-Number(p.received||0))} ریال</div></div>${projectAttendance(p,month)}<div class="bd-actions"><button onclick="editProject('${p.id}')">ℹ️ پروجیکٹ کی معلومات تبدیل کریں</button><button onclick="deleteProject('${p.id}')">🗑️ پروجیکٹ حذف کریں</button><button onclick="sendOwnerReceipt('${p.id}')">🪙 مالک کو وصولی کی رسید بھیجیں</button><button onclick="recordOwnerCollection('${p.id}')">💬 نئی وصولی درج کریں اور پیغام بھیجیں</button></div></div>`).join('')||'ابھی کوئی پروجیکٹ شامل نہیں';
  renderAttendanceGrid(month,current);
 
 }
@@ -866,5 +866,17 @@ setInterval(driveAutoTick,5000);window.addEventListener('online',()=>{driveNextT
 #projectList .bd-grid tbody th,#projectList .bd-grid tbody td.bd-num{background:#e1f1e5!important;color:#173c2b!important}
 #projectList .bd-check{width:16px;height:16px;font-size:13px}
 #projectList .bd-actions button{min-height:39px!important;padding:4px!important;font-size:11px!important;border-radius:11px!important}
+</style><style>
+#projectList .bd-info{display:grid!important;grid-template-columns:minmax(0,1fr) 28%!important;gap:5px!important;border:1px solid #c8dfd0;box-shadow:0 2px 5px #14532d20}
+#projectList .bd-details{grid-column:1!important;text-align:right;font-size:12px!important;overflow-wrap:anywhere}
+#projectList .bd-photo{grid-column:2;grid-row:1;display:grid;place-items:center;overflow:hidden;background:#e1f1e5;font-size:38px;border-radius:10px}
+#projectList .bd-photo img{width:100%;height:100%;object-fit:cover}
+#projectList .bd-info .bd-strip{grid-column:1/-1;text-align:center;font-weight:bold;font-size:11px!important;border-radius:5px}
+#projectList .bd-att-title{padding:7px 5px 7px 36px!important;text-align:center}
+#projectList .bd-att-title .bd-team{left:8px;right:auto}
+#projectList .bd-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
+#projectList .bd-actions button{background:linear-gradient(#fff,#dcefdc)!important;color:#173c2b!important;border:1px solid #c5ddcb!important;box-shadow:0 2px 3px #14532d22;font-weight:bold}
+#projectList .bd-grid tbody td{background:#edf7ed;border:1px solid #a9c7b2}
+#projectList .bd-grid .bd-check{background:#078b20;color:white;border-radius:4px}
 </style></body>
 </html>
