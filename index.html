@@ -241,6 +241,12 @@ th{background:#dceee2!important;color:#174b35!important}td{border-color:#dce7df!
 #projectList .project-attendance-grid td.project-half{color:#805800;background:#fff4d8}
 #projectList .project-attendance-grid td.project-absent{color:#a12626;background:#fce8e8}
 </style>
+
+<style id="compact-project-worker-names">
+#projectList .project-attendance-grid th:first-child{width:76px!important;min-width:76px!important;max-width:76px!important;padding:3px 2px!important;font-size:12px!important;line-height:1.4;white-space:normal!important;overflow-wrap:anywhere;text-align:center!important}
+#projectList .project-attendance-grid thead th:not(:first-child){scroll-margin-left:76px}
+#projectList .project-attendance-grid tbody th,#projectList .project-attendance-grid tbody td{height:28px!important;padding:2px!important}
+</style>
 </head><script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
