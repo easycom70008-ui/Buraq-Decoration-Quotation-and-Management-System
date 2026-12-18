@@ -562,7 +562,7 @@ function renderAttendanceGrid(month,current){
  const workers=project?db.workers.filter(w=>(project.workers||[]).includes(w.id)):db.workers;
  const [year,m]=month.split('-').map(Number), days=new Date(year,m,0).getDate();
  const dates=Array.from({length:days},(_,i)=>i+1);
- box.innerHTML=`<h3>ماہانہ حاضری — ${esc(month)}</h3><label>پراجیکٹ<select id="attendanceProject" onchange="renderManager()"><option value="">تمام مزدور</option>${db.projects.map(p=>`<option value="${esc(p.id)}" ${p.id===previous?'selected':''}>${esc(p.site)}</option>`).join('')}</select></label><div style="overflow-x:auto;direction:ltr"><table class="attendance-grid"><thead><tr><th>مزدور</th>${dates.map(d=>{const day=new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,d).getDay();return `<th class="${day===5?'bd-friday':''}">${d}<small class="bd-weekday">${['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'][day]}</small></th>`}).join('')}<th>کل</th></tr></thead><tbody>${workers.map(w=>{let total=0;const cells=dates.map(d=>{const date=month+'-'+String(d).padStart(2,'0'), a=current.find(a=>a.workerId===w.id&&a.date===date&&a.kind!=='payment');const n=Number(a?.type||0);total+=n;return `<td class="${n===1?'present':''}">${a?(n===1?'✔':n===.5?'½':'✕'):''}</td>`}).join('');return `<tr><th dir="rtl">${esc(w.name)}</th>${cells}<th>${total}</th></tr>`}).join('')}</tbody></table></div>`;
+ box.innerHTML=`<h3>ماہانہ حاضری — ${esc(month)}</h3><label>پراجیکٹ<select id="attendanceProject" onchange="renderManager()"><option value="">تمام مزدور</option>${db.projects.map(p=>`<option value="${esc(p.id)}" ${p.id===previous?'selected':''}>${esc(p.site)}</option>`).join('')}</select></label><div style="overflow-x:auto;direction:rtl"><table class="attendance-grid" dir="rtl"><thead><tr><th class="bd-num">#</th><th class="bd-name">مزدور کا نام</th>${dates.map(d=>{const day=new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,d).getDay();return `<th class="${day===5?'bd-friday':''}">${d}<small class="bd-weekday">${['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'][day]}</small></th>`}).join('')}<th>کل</th></tr></thead><tbody>${workers.map((w,i)=>{let total=0;const cells=dates.map(d=>{const date=month+'-'+String(d).padStart(2,'0'), a=current.find(a=>a.workerId===w.id&&a.date===date&&a.kind!=='payment');const n=Number(a?.type||0);total+=n;return `<td class="${n===1?'present':''}">${a?(n===1?'✔':n===.5?'½':'✕'):''}</td>`}).join('');return `<tr><th class="bd-num">${i+1}</th><th class="bd-name" dir="rtl">${esc(w.name)}</th>${cells}<th>${total}</th></tr>`}).join('')}</tbody></table></div>`;
  const select=$('attWorker'), selected=select.value;select.innerHTML=workers.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('');if(workers.some(w=>w.id===selected))select.value=selected;updateAttendanceStatus();
 }
 function respectfulName(name){const n=String(name||'').trim();if(!n)return 'صاحب';return /صاحب\s*$/.test(n)?n:n+' صاحب'}
@@ -993,6 +993,18 @@ setInterval(driveAutoTick,5000);window.addEventListener('online',()=>{driveNextT
 #projectList#projectList .bd-att .bd-grid .bd-edit{width:19px!important;min-width:19px!important;height:19px!important;min-height:0!important;padding:0!important;font-size:14px!important;background:transparent!important;box-shadow:none!important;color:#08783c!important}
 #projectList#projectList .bd-att .bd-grid .bd-weekday{font-size:8px!important}
 #projectList#projectList .bd-att .bd-grid .bd-empty{width:10px!important;height:10px!important}
+</style>
+<style id="bd-unified-classic-compact">
+#projectList#projectList .bd-att .bd-grid tr>*,#attendanceTable#attendanceTable .attendance-grid tr>*{width:25px!important;min-width:25px!important;max-width:25px!important;height:24px!important;padding:1px!important;font-size:10px!important;text-align:center!important}
+#projectList#projectList .bd-att .bd-grid thead th,#attendanceTable#attendanceTable .attendance-grid thead th{height:29px!important;background:linear-gradient(#21664b,#123d2c)!important;color:#fff8e5!important}
+#attendanceTable#attendanceTable .attendance-grid .bd-num{width:19px!important;min-width:19px!important;max-width:19px!important;position:sticky!important;right:0!important;left:auto!important;z-index:5!important}
+#attendanceTable#attendanceTable .attendance-grid .bd-name{width:65px!important;min-width:65px!important;max-width:65px!important;position:sticky!important;right:19px!important;left:auto!important;z-index:4!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#attendanceTable#attendanceTable .attendance-grid tbody .bd-name,#attendanceTable#attendanceTable .attendance-grid tbody .bd-num{background:#f7f1e3!important;color:#174d35!important}
+#attendanceTable#attendanceTable .attendance-grid tr>*:last-child{position:static!important;left:auto!important;right:auto!important}
+#attendanceTable#attendanceTable .attendance-grid .bd-weekday{display:block!important;font-size:8px!important}
+#attendanceTable#attendanceTable .attendance-grid td.present::after{width:15px!important;height:15px!important;font-size:11px!important}
+#attendanceTable#attendanceTable .attendance-grid tbody td:empty::after{width:10px!important;height:10px!important}
+#projectList#projectList .bd-att .bd-att-title,#attendanceTable#attendanceTable h3{font-size:12px!important;line-height:1.3!important;padding:4px!important;min-height:0!important;height:auto!important}
 </style>
 </body>
 </html>
