@@ -1102,18 +1102,38 @@ function voiceNear(a,b){if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.le
 function voiceSpans(words,rows,score,preferred=new Set()){const hits=[];for(let i=0;i<words.length;i++){for(let n=1;n<=Math.min(6,words.length-i);n++){const phrase=words.slice(i,i+n);const key=phrase.join('');if(!key)continue;const candidates=rows.map(r=>({r,score:score(key,phrase,r)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||Number(preferred.has(b.r.id))-Number(preferred.has(a.r.id)));if(candidates.length&&(!candidates[1]||candidates[0].score>candidates[1].score||(preferred.has(candidates[0].r.id)&&!preferred.has(candidates[1].r.id))))hits.push({id:candidates[0].r.id,score:candidates[0].score,i,n});}}return hits;}
 function voiceWorkers(words,pool,preferred=new Set()){
  const ignored=new Set(voiceWords('شاہ محمد احمد عبد سید شیخ حاجی ملک میر میاں خان اللہ صاحب اور حاضری حاضر حاجری پروجیکٹ پراجیکٹ سائٹ'));
- const rows=pool.map(w=>({id:w.id,parts:voiceWords(w.name),key:voiceKey(w.name)})).filter(r=>r.key);
- // Match every spoken span independently: exact names before aliases, partial names and fuzzy matches.
+ // A saved name may contain a title or surname without a space. Keep the original
+ // name/ID and generate matching variants only; never modify the worker record.
+ const prefixes=voiceWords('محمد شیخ حاجی سید ملک');
+ const suffixes=voiceWords('صاحب خان علی');
+ const partsFor=w=>{
+   const parts=voiceWords(w.name), variants=new Set(parts.filter(p=>!ignored.has(p)));
+   for(const part of parts){
+     for(const pre of prefixes)if(part.startsWith(pre)&&part.length>=pre.length+4)variants.add(part.slice(pre.length));
+     for(const suf of suffixes)if(part.endsWith(suf)&&part.length>=suf.length+4)variants.add(part.slice(0,-suf.length));
+     for(const pre of prefixes)for(const suf of suffixes)if(part.startsWith(pre)&&part.endsWith(suf)&&part.length>=pre.length+suf.length+4)variants.add(part.slice(pre.length,-suf.length));
+   }
+   return [...variants].filter(p=>!ignored.has(p));
+ };
+ const rows=pool.map(w=>({id:w.id,parts:voiceWords(w.name),variants:partsFor(w),key:voiceKey(w.name)})).filter(r=>r.key);
+ // Match every spoken span independently: exact names before aliases and partial names.
  const hits=voiceSpans(words,rows,(key,phrase,r)=>{
    if(key===r.key)return 800+r.key.length;
-   if(voiceAlias(key)===voiceAlias(r.key))return 650;
+   if(voiceAlias(key)===voiceAlias(r.key))return 750;
    if(phrase.length<=2&&key.length>=3&&!ignored.has(key)){
      const parts=r.parts.filter(p=>!ignored.has(p));
      if(parts.includes(key))return 700+key.length;
-     if(parts.some(p=>voiceAlias(p)===voiceAlias(key)))return 500+key.length;
+     if(parts.some(p=>voiceAlias(p)===voiceAlias(key)))return 600+key.length;
+     if(r.variants.includes(key))return 550+key.length;
+     if(r.variants.some(p=>voiceAlias(p)===voiceAlias(key)))return 500+key.length;
+     // Urdu speech can attach conjunctions or split a name into two words.
+     if(phrase.length===1&&key.startsWith('و')&&key.length>=5){
+       const bare=key.slice(1);
+       if([r.key,...r.variants].some(p=>voiceAlias(p)===voiceAlias(bare)))return 450;
+     }
    }
    if(phrase.length===r.parts.length&&voiceNear(key,r.key))return 300;
-   if(phrase.length===1&&key.length>=5&&!ignored.has(key)&&r.parts.some(p=>!ignored.has(p)&&voiceNear(key,p)))return 200;
+   if(phrase.length===1&&key.length>=5&&!ignored.has(key)&&r.variants.some(p=>voiceNear(key,p)))return 200;
    return 0;
  },preferred);
  const used=new Set(),ids=new Set();
@@ -1121,7 +1141,7 @@ function voiceWorkers(words,pool,preferred=new Set()){
  for(const h of hits){if(ids.has(h.id)||Array.from({length:h.n},(_,i)=>h.i+i).some(i=>used.has(i)))continue;ids.add(h.id);for(let i=0;i<h.n;i++)used.add(h.i+i);}
  return {ids,used};
 }
-function voiceProject(words,projects,explicit){const generic=new Set(voiceWords('حی عماره عمار عمارت ال میں کی کا کے حاضری حاضر حاجری پروجیکٹ پراجیکٹ سائٹ اور مطعم مقام'));const alias=k=>k.replace(/طیب(?:ه|ا)?/g,'طیب').replace(/مقامرشا/g,'مطعمرشا');const rows=projects.map(p=>({id:p.id,fields:[p.site,p.location,p.building,p.owner].map(voiceWords)}));const hits=voiceSpans(words,rows,(key,phrase,r)=>{let best=0;for(let f=0;f<r.fields.length;f++){const parts=r.fields[f];const full=parts.join('');if(!full||(!explicit&&f===3))continue;const weight=f===0?30:f===3?0:15;if(key===full)best=Math.max(best,400+weight+full.length);else if(alias(key)===alias(full))best=Math.max(best,350+weight+full.length);else if(f!==3&&phrase.length===parts.length&&voiceNear(key,full))best=Math.max(best,250+weight+full.length);else if(explicit&&f!==3&&phrase.length===1&&!generic.has(key)&&key.length>=3&&parts.includes(key))best=Math.max(best,100+weight+key.length);}return best;});const ranked=projects.map(p=>hits.filter(x=>x.id===p.id).sort((a,b)=>b.score-a.score||b.n-a.n)[0]).filter(Boolean).sort((a,b)=>b.score-a.score);return ranked.length&&(!ranked[1]||ranked[0].score>ranked[1].score)?ranked[0]:null;}
+ function voiceProject(words,projects,explicit){const generic=new Set(voiceWords('حی عماره عمار عمارت ال میں کی کا کے حاضری حاضر حاجری پروجیکٹ پراجیکٹ سائٹ اور مطعم مقام'));const alias=k=>k.replace(/طیب(?:ه|ا)?/g,'طیب').replace(/مقامرشا/g,'مطعمرشا');const rows=projects.map(p=>({id:p.id,fields:[p.site,p.location,p.building,p.owner].map(voiceWords)}));const hits=voiceSpans(words,rows,(key,phrase,r)=>{let best=0;for(let f=0;f<r.fields.length;f++){const parts=r.fields[f];const full=parts.join('');if(!full||(!explicit&&f===3))continue;const weight=f===0?30:f===3?0:15;if(key===full)best=Math.max(best,400+weight+full.length);else if(alias(key)===alias(full))best=Math.max(best,350+weight+full.length);else if(f!==3&&phrase.length===parts.length&&voiceNear(key,full))best=Math.max(best,250+weight+full.length);else if(explicit&&f!==3&&phrase.length===1&&!generic.has(key)&&key.length>=3&&parts.includes(key))best=Math.max(best,100+weight+key.length);}return best;});const ranked=projects.map(p=>hits.filter(x=>x.id===p.id).sort((a,b)=>b.score-a.score||b.n-a.n)[0]).filter(Boolean).sort((a,b)=>b.score-a.score);return ranked.length&&(!ranked[1]||ranked[0].score>ranked[1].score)?ranked[0]:null;}
 bdVoiceParse=function(){
 selected.clear();showAll=false;
 // Keep the spoken text intact; match aliases to the actual saved worker IDs.
