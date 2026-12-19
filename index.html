@@ -347,7 +347,7 @@ if ('serviceWorker' in navigator) {
 <p class="note">ہر کمرے کی لمبائی اور چوڑائی الگ درج کریں۔ تمام کمروں کا رقبہ خود جمع ہو جائے گا۔ مثال: 4 × 5، 6 × 5۔</p>
 <div id="roomList"></div>
 <div class="actions no-print" style="margin-top:12px">
-<button onclick="addRoom()" type="button">+ دوسرا کمرہ شامل کریں</button>
+<button onclick="addRoom()" type="button">+ دوسری جگہ شامل کریں</button>
 </div>
 <div class="summary">تمام کمروں کا کل رقبہ: <b id="area">0.00 م²</b></div>
 </section><section class="card ceiling-input-section">
@@ -434,6 +434,7 @@ if ('serviceWorker' in navigator) {
 </div>
 </section><section class="card">
 <h2>الگ اور مشترکہ کوٹیشن</h2><div class="grid"><div><label>گاہک سے طے شدہ کل رقم (ریال)</label><input id="contractIncome" type="number" min="0" step="0.01" value="0"></div></div><div class="summary"><b>ٹھیکدار کا اصل فائدہ / نقصان</b><div id="profitLossResult" class="big">0.00 ریال</div><p class="note">طے شدہ رقم میں سے سامان، مزدوری، ویسٹج، گاڑی اور دیگر درج شدہ اخراجات منہا کرکے نتیجہ دکھایا جائے گا۔</p></div><p class="note">سیلنگ اور دیوار کی قیمتیں الگ بھی دیکھی جا سکتی ہیں؛ آخر میں دونوں کا مشترکہ کوٹیشن بھی موجود ہے۔</p>
+<div class="summary" id="ceilingRoomQuoteSummary" hidden><b>سیلنگ کی جگہوں کی تفصیل</b><table><thead><tr><th>جگہ</th><th>تعداد</th><th>کل رقبہ (م²)</th></tr></thead><tbody id="ceilingRoomQuoteRows"></tbody></table></div>
 <div class="summary"><b>صرف سیلنگ کی کوٹیشن</b><div id="ceilingQuoteTotal">0.00 ریال</div><button type="button" onclick="copyQuotePart('ceiling')">سیلنگ کوٹیشن کاپی کریں</button></div>
 <div class="summary"><b>صرف دیوار کی کوٹیشن</b><div id="wallQuoteTotal">0.00 ریال</div><button type="button" onclick="copyQuotePart('wall')">دیوار کوٹیشن کاپی کریں</button></div>
 <div class="summary"><b>سیلنگ + دیوار مشترکہ کوٹیشن</b><div id="combinedQuoteTotal">0.00 ریال</div><button type="button" onclick="copyQuotePart('combined')">مشترکہ کوٹیشن کاپی کریں</button></div>
@@ -624,6 +625,24 @@ $('attMonth').value=todaySaudi().slice(0,7);$('attDate').value=todaySaudi();$('p
 const num=id=>Math.max(0,Number($(id).value)||0);
 const ceil=n=>Math.ceil(n);
 const fmt=n=>(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ceilingRoomTypes={room:'کمرہ',bathroom:'حمام',kitchen:'مطبخ',entrance:'مدخل',hall:'صالہ',majlis:'مجلس',corridor:'ممر',other:'دیگر'};
+function ceilingRoomType(value){return Object.prototype.hasOwnProperty.call(ceilingRoomTypes,value)?value:'room';}
+function summarizeCeilingRooms(rooms){
+ const grouped=new Map();
+ for(const r of rooms){if(!(r.length>0&&r.width>0))continue;const type=ceilingRoomType(r.type),item=grouped.get(type)||{type,count:0,area:0};item.count++;item.area+=r.length*r.width;grouped.set(type,item);}
+ return Object.keys(ceilingRoomTypes).filter(type=>grouped.has(type)).map(type=>grouped.get(type));
+}
+function ceilingRoomSummaryText(groups){
+ if(!Array.isArray(groups)||!groups.length)return '';
+ const valid=groups.filter(r=>r&&Number.isFinite(r.count)&&r.count>0&&Number.isFinite(r.area)&&r.area>0);
+ if(!valid.length)return '';
+ return 'سیلنگ کی جگہوں کی تفصیل\n'+valid.map(r=>ceilingRoomTypes[ceilingRoomType(r.type)]+' — '+r.count+' عدد — '+fmt(r.area)+' م²').join('\n')+'\nکل: '+valid.reduce((a,r)=>a+r.count,0)+' جگہیں — '+fmt(valid.reduce((a,r)=>a+r.area,0))+' م²\n';
+}
+function renderCeilingRoomSummary(groups){
+ const box=$('ceilingRoomQuoteSummary'),body=$('ceilingRoomQuoteRows');if(!box||!body)return;
+ box.hidden=!groups.length;
+ body.innerHTML=groups.map(r=>'<tr><td>'+ceilingRoomTypes[r.type]+'</td><td>'+r.count+'</td><td>'+fmt(r.area)+'</td></tr>').join('')+(groups.length?'<tr><th>کل</th><th>'+groups.reduce((a,r)=>a+r.count,0)+'</th><th>'+fmt(groups.reduce((a,r)=>a+r.area,0))+'</th></tr>':'');
+}
 let roomCounter=0;
 let wallCounter=0;
 function addWall(length="",height="") {
@@ -632,21 +651,22 @@ function addWall(length="",height="") {
  $("wallList").appendChild(row); row.querySelectorAll("input").forEach(el=>el.addEventListener("input",calc)); calc();
 }
 function renumberWalls(){document.querySelectorAll(".wall-row").forEach((r,i)=>r.querySelector("label").textContent=`دیوار ${i+1} — لمبائی (میٹر)`); wallCounter=document.querySelectorAll(".wall-row").length;}
-function addRoom(length='',width=''){
+function addRoom(length='',width='',type='room'){
  roomCounter++;
  const row=document.createElement('div');
  row.className='room-row grid';
  row.style.cssText='padding:12px 0;border-bottom:1px solid #e8ebf1;align-items:end';
  row.innerHTML=`<div><label>کمرہ ${roomCounter} — لمبائی (میٹر)</label><input class="room-length" type="number" min="0" step=".01" value="${length}" placeholder="مثلاً 4"></div>
  <div><label>چوڑائی (میٹر)</label><input class="room-width" type="number" min="0" step=".01" value="${width}" placeholder="مثلاً 5"></div>
- <div style="grid-column:1/-1;text-align:left"><button type="button" class="secondary" onclick="this.closest('.room-row').remove();renumberRooms();calc()">یہ کمرہ حذف کریں</button></div>`;
+ <div><label>جگہ کی قسم</label><select class="room-type" aria-label="جگہ کی قسم">${Object.entries(ceilingRoomTypes).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></div><div style="text-align:left"><button type="button" class="secondary" onclick="this.closest('.room-row').remove();renumberRooms();calc()">یہ جگہ حذف کریں</button></div>`;
  $('roomList').appendChild(row);
+ const kind=row.querySelector('.room-type');kind.value=ceilingRoomType(type);kind.addEventListener('change',()=>{renumberRooms();calc();});
  row.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
- calc();
+ renumberRooms();calc();
 }
 function renumberRooms(){
  document.querySelectorAll('.room-row').forEach((row,i)=>{
-  row.querySelector('label').textContent=`کمرہ ${i+1} — لمبائی (میٹر)`;
+  row.querySelector('label').textContent=`${ceilingRoomTypes[ceilingRoomType(row.querySelector('.room-type')?.value)]} ${i+1} — لمبائی (میٹر)`;
  });
  roomCounter=document.querySelectorAll('.room-row').length;
 }
@@ -654,9 +674,11 @@ function calc(){
  const mode=window.APP_MODE||'combined';
  const roomData=[...document.querySelectorAll('.room-row')].map(row=>({
   length:Math.max(0,Number(row.querySelector('.room-length').value)||0),
-  width:Math.max(0,Number(row.querySelector('.room-width').value)||0)
+  width:Math.max(0,Number(row.querySelector('.room-width').value)||0),
+  type:ceilingRoomType(row.querySelector('.room-type')?.value)
  })).filter(r=>r.length>0&&r.width>0);
  const A=roomData.reduce((s,r)=>s+r.length*r.width,0);
+ const roomSummary=summarizeCeilingRooms(roomData);renderCeilingRoomSummary(mode==='wall'?[]:roomSummary);
  const P=roomData.reduce((s,r)=>s+2*(r.length+r.width),0);
  const drop=Math.max(1,num('drop'));
  const board=document.querySelector('input[name="board"]:checked').value;
@@ -718,7 +740,7 @@ function calc(){
  const combinedProfit=cProfit+wProfit;
  const combinedTax=(combinedBase+combinedProfit)*taxPct/100;
  const combinedTotal=combinedBase+combinedProfit+combinedTax;
- window.quoteParts={ceiling:{total:cTotal,area:A,material:cMat,labor:cLabor,waste:cWaste,transport:cTransport,profit:cProfit,tax:cTax},wall:{total:wTotal,area:netArea,material:wMat,labor:wLabor,waste:wWaste,transport:wTransport,profit:wProfit,tax:wTax},combined:{total:combinedTotal,material:cMat+wMat,labor:cLabor+wLabor,waste:cWaste+wWaste,profit:combinedProfit,tax:combinedTax,transport:transport}};
+ window.quoteParts={ceiling:{rooms:roomSummary,total:cTotal,area:A,material:cMat,labor:cLabor,waste:cWaste,transport:cTransport,profit:cProfit,tax:cTax},wall:{total:wTotal,area:netArea,material:wMat,labor:wLabor,waste:wWaste,transport:wTransport,profit:wProfit,tax:wTax},combined:{rooms:roomSummary,total:combinedTotal,material:cMat+wMat,labor:cLabor+wLabor,waste:cWaste+wWaste,profit:combinedProfit,tax:combinedTax,transport:transport}};
  const material=(mode==='ceiling'?cMat:mode==='wall'?wMat:cMat+wMat);
  const labor=(mode==='ceiling'?cLabor:mode==='wall'?wLabor:cLabor+wLabor);
  const wasteCost=(mode==='ceiling'?cWaste:mode==='wall'?wWaste:cWaste+wWaste);
@@ -744,11 +766,11 @@ function calc(){
  if($('area'))$('area').textContent=fmt(A)+' م²';
  const income=Math.max(0,num('contractIncome'));const netProfit=income-(material+labor+billTransport);if($('profitLossResult'))$('profitLossResult').textContent=(netProfit>=0?'فائدہ: ':'نقصان: ')+fmt(Math.abs(netProfit))+' ریال';
  $('grandTotal').textContent=fmt(total)+' ریال';const billArea=mode==='ceiling'?A:mode==='wall'?netArea:A+netArea;$('perSqm').textContent=fmt(billArea?total/billArea:0)+' ریال';
- window.quoteText=`${mode==='ceiling'?'سیلنگ':mode==='wall'?'دیوار':'سیلنگ اور دیوار'} کوٹیشن\nگاڑی ڈرائیور: ${$('vehicleDriver')?.value||'درج نہیں'}\nگاڑی کے چکر: ${Math.max(1,Number($('vehicleTrips')?.value)||1)} × ${fmt(num('vehicleRate'))} ریال = ${fmt(billTransport)} ریال\nسیلنگ رقبہ: ${fmt(mode==='wall'?0:A)} مربع میٹر\nدیوار خالص رقبہ: ${fmt(mode==='ceiling'?0:netArea)} مربع میٹر\nسامان (ویسٹج سمیت): ${fmt(material)} ریال\nویسٹج کی رقم: ${fmt(wasteCost)} ریال (سامان میں شامل)\nمزدوری: ${fmt(labor)} ریال\nگاڑی کا کرایہ: ${fmt(billTransport)} ریال\nمقاول کا فائدہ: ${fmt(profit)} ریال\nٹیکس / VAT (${fmt(taxPct)}٪): ${fmt(tax)} ریال\nکل کوٹیشن: ${fmt(total)} ریال\nفی مربع میٹر: ${fmt(billArea?total/billArea:0)} ریال`;
+ window.quoteText=`${mode==='ceiling'?'سیلنگ':mode==='wall'?'دیوار':'سیلنگ اور دیوار'} کوٹیشن\nگاڑی ڈرائیور: ${$('vehicleDriver')?.value||'درج نہیں'}\nگاڑی کے چکر: ${Math.max(1,Number($('vehicleTrips')?.value)||1)} × ${fmt(num('vehicleRate'))} ریال = ${fmt(billTransport)} ریال\nسیلنگ رقبہ: ${fmt(mode==='wall'?0:A)} مربع میٹر\n${mode==='wall'?'':ceilingRoomSummaryText(roomSummary)}دیوار خالص رقبہ: ${fmt(mode==='ceiling'?0:netArea)} مربع میٹر\nسامان (ویسٹج سمیت): ${fmt(material)} ریال\nویسٹج کی رقم: ${fmt(wasteCost)} ریال (سامان میں شامل)\nمزدوری: ${fmt(labor)} ریال\nگاڑی کا کرایہ: ${fmt(billTransport)} ریال\nمقاول کا فائدہ: ${fmt(profit)} ریال\nٹیکس / VAT (${fmt(taxPct)}٪): ${fmt(tax)} ریال\nکل کوٹیشن: ${fmt(total)} ریال\nفی مربع میٹر: ${fmt(billArea?total/billArea:0)} ریال`;
  for(const [id,val] of [['ceilingQuoteTotal',cTotal],['wallQuoteTotal',wTotal],['combinedQuoteTotal',combinedTotal]])if($(id))$(id).textContent=fmt(val)+' ریال';
 
 }
-function copyQuotePart(type){const q=window.quoteParts?.[type];if(!q){alert('پہلے حساب مکمل کریں۔');return}const title=type==='ceiling'?'سیلنگ':type==='wall'?'دیوار':'سیلنگ اور دیوار مشترکہ';const text=`${title} کوٹیشن\nسامان: ${fmt(q.material||0)} ریال\nویسٹج: ${fmt(q.waste||0)} ریال\nمزدوری: ${fmt(q.labor||0)} ریال\nگاڑی: ${fmt(q.transport||0)} ریال\nمقاول کا فائدہ: ${fmt(q.profit||0)} ریال\nٹیکس / VAT: ${fmt(q.tax||0)} ریال\nکل کوٹیشن: ${fmt(q.total)} ریال`;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert('کوٹیشن کاپی ہوگئی')).catch(()=>fallbackCopy(text));else fallbackCopy(text)}
+function copyQuotePart(type){const q=window.quoteParts?.[type];if(!q){alert('پہلے حساب مکمل کریں۔');return}const title=type==='ceiling'?'سیلنگ':type==='wall'?'دیوار':'سیلنگ اور دیوار مشترکہ';const text=`${title} کوٹیشن\n${ceilingRoomSummaryText(q.rooms)}سامان: ${fmt(q.material||0)} ریال\nویسٹج: ${fmt(q.waste||0)} ریال\nمزدوری: ${fmt(q.labor||0)} ریال\nگاڑی: ${fmt(q.transport||0)} ریال\nمقاول کا فائدہ: ${fmt(q.profit||0)} ریال\nٹیکس / VAT: ${fmt(q.tax||0)} ریال\nکل کوٹیشن: ${fmt(q.total)} ریال`;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert('کوٹیشن کاپی ہوگئی')).catch(()=>fallbackCopy(text));else fallbackCopy(text)}
 function copyQuote(){
  const t=window.quoteText||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>alert('کوٹیشن کاپی ہوگئی')).catch(()=>fallbackCopy(t));}else fallbackCopy(t);
 }
@@ -759,8 +781,8 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.classList?.conta
 document.querySelectorAll('input[name="board"]').forEach(el=>el.addEventListener('change',calc));
 document.querySelectorAll('#dwSides,#dwBoard').forEach(el=>el.addEventListener('change',calc));
 // Calculator inputs and dynamic room/wall rows are auto-saved locally.
-function saveCalcState(){try{localStorage.setItem('quotation_calc_state_v1',JSON.stringify({fields:[...document.querySelectorAll('#ceilingPage input[id],#ceilingPage select[id],#ceilingPage input[name=board],#wallPage input[id],#wallPage select[id],#ceilingMaterialsPage input[id],#wallMaterialsPage input[id],#quotePage input[id]')].map(e=>({id:e.id,name:e.name,value:e.value,checked:e.checked})),rooms:[...document.querySelectorAll('.room-row')].map(r=>[r.querySelector('.room-length').value,r.querySelector('.room-width').value]),walls:[...document.querySelectorAll('.wall-row')].map(r=>[r.querySelector('.wall-length').value,r.querySelector('.wall-height').value])}))}catch(e){}}
-function restoreCalcState(){try{const d=JSON.parse(localStorage.getItem('quotation_calc_state_v1')||'null');if(!d)return;for(const f of d.fields||[]){const e=f.name==='board'?document.querySelector(`input[name="board"][value="${f.value}"]`):$(f.id);if(e){if(e.type==='radio'){if(f.checked)e.checked=true}else if(f.value!==undefined)e.value=f.value}}if(Array.isArray(d.rooms)){$('roomList').innerHTML='';roomCounter=0;d.rooms.forEach(v=>addRoom(v[0],v[1]))}if(Array.isArray(d.walls)){$('wallList').innerHTML='';wallCounter=0;d.walls.forEach(v=>addWall(v[0],v[1]))}}catch(e){}}
+function saveCalcState(){try{localStorage.setItem('quotation_calc_state_v1',JSON.stringify({fields:[...document.querySelectorAll('#ceilingPage input[id],#ceilingPage select[id],#ceilingPage input[name=board],#wallPage input[id],#wallPage select[id],#ceilingMaterialsPage input[id],#wallMaterialsPage input[id],#quotePage input[id]')].map(e=>({id:e.id,name:e.name,value:e.value,checked:e.checked})),rooms:[...document.querySelectorAll('.room-row')].map(r=>{const values=[r.querySelector('.room-length').value,r.querySelector('.room-width').value],type=ceilingRoomType(r.querySelector('.room-type')?.value);if(type!=='room')values.push(type);return values;}),walls:[...document.querySelectorAll('.wall-row')].map(r=>[r.querySelector('.wall-length').value,r.querySelector('.wall-height').value])}))}catch(e){}}
+function restoreCalcState(){try{const d=JSON.parse(localStorage.getItem('quotation_calc_state_v1')||'null');if(!d)return;for(const f of d.fields||[]){const e=f.name==='board'?document.querySelector(`input[name="board"][value="${f.value}"]`):$(f.id);if(e){if(e.type==='radio'){if(f.checked)e.checked=true}else if(f.value!==undefined)e.value=f.value}}if(Array.isArray(d.rooms)){$('roomList').innerHTML='';roomCounter=0;d.rooms.forEach(v=>addRoom(v[0],v[1],v[2]))}if(Array.isArray(d.walls)){$('wallList').innerHTML='';wallCounter=0;d.walls.forEach(v=>addWall(v[0],v[1]))}}catch(e){}}
 try{const savedTax=localStorage.getItem('buraq_tax_rate_v1');if(savedTax!==null&&$('taxRate'))$('taxRate').value=savedTax;if($('taxRate'))$('taxRate').addEventListener('input',()=>localStorage.setItem('buraq_tax_rate_v1',$('taxRate').value))}catch(e){}
 restoreCalcState();document.querySelectorAll('#ceilingPage input[id],#ceilingPage select[id],#ceilingPage input[name=board],#wallPage input[id],#wallPage select[id],#ceilingMaterialsPage input[id],#wallMaterialsPage input[id],#quotePage input[id]').forEach(el=>{el.addEventListener('input',saveCalcState);el.addEventListener('change',saveCalcState)});
 const oldCalc=calc;calc=function(){oldCalc();saveCalcState()};
@@ -825,9 +847,9 @@ const vendors=new Map();const cutoff=scope==='all'||!m?'9999':scope==='year'?m.s
 for(const x of b.entries.filter(x=>(!p||x.project===p)&&x.date<=cutoff&&['purchase','supplier'].includes(x.kind))){const key=x.name.trim().replace(/\s+/g,' ').toLowerCase();const v=vendors.get(key)||{name:x.name,buy:0,paid:0};v[x.kind==='purchase'?'buy':'paid']+=Number(x.amount)||0;vendors.set(key,v);}
 $('bizTotals').innerHTML=`مالک سے وصولی: ${money(receipts)}<br>اضافی آمدنی: ${money(sum('income'))}<br>کل آمدنی: ${money(receipts+sum('income'))}<br>سامان کی خریداری: ${money(sum('purchase')+oldStock)}<br>دکاندار کو ادائیگی: ${money(sum('supplier'))}<br>مزدوروں کو ادائیگی: ${money(workerPaid)}<br>گاڑی: ${money(trips)}<br>دیگر خرچ / اوور ٹائم: ${money(sum('expense')+sum('overtime'))}<br>کل درج شدہ لاگت: ${money(cost)}<br><b>درج شدہ حساب کا نتیجہ: ${money(receipts+sum('income')-cost)} ریال</b><p class="note">یہ وصولی اور درج شدہ لاگت کا حساب ہے، حتمی اکاؤنٹنگ منافع نہیں۔ دکاندار کی ادائیگی خریداری میں دوبارہ جمع نہیں ہوتی۔ پرانی بے تاریخ وصولی صرف تمام ریکارڈ میں شامل ہے۔ مزدور کی ادائیگی صرف تمام پروجیکٹس میں شامل ہے؛ اس کا پروجیکٹ وار ریکارڈ موجود نہیں۔ ایک خرچ دو بار درج نہ کریں۔</p>`;
 $('bizVendors').innerHTML='<h3>دکاندار کا مجموعی بقایا (منتخب مدت کے آخر تک)</h3><table><thead><tr><th>دکاندار</th><th>خریداری</th><th>ادائیگی</th><th>بقایا / پیشگی</th></tr></thead><tbody>'+[...vendors.values()].map(v=>`<tr><td>${bizEsc(v.name)}</td><td>${money(v.buy)}</td><td>${money(v.paid)}</td><td>${money(Math.abs(v.buy-v.paid))} ${v.buy<v.paid?'پیشگی':'بقایا'}</td></tr>`).join('')+'</tbody></table>';
-const labels={income:'آمدنی',expense:'خرچ',purchase:'خریداری',supplier:'دکاندار ادائیگی',overtime:'اوور ٹائم',progress:'پیش رفت'};$('bizRows').innerHTML=rows.map(x=>`<div class="card">${bizEsc(x.date)} — ${labels[x.kind]} — ${money(x.amount)} ریال<br>${bizEsc(x.name)} ${bizEsc(x.note)}${x.item?`<br>${bizEsc(x.item)} — ${money(x.qty)} × ${money(x.rate)}`:''}${x.photo&&/^data:image\/jpeg;base64,/.test(x.photo)?`<br><img style="max-width:100%;max-height:160px" src="${x.photo}">`:''}<br><button class="secondary" onclick="bizDelete('entries','${x.id}')">حذف</button></div>`).join('');$('bizQuotes').innerHTML=b.quotes.filter(matches).map(q=>`<div class="card">${bizEsc(q.number)} — ${bizEsc(q.date)}<br>ڈسکاؤنٹ: ${money(q.discount)} | ٹیکس: ${money(q.tax)}<br>کل: ${money(q.total)} ریال<br><button onclick="bizCopy('${q.id}')">کاپی</button> <button class="secondary" onclick="bizDelete('quotes','${q.id}')">حذف</button></div>`).join('');}
-function bizQuote(){calc();const type=$('bizQuoteType').value,q=window.quoteParts[type],base=q.total-q.tax,discount=Number($('bizDiscount').value)||0;if(discount<0||discount>base){alert('ڈسکاؤنٹ درست درج کریں');return;}const tax=(base-discount)*(base?q.tax/base:0),b=bizData(),date=todaySaudi();b.seq=(b.seq||0)+1;b.quotes.push({id:id(),number:'BD-'+date.replaceAll('-','')+'-'+b.seq,date,project:$('bizProject').value,type,discount,tax,total:base-discount+tax,base});persist();bizRender();}
-function bizCopy(uid){const q=bizData().quotes.find(x=>x.id===uid);if(q)fallbackCopy(`براق ڈیکوریشن\nکوٹیشن ${q.number}\nتاریخ: ${q.date}\nرقم: ${money(q.base)}\nڈسکاؤنٹ: ${money(q.discount)}\nٹیکس: ${money(q.tax)}\nکل: ${money(q.total)} ریال`);}
+const labels={income:'آمدنی',expense:'خرچ',purchase:'خریداری',supplier:'دکاندار ادائیگی',overtime:'اوور ٹائم',progress:'پیش رفت'};$('bizRows').innerHTML=rows.map(x=>`<div class="card">${bizEsc(x.date)} — ${labels[x.kind]} — ${money(x.amount)} ریال<br>${bizEsc(x.name)} ${bizEsc(x.note)}${x.item?`<br>${bizEsc(x.item)} — ${money(x.qty)} × ${money(x.rate)}`:''}${x.photo&&/^data:image\/jpeg;base64,/.test(x.photo)?`<br><img style="max-width:100%;max-height:160px" src="${x.photo}">`:''}<br><button class="secondary" onclick="bizDelete('entries','${x.id}')">حذف</button></div>`).join('');$('bizQuotes').innerHTML=b.quotes.filter(matches).map(q=>`<div class="card">${bizEsc(q.number)} — ${bizEsc(q.date)}<br>ڈسکاؤنٹ: ${money(q.discount)} | ٹیکس: ${money(q.tax)}<br>کل: ${money(q.total)} ریال${q.rooms?.length?`<div style="white-space:pre-line">${bizEsc(ceilingRoomSummaryText(q.rooms).trim())}</div>`:''}<br><button onclick="bizCopy('${q.id}')">کاپی</button> <button class="secondary" onclick="bizDelete('quotes','${q.id}')">حذف</button></div>`).join('');}
+function bizQuote(){calc();const type=$('bizQuoteType').value,q=window.quoteParts[type],base=q.total-q.tax,discount=Number($('bizDiscount').value)||0;if(discount<0||discount>base){alert('ڈسکاؤنٹ درست درج کریں');return;}const tax=(base-discount)*(base?q.tax/base:0),b=bizData(),date=todaySaudi();b.seq=(b.seq||0)+1;b.quotes.push({id:id(),number:'BD-'+date.replaceAll('-','')+'-'+b.seq,date,project:$('bizProject').value,type,discount,tax,total:base-discount+tax,base,...(q.rooms?.length?{rooms:q.rooms}: {})});persist();bizRender();}
+function bizCopy(uid){const q=bizData().quotes.find(x=>x.id===uid);if(q)fallbackCopy(`براق ڈیکوریشن\nکوٹیشن ${q.number}\nتاریخ: ${q.date}\n${ceilingRoomSummaryText(q.rooms)}رقم: ${money(q.base)}\nڈسکاؤنٹ: ${money(q.discount)}\nٹیکس: ${money(q.tax)}\nکل: ${money(q.total)} ریال`);}
 function bizSetPin(){const old=localStorage.getItem('buraq_screen_pin');if(old&&prompt('موجودہ PIN')!==old)return;const pin=prompt('نیا 4 تا 8 ہندسوں کا PIN (خالی رکھنے سے لاک ختم)');if(pin===null)return;if(pin===''){localStorage.removeItem('buraq_screen_pin');return;}if(!/^\d{4,8}$/.test(pin)){alert('درست PIN درج کریں');return;}localStorage.setItem('buraq_screen_pin',pin);}
 function bizLock(){const pin=localStorage.getItem('buraq_screen_pin');if(!pin)return;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#edf7f0;display:grid;place-content:center;padding:20px';d.innerHTML='<h2>براق ڈیکوریشن — PIN</h2><input type="password" inputmode="numeric"><button>کھولیں</button>';d.querySelector('button').onclick=()=>{if(d.querySelector('input').value===pin)d.remove();else alert('غلط PIN')};document.body.appendChild(d);}
 bizLock();
