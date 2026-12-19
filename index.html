@@ -434,7 +434,7 @@ if ('serviceWorker' in navigator) {
 </div>
 </section><section class="card">
 <h2>الگ اور مشترکہ کوٹیشن</h2><div class="grid"><div><label>گاہک سے طے شدہ کل رقم (ریال)</label><input id="contractIncome" type="number" min="0" step="0.01" value="0"></div></div><div class="summary"><b>ٹھیکدار کا اصل فائدہ / نقصان</b><div id="profitLossResult" class="big">0.00 ریال</div><p class="note">طے شدہ رقم میں سے سامان، مزدوری، ویسٹج، گاڑی اور دیگر درج شدہ اخراجات منہا کرکے نتیجہ دکھایا جائے گا۔</p></div><p class="note">سیلنگ اور دیوار کی قیمتیں الگ بھی دیکھی جا سکتی ہیں؛ آخر میں دونوں کا مشترکہ کوٹیشن بھی موجود ہے۔</p>
-<div class="summary" id="ceilingRoomQuoteSummary" hidden><b>تفاصيل أعمال الأسقف</b><table><thead><tr><th>نوع المكان</th><th>العدد</th><th>المساحة (م²)</th></tr></thead><tbody id="ceilingRoomQuoteRows"></tbody></table></div>
+<div class="summary" id="ceilingRoomQuoteSummary" hidden><b>سیلنگ کی جگہوں کی تفصیل</b><table><thead><tr><th>منزل</th><th>جگہ</th><th>تعداد</th><th>رقبہ (م²)</th></tr></thead><tbody id="ceilingRoomQuoteRows"></tbody></table></div>
 <div class="summary"><b>صرف سیلنگ کی کوٹیشن</b><div id="ceilingQuoteTotal">0.00 ریال</div><button type="button" onclick="copyQuotePart('ceiling')">سیلنگ کوٹیشن کاپی کریں</button> <button type="button" onclick="copyArabicQuote('ceiling')">عربی کوٹیشن</button></div>
 <div class="summary"><b>صرف دیوار کی کوٹیشن</b><div id="wallQuoteTotal">0.00 ریال</div><button type="button" onclick="copyQuotePart('wall')">دیوار کوٹیشن کاپی کریں</button></div>
 <div class="summary"><b>سیلنگ + دیوار مشترکہ کوٹیشن</b><div id="combinedQuoteTotal">0.00 ریال</div><button type="button" onclick="copyQuotePart('combined')">مشترکہ کوٹیشن کاپی کریں</button> <button type="button" onclick="copyArabicQuote('combined')">عربی کوٹیشن</button></div>
@@ -625,41 +625,49 @@ $('attMonth').value=todaySaudi().slice(0,7);$('attDate').value=todaySaudi();$('p
 const num=id=>Math.max(0,Number($(id).value)||0);
 const ceil=n=>Math.ceil(n);
 const fmt=n=>(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const ceilingRoomTypes={room:'کمرہ',bathroom:'حمام',kitchen:'مطبخ',entrance:'مدخل',hall:'صالہ',majlis:'مجلس',corridor:'ممر',office:'دفتر',other:'دیگر'};
-const ceilingRoomArabic={room:'غرفة',bathroom:'حمام',kitchen:'مطبخ',entrance:'مدخل',hall:'صالة',majlis:'مجلس',corridor:'ممر',office:'مكتب',other:'أخرى'};
-const ceilingRoomFloors={'':'—',ground:'گراؤنڈ فلور',first:'پہلی منزل',second:'دوسری منزل',third:'تیسری منزل',fourth:'چوتھی منزل',fifth:'پانچویں منزل',basement:'بیسمنٹ',roof:'چھت',other:'دیگر'};
-const ceilingFloorArabic={'':'غير محدد',ground:'الأرضي',first:'الأول',second:'الثاني',third:'الثالث',fourth:'الرابع',fifth:'الخامس',basement:'القبو',roof:'السطح',other:'آخر'};
+const ceilingRoomTypes={"room":"غرفة","bedroom":"غرفة نوم","masterBedroom":"غرفة نوم رئيسية","childrenRoom":"غرفة أطفال","guestRoom":"غرفة ضيوف","maidRoom":"غرفة خادمة","driverRoom":"غرفة سائق","dressingRoom":"غرفة ملابس","bathroom":"حمام","masterBathroom":"حمام رئيسي","guestBathroom":"حمام ضيوف","toilet":"دورة مياه","washroom":"مغاسل","shower":"دش","kitchen":"مطبخ","mainKitchen":"مطبخ رئيسي","prepKitchen":"مطبخ تحضيري","openKitchen":"مطبخ مفتوح","pantry":"مخزن مطبخ","entrance":"مدخل","mainEntrance":"مدخل رئيسي","menEntrance":"مدخل رجال","womenEntrance":"مدخل نساء","hall":"صالة","livingRoom":"صالة معيشة","familyHall":"صالة عائلية","receptionHall":"صالة استقبال","diningRoom":"غرفة طعام","majlis":"مجلس","menMajlis":"مجلس رجال","womenMajlis":"مجلس نساء","guestMajlis":"مجلس ضيوف","maqalat":"مقلط","corridor":"ممر","foyer":"بهو","lobby":"ردهة","stairs":"درج","stairwell":"بيت الدرج","landing":"بسطة درج","lift":"مصعد","liftLobby":"بهو المصعد","office":"مكتب","studyRoom":"غرفة دراسة","meetingRoom":"غرفة اجتماعات","library":"مكتبة","prayerRoom":"مصلى","laundryRoom":"غرفة غسيل","ironingRoom":"غرفة كي","storage":"مستودع","storeRoom":"مخزن","serviceRoom":"غرفة خدمات","guardRoom":"غرفة حارس","electricRoom":"غرفة كهرباء","mechanicalRoom":"غرفة ميكانيكا","pumpRoom":"غرفة مضخات","controlRoom":"غرفة تحكم","balcony":"بلكونة","terrace":"تراس","roofAnnex":"ملحق","garage":"كراج","parking":"موقف سيارات","shop":"محل","showroom":"معرض","restaurant":"مطعم","cafe":"مقهى","reception":"استقبال","clinic":"عيادة","classroom":"فصل دراسي","hallway":"رواق","conferenceHall":"قاعة مؤتمرات","eventHall":"قاعة مناسبات","gym":"صالة رياضية","playroom":"غرفة ألعاب","cinema":"غرفة سينما","securityRoom":"غرفة أمن","hotelRoom":"غرفة فندق","hotelSuite":"جناح فندقي","warehouse":"هنجر","workshop":"ورشة","other":"أخرى"};
+const ceilingRoomArabic=ceilingRoomTypes;
+const ceilingRoomFloors={'':'درج نہیں',basement:'بیسمنٹ',ground:'گراؤنڈ فلور',first:'پہلی منزل',second:'دوسری منزل',third:'تیسری منزل',fourth:'چوتھی منزل',fifth:'پانچویں منزل',sixth:'چھٹی منزل',seventh:'ساتویں منزل',eighth:'آٹھویں منزل',ninth:'نویں منزل',tenth:'دسویں منزل',annex:'ملحق',roof:'چھت',other:'دیگر'};
+const ceilingFloorArabic={'':'غير محدد',basement:'القبو',ground:'الأرضي',first:'الأول',second:'الثاني',third:'الثالث',fourth:'الرابع',fifth:'الخامس',sixth:'السادس',seventh:'السابع',eighth:'الثامن',ninth:'التاسع',tenth:'العاشر',annex:'الملحق',roof:'السطح',other:'آخر'};
 function roomQuantity(v){const n=Number(v);return Number.isFinite(n)?Math.max(1,Math.floor(n)):1;}
 function roomRate(v){return v===''||v==null||!Number.isFinite(Number(v))||Number(v)<0?null:Number(v);}
 function roomFloor(v){return Object.prototype.hasOwnProperty.call(ceilingRoomFloors,v)?v:'';}
-function readCeilingRoom(row){const val=k=>row.querySelector('.room-'+k)?.value;return {length:Math.max(0,Number(val('length'))||0),width:Math.max(0,Number(val('width'))||0),type:ceilingRoomType(val('type')),count:roomQuantity(val('count')),floor:roomFloor(val('floor')),rate:roomRate(val('rate'))};}
+function readCeilingRoom(row){const val=k=>row.querySelector('.room-'+k)?.value;return {length:Math.max(0,Number(val('length'))||0),width:Math.max(0,Number(val('width'))||0),type:ceilingRoomType(val('type')),count:roomQuantity(val('count')),floor:roomFloor(val('floor')),rate:roomRate(val('rate')),customName:roomCustomName(val('type'),val('custom-name'))};}
 function roomArea(r){return r.length*r.width*roomQuantity(r.count);}
 function ceilingRoomType(value){return Object.prototype.hasOwnProperty.call(ceilingRoomTypes,value)?value:'room';}
+function roomCustomName(type,name){return ceilingRoomType(type)==='other'?String(name??'').trim().slice(0,80):'';}
+function ceilingRoomName(r){return roomCustomName(r.type,r.customName)||ceilingRoomTypes[ceilingRoomType(r.type)];}
 function summarizeCeilingRooms(rooms){
  const grouped=new Map();
- for(const r of rooms){if(!(r.length>0&&r.width>0))continue;const type=ceilingRoomType(r.type),item=grouped.get(type)||{type,count:0,area:0};item.count+=roomQuantity(r.count);item.area+=roomArea(r);grouped.set(type,item);}
- return Object.keys(ceilingRoomTypes).filter(type=>grouped.has(type)).map(type=>grouped.get(type));
+ for(const r of rooms){
+  if(!(r.length>0&&r.width>0))continue;
+  const type=ceilingRoomType(r.type),floor=roomFloor(r.floor),customName=roomCustomName(type,r.customName);
+  const key=JSON.stringify([floor,type,customName]),item=grouped.get(key)||{floor,type,customName,count:0,area:0};
+  item.count+=roomQuantity(r.count);item.area+=roomArea(r);grouped.set(key,item);
+ }
+ const floors=Object.keys(ceilingRoomFloors),types=Object.keys(ceilingRoomTypes);
+ return [...grouped.values()].sort((a,b)=>floors.indexOf(a.floor)-floors.indexOf(b.floor)||types.indexOf(a.type)-types.indexOf(b.type));
 }
 function ceilingRoomSummaryText(groups){
  if(!Array.isArray(groups)||!groups.length)return '';
  const valid=groups.filter(r=>r&&Number.isFinite(r.count)&&r.count>0&&Number.isFinite(r.area)&&r.area>0);
  if(!valid.length)return '';
- return 'سیلنگ کی جگہوں کی تفصیل\n'+valid.map(r=>ceilingRoomTypes[ceilingRoomType(r.type)]+' — '+r.count+' عدد — '+fmt(r.area)+' م²').join('\n')+'\nکل: '+valid.reduce((a,r)=>a+r.count,0)+' جگہیں — '+fmt(valid.reduce((a,r)=>a+r.area,0))+' م²\n';
+ return 'سیلنگ کی جگہوں کی تفصیل\n'+valid.map(r=>ceilingRoomFloors[roomFloor(r.floor)]+' — '+ceilingRoomName(r)+' — '+r.count+' عدد — '+fmt(r.area)+' م²').join('\n')+'\nکل: '+valid.reduce((a,r)=>a+r.count,0)+' جگہیں — '+fmt(valid.reduce((a,r)=>a+r.area,0))+' م²\n';
 }
 function ceilingRoomArabicText(groups){
  const valid=(Array.isArray(groups)?groups:[]).filter(r=>r&&r.count>0&&r.area>0);
  if(!valid.length)return '';
- return 'تفاصيل أعمال الأسقف\n'+valid.map(r=>ceilingRoomArabic[ceilingRoomType(r.type)]+' — العدد '+r.count+' — '+fmt(r.area)+' م²').join('\n')+'\nالإجمالي: '+valid.reduce((a,r)=>a+r.count,0)+' — '+fmt(valid.reduce((a,r)=>a+r.area,0))+' م²\n';
+ return 'تفاصيل أعمال الأسقف\n'+valid.map(r=>ceilingFloorArabic[roomFloor(r.floor)]+' — '+ceilingRoomName(r)+' — العدد '+r.count+' — '+fmt(r.area)+' م²').join('\n')+'\nالإجمالي: '+valid.reduce((a,r)=>a+r.count,0)+' — '+fmt(valid.reduce((a,r)=>a+r.area,0))+' م²\n';
 }
 function ceilingRoomPriceText(lines){
  if(!Array.isArray(lines)||!lines.some(r=>r.custom))return '';
- return 'تفاصيل الأسعار قبل الضريبة\n'+lines.map(r=>ceilingRoomArabic[ceilingRoomType(r.type)]+' ('+ceilingFloorArabic[roomFloor(r.floor)]+') — '+fmt(r.area)+' م² × '+fmt(r.rate)+' = '+fmt(r.amount)+' ريال').join('\n')+'\n';
+ return 'تفاصيل الأسعار قبل الضريبة\n'+lines.map(r=>ceilingRoomName(r)+' ('+ceilingFloorArabic[roomFloor(r.floor)]+') — '+fmt(r.area)+' م² × '+fmt(r.rate)+' = '+fmt(r.amount)+' ريال').join('\n')+'\n';
 }
-function roomPriceLines(rooms,defaultRate){return rooms.map(r=>{const rate=r.rate??defaultRate,area=roomArea(r);return {type:r.type,floor:r.floor,count:r.count,area,rate,amount:area*rate,custom:r.rate!==null};});}
+function roomPriceLines(rooms,defaultRate){return rooms.map(r=>{const rate=r.rate??defaultRate,area=roomArea(r);return {type:r.type,floor:r.floor,customName:r.customName,count:r.count,area,rate,amount:area*rate,custom:r.rate!==null};});}
 function renderCeilingRoomSummary(groups){
  const box=$('ceilingRoomQuoteSummary'),body=$('ceilingRoomQuoteRows');if(!box||!body)return;
  box.hidden=!groups.length;
- body.innerHTML=groups.map(r=>'<tr><td>'+ceilingRoomArabic[r.type]+'</td><td>'+r.count+'</td><td>'+fmt(r.area)+'</td></tr>').join('')+(groups.length?'<tr><th>الإجمالي</th><th>'+groups.reduce((a,r)=>a+r.count,0)+'</th><th>'+fmt(groups.reduce((a,r)=>a+r.area,0))+'</th></tr>':'');
+ body.innerHTML=groups.map(r=>'<tr><td>'+esc(ceilingRoomFloors[roomFloor(r.floor)])+'</td><td>'+esc(ceilingRoomName(r))+'</td><td>'+r.count+'</td><td>'+fmt(r.area)+'</td></tr>').join('')+(groups.length?'<tr><th colspan="2">مجموعی حساب</th><th>'+groups.reduce((a,r)=>a+r.count,0)+'</th><th>'+fmt(groups.reduce((a,r)=>a+r.area,0))+'</th></tr>':'');
 }
 let roomCounter=0;
 let wallCounter=0;
@@ -669,7 +677,7 @@ function addWall(length="",height="") {
  $("wallList").appendChild(row); row.querySelectorAll("input").forEach(el=>el.addEventListener("input",calc)); calc();
 }
 function renumberWalls(){document.querySelectorAll(".wall-row").forEach((r,i)=>r.querySelector("label").textContent=`دیوار ${i+1} — لمبائی (میٹر)`); wallCounter=document.querySelectorAll(".wall-row").length;}
-function addRoom(length='',width='',type='room',count=1,floor='',rate=''){
+function addRoom(length='',width='',type='room',count=1,floor='',rate='',customName=''){
  roomCounter++;
  const row=document.createElement('div');
  row.className='room-row grid';
@@ -677,16 +685,20 @@ function addRoom(length='',width='',type='room',count=1,floor='',rate=''){
  row.innerHTML=`<div><label>جگہ ${roomCounter} — لمبائی (میٹر)</label><input class="room-length" type="number" min="0" step=".01" placeholder="مثلاً 4"></div>
  <div><label>چوڑائی (میٹر)</label><input class="room-width" type="number" min="0" step=".01" placeholder="مثلاً 5"></div>
  <div><label>جگہ کی قسم</label><select class="room-type" aria-label="جگہ کی قسم">${Object.entries(ceilingRoomTypes).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></div>
+ <div class="room-custom-field" style="display:none;grid-column:1/-1"><label>جگہ کا عربی نام درج کریں</label><input class="room-custom-name" type="text" maxlength="80" placeholder="عربی نام"></div>
  <div><label>تعداد</label><input class="room-count" aria-label="تعداد" type="number" min="1" step="1" inputmode="numeric"></div>
  <div><label>منزل</label><select class="room-floor" aria-label="منزل">${Object.entries(ceilingRoomFloors).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></div>
  <div><label>الگ ریٹ (ریال/م²، قبل VAT)</label><input class="room-rate" aria-label="الگ ریٹ" type="number" min="0" step=".01" placeholder="خودکار"></div>
  <div style="grid-column:1/-1;display:flex;gap:6px;align-items:center;justify-content:space-between"><b class="room-area" style="color:#07533e" aria-live="polite">0.00 م²</b><div class="no-print" style="display:flex;gap:5px"><button type="button" class="secondary room-copy" style="padding:5px 9px;min-height:34px;font-size:12px" aria-label="یہ جگہ نقل کریں">⧉ نقل</button><button type="button" class="secondary room-delete" style="padding:5px 9px;min-height:34px;font-size:15px" aria-label="یہ جگہ حذف کریں" title="حذف کریں">🗑</button></div></div>`;
  $('roomList').appendChild(row);
  const set=(k,v)=>{row.querySelector('.room-'+k).value=v;};
- set('length',length);set('width',width);set('type',ceilingRoomType(type));set('count',roomQuantity(count));set('floor',roomFloor(floor));set('rate',roomRate(rate)??'');
- row.querySelector('.room-type').addEventListener('change',()=>{renumberRooms();calc();});
+ set('length',length);set('width',width);set('type',ceilingRoomType(type));set('count',roomQuantity(count));set('floor',roomFloor(floor));set('rate',roomRate(rate)??'');set('custom-name',roomCustomName(type,customName));
+ const toggleCustom=()=>{row.querySelector('.room-custom-field').style.display=row.querySelector('.room-type').value==='other'?'':'none';};
+ toggleCustom();
+ row.querySelector('.room-type').addEventListener('change',()=>{toggleCustom();renumberRooms();calc();});
+ row.querySelector('.room-custom-name').addEventListener('input',renumberRooms);
  row.querySelector('.room-floor').addEventListener('change',()=>calc());
- row.querySelector('.room-copy').addEventListener('click',()=>{const r=readCeilingRoom(row);addRoom(r.length,r.width,r.type,r.count,r.floor,r.rate);});
+ row.querySelector('.room-copy').addEventListener('click',()=>{const r=readCeilingRoom(row);addRoom(r.length,r.width,r.type,r.count,r.floor,r.rate,r.customName);});
  row.querySelector('.room-delete').addEventListener('click',()=>{row.remove();renumberRooms();calc();});
  row.querySelector('.room-count').addEventListener('change',e=>{e.target.value=roomQuantity(e.target.value);calc();});
  row.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>calc()));
@@ -694,7 +706,7 @@ function addRoom(length='',width='',type='room',count=1,floor='',rate=''){
 }
 function renumberRooms(){
  document.querySelectorAll('.room-row').forEach((row,i)=>{
-  row.querySelector('label').textContent=`${ceilingRoomTypes[ceilingRoomType(row.querySelector('.room-type')?.value)]} ${i+1} — لمبائی (میٹر)`;
+  row.querySelector('label').textContent=`${ceilingRoomName(readCeilingRoom(row))} ${i+1} — لمبائی (میٹر)`;
  });
  roomCounter=document.querySelectorAll('.room-row').length;
 }
@@ -814,8 +826,8 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.classList?.conta
 document.querySelectorAll('input[name="board"]').forEach(el=>el.addEventListener('change',calc));
 document.querySelectorAll('#dwSides,#dwBoard').forEach(el=>el.addEventListener('change',calc));
 // Calculator inputs and dynamic room/wall rows are auto-saved locally.
-function saveCalcState(){try{localStorage.setItem('quotation_calc_state_v1',JSON.stringify({fields:[...document.querySelectorAll('#ceilingPage input[id],#ceilingPage select[id],#ceilingPage input[name=board],#wallPage input[id],#wallPage select[id],#ceilingMaterialsPage input[id],#wallMaterialsPage input[id],#quotePage input[id]')].map(e=>({id:e.id,name:e.name,value:e.value,checked:e.checked})),rooms:[...document.querySelectorAll('.room-row')].map(r=>{const v=readCeilingRoom(r);return [r.querySelector('.room-length').value,r.querySelector('.room-width').value,v.type,v.count,v.floor,v.rate??''];}),walls:[...document.querySelectorAll('.wall-row')].map(r=>[r.querySelector('.wall-length').value,r.querySelector('.wall-height').value])}))}catch(e){}}
-function restoreCalcState(){try{const d=JSON.parse(localStorage.getItem('quotation_calc_state_v1')||'null');if(!d)return;for(const f of d.fields||[]){const e=f.name==='board'?document.querySelector(`input[name="board"][value="${f.value}"]`):$(f.id);if(e){if(e.type==='radio'){if(f.checked)e.checked=true}else if(f.value!==undefined)e.value=f.value}}if(Array.isArray(d.rooms)){$('roomList').innerHTML='';roomCounter=0;d.rooms.forEach(v=>{if(Array.isArray(v))addRoom(v[0],v[1],v[2],v[3],v[4],v[5]);})}if(Array.isArray(d.walls)){$('wallList').innerHTML='';wallCounter=0;d.walls.forEach(v=>addWall(v[0],v[1]))}}catch(e){}}
+function saveCalcState(){try{localStorage.setItem('quotation_calc_state_v1',JSON.stringify({fields:[...document.querySelectorAll('#ceilingPage input[id],#ceilingPage select[id],#ceilingPage input[name=board],#wallPage input[id],#wallPage select[id],#ceilingMaterialsPage input[id],#wallMaterialsPage input[id],#quotePage input[id]')].map(e=>({id:e.id,name:e.name,value:e.value,checked:e.checked})),rooms:[...document.querySelectorAll('.room-row')].map(r=>{const v=readCeilingRoom(r);return [r.querySelector('.room-length').value,r.querySelector('.room-width').value,v.type,v.count,v.floor,v.rate??'',v.customName];}),walls:[...document.querySelectorAll('.wall-row')].map(r=>[r.querySelector('.wall-length').value,r.querySelector('.wall-height').value])}))}catch(e){}}
+function restoreCalcState(){try{const d=JSON.parse(localStorage.getItem('quotation_calc_state_v1')||'null');if(!d)return;for(const f of d.fields||[]){const e=f.name==='board'?document.querySelector(`input[name="board"][value="${f.value}"]`):$(f.id);if(e){if(e.type==='radio'){if(f.checked)e.checked=true}else if(f.value!==undefined)e.value=f.value}}if(Array.isArray(d.rooms)){$('roomList').innerHTML='';roomCounter=0;d.rooms.forEach(v=>{if(Array.isArray(v))addRoom(v[0],v[1],v[2],v[3],v[4],v[5],v[6]);})}if(Array.isArray(d.walls)){$('wallList').innerHTML='';wallCounter=0;d.walls.forEach(v=>addWall(v[0],v[1]))}}catch(e){}}
 try{const savedTax=localStorage.getItem('buraq_tax_rate_v1');if(savedTax!==null&&$('taxRate'))$('taxRate').value=savedTax;if($('taxRate'))$('taxRate').addEventListener('input',()=>localStorage.setItem('buraq_tax_rate_v1',$('taxRate').value))}catch(e){}
 restoreCalcState();document.querySelectorAll('#ceilingPage input[id],#ceilingPage select[id],#ceilingPage input[name=board],#wallPage input[id],#wallPage select[id],#ceilingMaterialsPage input[id],#wallMaterialsPage input[id],#quotePage input[id]').forEach(el=>{el.addEventListener('input',saveCalcState);el.addEventListener('change',saveCalcState)});
 const oldCalc=calc;calc=function(){oldCalc();saveCalcState()};
