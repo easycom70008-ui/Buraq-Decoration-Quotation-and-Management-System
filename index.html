@@ -1117,13 +1117,14 @@ function resolveAmbiguities(p){
    const candidates=projectCandidates(g,p);
    if(g.choice==='__skip__')continue;
    if(!candidates.includes(g.choice))g.choice='';
-   if(!g.choice&&p&&candidates.length===1&&(p.workers||[]).includes(candidates[0]))g.choice=candidates[0];
+   if(!g.manualOnly&&!g.choice&&p&&candidates.length===1&&(p.workers||[]).includes(candidates[0]))g.choice=candidates[0];
  }
 }
 function voiceStatus(){
  if($('bdVoiceKind').value!=='attendance')return;
  const count=allSelected().size, remaining=ambiguities.filter(g=>!g.choice).length;
- $('bdVoiceStatus').textContent=(count?'نام، پروجیکٹ اور تاریخ کی تصدیق کریں۔':remaining?'مشترک نام کے لیے درست مزدور منتخب کریں۔':'کوئی مزدور شناخت نہیں ہوا؛ نام درست کرکے دوبارہ اندراج تیار کریں۔')+(!$('bdVoiceProject').value?' پروجیکٹ منتخب کریں۔':'')+(remaining?' '+remaining+' مشترک نام کی تصدیق باقی ہے۔':'');
+ const shadabPending=ambiguities.some(g=>g.manualOnly&&!g.choice);
+ $('bdVoiceStatus').textContent=(count?'نام، پروجیکٹ اور تاریخ کی تصدیق کریں۔':remaining?'مشترک نام کے لیے درست مزدور منتخب کریں۔':'کوئی مزدور شناخت نہیں ہوا؛ نام درست کرکے دوبارہ اندراج تیار کریں۔')+(!$('bdVoiceProject').value?' پروجیکٹ منتخب کریں۔':'')+(remaining?' '+remaining+' مشترک نام کی تصدیق باقی ہے۔':'')+(shadabPending?' شاداب کا محفوظ نام نیچے منتخب کریں۔':'');
 }
 function draw(){
  const active=$('bdVoiceKind').value==='attendance';
@@ -1253,6 +1254,26 @@ function voiceWorkers(words,pool,preferred=new Set(),projects=[]){
    const key=h.ids.slice().sort().join('|');
    if(!seen.has(key)){seen.add(key);ambiguous.push({phrase,ids:h.ids,choice:''});}
    for(let i=0;i<h.n;i++)used.add(h.i+i);
+ }
+ // A spoken or typed Shadab must not disappear when only weak/tied matches
+ // remain (or the saved spelling is not in the aliases). Never guess a worker:
+ // use the existing explicit worker chooser, retaining the original saved IDs.
+ for(let i=0;i<words.length;i++){
+   if(used.has(i))continue;
+   for(let n=1;n<=Math.min(3,words.length-i);n++){
+     const phrase=words.slice(i,i+n),key=phrase.join('');
+     if(voiceAlias(key)!=='شاداب'||Array.from({length:n},(_,j)=>i+j).some(j=>used.has(j)))continue;
+     const matches=rows.filter(r=>score(key,phrase,r)>0);
+     const possible=matches.filter(r=>!ids.has(r.id));
+     if(matches.length&&!possible.length){for(let j=0;j<n;j++)used.add(i+j);break;}
+     const available=(possible.length?possible:rows.filter(r=>!ids.has(r.id))).map(r=>r.id);
+     const candidates=[...new Set(available)];
+     if(candidates.length){
+       ambiguous.push({phrase:phrase.join(' '),ids:candidates,choice:'',manualOnly:true});
+       for(let j=0;j<n;j++)used.add(i+j);
+     }
+     break;
+   }
  }
  return {ids,used,ambiguous};
 }
