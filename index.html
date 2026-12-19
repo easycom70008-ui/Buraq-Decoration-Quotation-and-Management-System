@@ -9,6 +9,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>مکمل کوٹیشن اور مزدور مینجمنٹ سسٹم</title>
+<script>/* Firebase: capture storage before app startup writes default calculator values. */
+window.__bdFirebaseStart=(()=>{try{const keys=["quotation_manager_v1","quotation_calc_state_v1","vehicle_calc_v1","vehicle_trip_logs_v1","buraq_stock_entries_v1","buraq_tax_rate_v1"],x={};for(const k of keys)x[k]=localStorage.getItem(k);const fresh=keys.every(k=>x[k]===null);if(!x[keys[0]])x[keys[0]]='{"workers":[],"projects":[],"attendance":[]}';return {raw:JSON.stringify(x),fresh};}catch{return null;}})();</script>
 <style>
 :root{font-family:Tahoma,Arial,sans-serif;color:#153b2b;background:#edf7f0}
 *{box-sizing:border-box}body{margin:0;padding:16px}.wrap{max-width:850px;margin:auto}
@@ -332,7 +334,7 @@ if ('serviceWorker' in navigator) {
   <div class="settings-row"><span style="font-size:24px">📧</span><div style="flex:1"><b>Gmail / Google اکاؤنٹ منسلک کریں</b><p class="note">Google اکاؤنٹ کے ذریعے بیک اَپ اور ریکارڈ کی بحالی کے لیے یہ آپشن شامل ہے۔ محفوظ سائن اِن اور Drive اجازت فعال کرنے کے لیے Google OAuth کی ایپ کلید درکار ہے؛ اس وقت اکاؤنٹ منسلک نہیں ہے۔</p><button class="secondary" type="button" onclick="googleAccountSetup()">Google اکاؤنٹ سیٹ اَپ</button><p class="note" id="googleAccountStatus" aria-live="polite">ابھی منسلک نہیں</p></div></div>
   <div class="settings-row"><span style="font-size:24px">☁️</span><div style="flex:1"><b>Google Drive پر محفوظ بیک اَپ اور بحالی</b><p class="note">Google Cloud سے OAuth Web Client ID بنوا کر یہاں درج کریں۔ سائن اِن کے بعد بیک اَپ آپ کے Drive کے نجی appDataFolder میں محفوظ ہوگا؛ بحالی پر موجودہ ریکارڈ تبدیل کرنے سے پہلے تصدیق ہوگی۔</p><label>Google OAuth Client ID<input id="googleClientId" type="text" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></label><div class="actions" style="margin-top:7px"><button type="button" onclick="saveGoogleClientId()">کلید محفوظ کریں</button><button type="button" class="secondary" onclick="googleAccountSetup()">Google اکاؤنٹ سے منسلک کریں</button><button type="button" onclick="googleDriveBackup()">Drive پر بیک اَپ</button><button type="button" class="secondary" onclick="googleDriveRestore()">Drive سے پرانا ڈیٹا واپس لائیں</button></div><p class="note" id="googleDriveStatus" aria-live="polite">اکاؤنٹ ابھی منسلک نہیں۔ پہلی مرتبہ انٹرنیٹ اور درست OAuth Client ID ضروری ہے۔</p><label style="margin-top:8px"><input style="width:auto" type="checkbox" id="driveAutoToggle" onchange="driveAutoToggleChanged(this.checked)"> خودکار Google Drive بیک اپ</label><p class="note" id="driveAutoInfo" aria-live="polite"></p></div></div>
 
-<section class="settings-row" id="bdCloudSettings"><span style="font-size:24px">☁️</span><div style="flex:1;min-width:0"><b>Firebase — Google لاگ ان اور ریکارڈ</b><p class="note">فون کا موجودہ ڈیٹا محفوظ رہے گا۔ پہلے Google لاگ ان، پھر قواعد شائع ہونے کے بعد سنک فعال کریں۔ مختلف فونوں کے ریکارڈ تصادم پر خود نہیں مٹائے جائیں گے۔</p><div class="actions"><button type="button" id="bdCloudLogin">Google لاگ ان</button><button type="button" class="secondary" id="bdCloudLogout" hidden>لاگ آؤٹ</button><button type="button" id="bdCloudEnable" disabled>سنک فعال / ابھی سنک</button><button type="button" class="secondary" id="bdCloudPull" disabled>کلاؤڈ سے بحال کریں</button><button type="button" class="secondary" id="bdCloudPrevious">پچھلا مقامی بیک اپ</button></div><label style="margin-top:8px"><input type="checkbox" id="bdCloudRules" style="width:auto"> میں نے Firebase کے محفوظ قواعد شائع کیے ہیں</label><p class="note" id="bdCloudStatus" role="status" aria-live="polite">مقامی ریکارڈ حسب معمول محفوظ ہے۔</p></div></section>
+<section class="settings-row" id="bdCloudSettings"><span style="font-size:24px">☁️</span><div style="flex:1;min-width:0"><b>Firebase — Google لاگ ان اور ریکارڈ</b><p class="note">فون کا موجودہ ڈیٹا محفوظ رہے گا۔ اسی Google اکاؤنٹ سے لاگ ان کریں؛ محفوظ کلاؤڈ ریکارڈ نئے فون پر بحال ہوگا۔ مختلف فونوں کے ریکارڈ تصادم پر خود نہیں مٹائے جائیں گے۔</p><div class="actions"><button type="button" id="bdCloudLogin">Google لاگ ان</button><button type="button" class="secondary" id="bdCloudLogout" hidden>لاگ آؤٹ</button><button type="button" id="bdCloudEnable" disabled>سنک فعال / ابھی سنک</button><button type="button" class="secondary" id="bdCloudPull" disabled>کلاؤڈ سے بحال کریں</button><button type="button" class="secondary" id="bdCloudPrevious">پچھلا مقامی بیک اپ</button></div><label style="margin-top:8px"><input type="checkbox" id="bdCloudRules" style="width:auto"> محفوظ قواعد کی تصدیق / خودکار سنک</label><p class="note" id="bdCloudStatus" role="status" aria-live="polite">مقامی ریکارڈ حسب معمول محفوظ ہے۔</p></div></section>
   <div class="settings-row"><span style="font-size:24px">💾</span><div style="flex:1"><b>ڈیٹا بیک اَپ اور بحالی</b><p class="note">اپنے مزدوروں، حاضری اور پروجیکٹس کا بیک اَپ محفوظ کریں یا بحال کریں۔</p><div class="actions" style="margin-top:7px"><button type="button" onclick="exportBackup()">ابھی بیک اَپ بنائیں</button><label class="secondary" style="border-radius:9px;padding:8px 10px;cursor:pointer">بیک اَپ بحال کریں<input type="file" accept="application/json" onchange="importBackup(event)" style="display:none"/></label></div></div></div>
   <div class="settings-row"><span style="font-size:24px">ℹ️</span><div style="flex:1"><b>موجودہ ورژن</b><p class="note">سبز مینو ورژن — گاڑی کا کرایہ، باادب واٹس ایپ پیغام، مختصر موبائل لے آؤٹ</p></div></div>
   <p id="updateMessage" class="note" aria-live="polite"></p>
@@ -1261,17 +1263,31 @@ function cloudValidate(raw){
  return x;
 }
 function cloudChunks(raw){cloudValidate(raw);if(new TextEncoder().encode(raw).length>5000000)throw Error('بیک اپ 5 MB سے بڑا ہے؛ مقامی یا Google Drive بیک اپ استعمال کریں۔');return raw.match(/[\s\S]{1,100000}/gu)||[];}
-function cloudDecision(meta,remote,hash){if(!meta)return 'activate';if((remote?.revision||null)!==meta.revision)return 'conflict';return meta.hash===hash?'same':'upload';}
+function cloudDecision(meta,remote,hash,localBase){
+ if(remote&&remote.hash===hash)return 'same';
+ if(!meta)return remote?'restore-new':'activate';
+ if(!remote)return 'missing';
+ if(remote.revision!==meta.revision)return hash===localBase?'download':'conflict';
+ return hash===localBase?'same':'upload';
+}
+function businessEmpty(raw){
+ try{const x=cloudValidate(raw),d=JSON.parse(x[bdCloudKeys[0]]);
+ return Object.values(d).every(v=>v==null||(Array.isArray(v)&&v.length===0))
+ && [3,4].every(i=>x[bdCloudKeys[i]]===null||JSON.parse(x[bdCloudKeys[i]]).length===0);
+ }catch{return false;}
+}
 function cloudApply(storage,x){const old=cloudCapture(storage);try{for(const k of bdCloudKeys){if(x[k]===null)storage.removeItem(k);else storage.setItem(k,x[k]);}}catch(e){const previous=JSON.parse(old);for(const k of bdCloudKeys){if(previous[k]===null)storage.removeItem(k);else storage.setItem(k,previous[k]);}throw e;}}
 
 const config={apiKey:"AIzaSyDLq0Xen41STd48sYRjIon0SFJ0pG-lMvE",authDomain:"buraq-decorations.firebaseapp.com",projectId:"buraq-decorations",storageBucket:"buraq-decorations.firebasestorage.app",messagingSenderId:"816609540347",appId:"1:816609540347:web:31f061649e72850d7e985e"};
 const base='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
-const metaKey='bd_firebase_meta_v1',accountKey='bd_firebase_account_v1',rulesKey='bd_firebase_rules_v1';
-let sdk=null,auth=null,fs=null,user=null,loading=null,busy=false,secureFor=null;
+const metaKey='bd_firebase_meta_v1',accountKey='bd_firebase_account_v1',rulesKey='bd_firebase_rules_v1',pauseKey='bd_firebase_paused_v1';
+const startup=window.__bdFirebaseStart;delete window.__bdFirebaseStart;
+const startupAfter=cloudCapture(localStorage);
+let sdk=null,auth=null,fs=null,user=null,loading=null,busy=false,secureFor=null,promptedFor=null,authReady=false,loginBusy=false;
 const el=k=>document.getElementById('bdCloud'+k);
 const status=t=>el('Status').textContent=t;
 function metadata(){try{return JSON.parse(localStorage.getItem(metaKey)||'null')}catch{return null}}
-function updateButtons(){el('Login').hidden=!!user;el('Logout').hidden=!user;for(const k of ['Enable','Pull'])el(k).disabled=!user||busy;el('Logout').disabled=busy;el('Rules').disabled=busy;el('Previous').disabled=busy;}
+function updateButtons(){el('Login').hidden=!!user;el('Login').disabled=!authReady||loginBusy;el('Logout').hidden=!user;for(const k of ['Enable','Pull'])el(k).disabled=!user||busy;el('Logout').disabled=busy;el('Rules').disabled=busy||!user;el('Previous').disabled=busy;}
 function setBusy(v){busy=v;updateButtons();}
 function connected(){if(!navigator.onLine)throw Error('انٹرنیٹ نہیں ہے؛ ریکارڈ فون میں محفوظ ہے۔');if(!user)throw Error('پہلے Google لاگ ان کریں۔');const bound=localStorage.getItem(accountKey);if(bound&&bound!==user.uid)throw Error('یہ فون دوسرے Google اکاؤنٹ سے منسلک ہے۔ اصل اکاؤنٹ استعمال کریں۔');return user.uid;}
 function checkUser(uid){if(user?.uid!==uid||auth.currentUser?.uid!==uid)throw Error('اکاؤنٹ تبدیل ہوا؛ سنک روک دیا گیا۔');}
@@ -1279,15 +1295,14 @@ function head(uid){return sdk.doc(fs,'buraqAccounts',uid);}
 function chunk(uid,rev,i){return sdk.doc(fs,'buraqAccounts',uid,'versions',rev,'chunks',String(i));}
 async function digest(raw){const a=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)));return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');}
 async function verifyRules(uid){
- if(!el('Rules').checked)throw Error('پہلے Firebase محفوظ قواعد شائع کرکے نیچے تصدیق کریں۔');
- if(secureFor===uid)return;
+  if(secureFor===uid)return;
  // Fail closed if either broad public or cross-account read access is allowed.
  const probe='probe-'+crypto.randomUUID();
  try{await sdk.getDocFromServer(head(probe));throw Error('دوسرے اکاؤنٹ کا ریکارڈ پڑھنے کی اجازت ہے؛ قواعد محفوظ نہیں۔');}catch(e){if(e.code!=='permission-denied')throw e;}
  const url='https://firestore.googleapis.com/v1/projects/'+config.projectId+'/databases/(default)/documents/buraqAccounts/'+probe;
  const res=await fetch(url,{cache:'no-store',credentials:'omit'});
  if(res.status!==403)throw Error('عوامی رسائی بند ہونے کی تصدیق نہیں ہوئی؛ قواعد چیک کریں۔');
- checkUser(uid);localStorage.setItem(rulesKey,uid);secureFor=uid;
+ checkUser(uid);localStorage.setItem(rulesKey,uid);secureFor=uid;el('Rules').checked=localStorage.getItem(pauseKey)!==uid;
 }
 async function init(){
  if(sdk)return;if(loading)return loading;
@@ -1295,28 +1310,56 @@ async function init(){
  const [app,a,f]=await Promise.all([import(base+'app.js'),import(base+'auth.js'),import(base+'firestore.js')]);
  const instance=app.initializeApp(config,'buraq-sync');
  auth=a.getAuth(instance);fs=f.getFirestore(instance);sdk={...a,...f};
- a.onAuthStateChanged(auth,u=>{user=u;secureFor=null;const m=metadata();el('Rules').checked=!!(u&&localStorage.getItem(rulesKey)===u.uid);updateButtons();status(u?'Google: '+(u.email||'منسلک')+' — ریکارڈ فون میں محفوظ ہے۔':'Google اکاؤنٹ منسلک نہیں؛ مقامی ریکارڈ محفوظ ہے۔');if(u&&m?.uid===u.uid&&el('Rules').checked)void sync(false);});
+ a.onAuthStateChanged(auth,u=>{
+   user=u;secureFor=null;promptedFor=null;authReady=true;
+   el('Rules').checked=!!(u&&localStorage.getItem(rulesKey)===u.uid&&localStorage.getItem(pauseKey)!==u.uid);
+   updateButtons();status(u?'Google: '+(u.email||'منسلک')+' — کلاؤڈ ریکارڈ چیک ہو رہا ہے۔':'Google اکاؤنٹ منسلک نہیں؛ مقامی ریکارڈ محفوظ ہے۔');
+   if(u&&localStorage.getItem(pauseKey)!==u.uid)void sync(false);
+ });
  })().finally(()=>loading=null);
  return loading;
 }
 async function readHead(uid){const snap=await sdk.getDocFromServer(head(uid));return snap.exists()?snap.data():null;}
 function validateHead(h){if(!h||h.schema!==1||typeof h.revision!=='string'||!/^[-a-z0-9]{36}$/i.test(h.revision)||!Number.isInteger(h.count)||h.count<1||h.count>100||!/^[a-f0-9]{64}$/.test(h.hash))throw Error('کلاؤڈ بیک اپ کا فارمیٹ غلط ہے۔');}
-function saveMeta(uid,rev,hash){localStorage.setItem(accountKey,uid);localStorage.setItem(metaKey,JSON.stringify({uid,revision:rev,hash}));}
+function saveMeta(uid,rev,hash,localHash=hash){localStorage.setItem(accountKey,uid);localStorage.setItem(metaKey,JSON.stringify({uid,revision:rev,hash,localHash}));}
+async function localBaseline(meta){
+ if(!meta)return null;
+ const base=meta.localHash||meta.hash;
+ if(startup&&base===await digest(startup.raw))return digest(startupAfter);
+ return base;
+}
+async function readVersion(uid,h){
+ const parts=await Promise.all(Array.from({length:h.count},(_,i)=>sdk.getDocFromServer(chunk(uid,h.revision,i))));
+ const raw=parts.map(p=>{if(!p.exists()||typeof p.data().text!=='string')throw Error('کلاؤڈ بیک اپ نامکمل ہے۔');return p.data().text;}).join('');
+ if(await digest(raw)!==h.hash)throw Error('کلاؤڈ بیک اپ کی تصدیق ناکام ہوئی۔');
+ cloudValidate(raw);checkUser(uid);return raw;
+}
 async function sync(manual){
  if(busy)return;
- if(!manual&&(!navigator.onLine||!user||metadata()?.uid!==user.uid||!el('Rules').checked))return;
+ if(!manual&&(!navigator.onLine||!user||localStorage.getItem(pauseKey)===user.uid))return;
  setBusy(true);
  try{
- const uid=connected();await verifyRules(uid);let meta=metadata();if(meta?.uid!==uid)meta=null;
+ const uid=connected();if(manual)localStorage.removeItem(pauseKey);await verifyRules(uid);let meta=metadata();if(meta?.uid!==uid)meta=null;
  const remote=await readHead(uid);if(remote)validateHead(remote);
- const raw=cloudCapture(localStorage),hash=await digest(raw);checkUser(uid);
- const decision=cloudDecision(meta,remote,hash);
+ const raw=cloudCapture(localStorage),hash=await digest(raw),base=await localBaseline(meta);checkUser(uid);
+ const decision=cloudDecision(meta,remote,hash,base);
  if(decision==='activate'){
-  if(!manual)return;
-  if(remote){status('اس Google اکاؤنٹ میں بیک اپ موجود ہے۔ پہلے کلاؤڈ سے بحال کریں؛ فون کا ریکارڈ ابھی نہیں بدلا۔');return;}
+  if(!manual){status('اس اکاؤنٹ میں ابھی کلاؤڈ بیک اپ نہیں۔ اصل ریکارڈ والے فون سے سنک فعال کریں۔');return;}
   if(!confirm('اس Google اکاؤنٹ پر موجودہ فون کا ریکارڈ Firebase میں محفوظ کریں اور خودکار بیک اپ فعال کریں؟'))return;
- }else if(decision==='conflict'){status('دوسرے فون کا نیا بیک اپ موجود ہے۔ خودکار اپ لوڈ روک دیا گیا ہے۔ پہلے اپنا مقامی بیک اپ بنائیں، پھر کلاؤڈ سے بحال کریں۔');return;}
- else if(decision==='same'){status('سنک مکمل — '+(user.email||'Google اکاؤنٹ'));return;}
+ }else if(decision==='restore-new'){
+  if(!businessEmpty(raw)){status('فون اور کلاؤڈ دونوں میں ریکارڈ ہے۔ مقامی بیک اپ بنا کر کلاؤڈ سے بحال کریں؛ کوئی ریکارڈ خود نہیں مٹایا گیا۔');return;}
+  if(!(startup?.fresh&&raw===startupAfter)){
+   if(promptedFor===uid+remote.revision&&!manual){status('محفوظ کلاؤڈ ریکارڈ موجود ہے۔ کلاؤڈ سے بحال کریں۔');return;}
+   promptedFor=uid+remote.revision;
+   if(!confirm('اس اکاؤنٹ کا محفوظ ریکارڈ مل گیا۔ فون کی موجودہ مقامی کاپی الگ محفوظ کرکے کلاؤڈ ریکارڈ بحال کریں؟')){status('کلاؤڈ ریکارڈ موجود ہے؛ ابھی کوئی ریکارڈ تبدیل نہیں ہوا۔');return;}
+  }
+  await restoreVersion(uid,remote,raw);return;
+ }else if(decision==='download'){await restoreVersion(uid,remote,raw);return;}
+ else if(decision==='missing'){status('پرانا کلاؤڈ بیک اپ نہیں ملا؛ حفاظتی طور پر اپ لوڈ روک دیا گیا ہے۔');return;}
+ else if(decision==='conflict'){status('دونوں فونوں پر الگ تبدیلیاں ہیں۔ خودکار اپ لوڈ روک دیا گیا ہے۔ اپنا مقامی بیک اپ بنائیں، پھر ضرورت کے مطابق کلاؤڈ سے بحال کریں۔');return;}
+ else if(decision==='same'){saveMeta(uid,remote.revision,remote.hash,hash);status('سنک مکمل — '+(user.email||'Google اکاؤنٹ'));return;}
+ if(remote&&businessEmpty(raw)&&!businessEmpty(await readVersion(uid,remote))){status('خالی فون سے محفوظ کاروباری ریکارڈ تبدیل نہیں ہوگا؛ کلاؤڈ سے بحال کریں۔');return;}
+ if(cloudCapture(localStorage)!==raw)throw Error('فون میں نیا ریکارڈ بنا؛ اگلی سنک میں دوبارہ کوشش ہوگی۔');
  const parts=cloudChunks(raw),rev=crypto.randomUUID(),expected=remote?.revision||null;
  // Bind before sending; an account switch can never upload this local profile elsewhere.
  localStorage.setItem(accountKey,uid);checkUser(uid);
@@ -1332,22 +1375,24 @@ async function sync(manual){
 function openRecovery(){return new Promise((resolve,reject)=>{const r=indexedDB.open('buraq-firebase-recovery-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('backup');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 async function keepPrevious(raw){const d=await openRecovery();await new Promise((resolve,reject)=>{const t=d.transaction('backup','readwrite');t.objectStore('backup').put({raw,at:new Date().toISOString()},'beforeRestore');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);}).finally(()=>d.close());}
 async function getPrevious(){const d=await openRecovery();return await new Promise((resolve,reject)=>{const r=d.transaction('backup').objectStore('backup').get('beforeRestore');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);}).finally(()=>d.close());}
-async function pull(){
- if(busy)return;setBusy(true);
- try{
- const uid=connected();await verifyRules(uid);const before=cloudCapture(localStorage),h=await readHead(uid);if(!h){status('کلاؤڈ میں ابھی بیک اپ موجود نہیں۔');return;}validateHead(h);
- if(!confirm('کلاؤڈ والا ریکارڈ فون میں بحال ہوگا۔ موجودہ فون کا مکمل مقامی بیک اپ الگ محفوظ رہے گا؛ کیا بحال کریں؟'))return;
- const parts=await Promise.all(Array.from({length:h.count},(_,i)=>sdk.getDocFromServer(chunk(uid,h.revision,i))));
- const raw=parts.map(p=>{if(!p.exists()||typeof p.data().text!=='string')throw Error('کلاؤڈ بیک اپ نامکمل ہے۔');return p.data().text;}).join('');
- if(await digest(raw)!==h.hash)throw Error('کلاؤڈ بیک اپ کی تصدیق ناکام ہوئی۔');
- const x=cloudValidate(raw);checkUser(uid);
+async function restoreVersion(uid,h,before){
+ const raw=await readVersion(uid,h),x=cloudValidate(raw);
+ const latest=await readHead(uid);if(latest?.revision!==h.revision)throw Error('کلاؤڈ میں نیا ریکارڈ آیا؛ دوبارہ کوشش کریں۔');
+ checkUser(uid);
  if(cloudCapture(localStorage)!==before)throw Error('بحالی کے دوران فون میں نیا ریکارڈ بنا؛ دوبارہ کوشش کریں۔');
  await keepPrevious(before);checkUser(uid);
  if(cloudCapture(localStorage)!==before)throw Error('فون کا ریکارڈ بدل گیا؛ دوبارہ کوشش کریں۔');
  cloudApply(localStorage,x);
  // If metadata persistence fails, restore the original keys immediately.
  try{saveMeta(uid,h.revision,h.hash)}catch(e){cloudApply(localStorage,JSON.parse(before));throw e;}
- location.reload();
+ status('کلاؤڈ سے ریکارڈ بحال ہوگیا۔ ایپ دوبارہ کھل رہی ہے۔');location.reload();
+}
+async function pull(){
+ if(busy)return;setBusy(true);
+ try{
+ const uid=connected();await verifyRules(uid);const before=cloudCapture(localStorage),h=await readHead(uid);if(!h){status('کلاؤڈ میں ابھی بیک اپ موجود نہیں۔');return;}validateHead(h);
+ if(!confirm('کلاؤڈ والا ریکارڈ فون میں بحال ہوگا۔ موجودہ فون کا مکمل مقامی بیک اپ الگ محفوظ رہے گا؛ کیا بحال کریں؟'))return;
+ await restoreVersion(uid,h,before);
  }catch(e){status('بحالی نہیں ہوئی؛ مقامی ریکارڈ محفوظ ہے۔ '+(e.message||''));}finally{setBusy(false);}
 }
 async function previous(){
@@ -1359,11 +1404,18 @@ async function previous(){
  const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='buraq-before-firebase-restore.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);status('پچھلا مقامی بیک اپ ڈاؤن لوڈ کے لیے تیار ہے۔');
  }catch(e){status('بیک اپ نہیں ملا: '+e.message)}finally{setBusy(false);}
 }
-el('Login').onclick=async()=>{if(!navigator.onLine){status('Google لاگ ان کے لیے انٹرنیٹ ضروری ہے۔');return;}if(!sdk){status('Firebase لوڈ ہو رہا ہے؛ دوبارہ Google لاگ ان دبائیں۔');try{await init();status('Google لاگ ان دبائیں۔')}catch(e){status('Firebase لوڈ نہیں ہوا: '+e.message)}return;}try{await sdk.signInWithPopup(auth,new sdk.GoogleAuthProvider());}catch(e){status('Google لاگ ان نہیں ہوا: '+(e.code||e.message));}};
+el('Login').onclick=async()=>{
+ if(!navigator.onLine){status('Google لاگ ان کے لیے انٹرنیٹ ضروری ہے۔');return;}
+ if(!sdk||loginBusy)return;
+ loginBusy=true;updateButtons();
+ try{const provider=new sdk.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await sdk.signInWithPopup(auth,provider);}
+ catch(e){const code=e.code||e.message;if(['auth/popup-blocked','auth/popup-closed-by-user','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(code)){status('Google لاگ ان مکمل نہیں ہوا۔ ایپ کا یہی لنک براہ راست Chrome میں کھولیں، پاپ اَپ کی اجازت دیں اور دوبارہ Google لاگ ان کریں۔ ('+code+')');}else status('Google لاگ ان نہیں ہوا: '+code);}
+ finally{loginBusy=false;updateButtons();}
+};
 el('Logout').onclick=async()=>{try{await sdk.signOut(auth);status('لاگ آؤٹ ہوگیا۔ فون کا ڈیٹا محفوظ ہے۔')}catch(e){status(e.message)}};
 el('Enable').onclick=()=>sync(true);el('Pull').onclick=pull;el('Previous').onclick=previous;
-el('Rules').onchange=()=>{secureFor=null;if(!el('Rules').checked){localStorage.removeItem(rulesKey);status('خودکار سنک بند ہے؛ فون کا ڈیٹا محفوظ ہے۔');}};
-function start(){if(navigator.onLine)init().catch(e=>status('Firebase دستیاب نہیں؛ مقامی ایپ چلتی رہے گی۔'));}
+el('Rules').onchange=()=>{secureFor=null;if(!user)return;if(!el('Rules').checked){localStorage.setItem(pauseKey,user.uid);status('خودکار سنک بند ہے؛ فون کا ڈیٹا محفوظ ہے۔');}else{localStorage.removeItem(pauseKey);void sync(false);}};
+function start(){if(navigator.onLine&&!sdk){status('Firebase سے رابطہ ہو رہا ہے۔');init().catch(e=>status('Firebase دستیاب نہیں؛ انٹرنیٹ چیک کرکے ایپ دوبارہ کھولیں۔ مقامی ریکارڈ محفوظ ہے۔'));}}
 window.addEventListener('online',()=>{start();void sync(false);});
 window.addEventListener('offline',()=>status('آف لائن — نیا ریکارڈ فون میں محفوظ رہے گا۔'));
 setInterval(()=>void sync(false),60000);
