@@ -498,7 +498,7 @@ if ('serviceWorker' in navigator) {
 <div><label>مزدور</label><select id="attWorker"></select></div><div class="bd-att-date"><label for="attDate">تاریخ <button type="button" id="attCalendar" aria-label="کیلنڈر کھولیں" onclick="document.getElementById('attDate').showPicker?.()"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#096749" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></label><div class="bd-att-date-field"><output id="attDateDisplay" aria-hidden="true"></output><input id="attDate" type="date" aria-label="حاضری کی تاریخ"/></div></div>
 <div><label>حاضری</label><select id="attType"><option value="1">حاضر</option><option value="0.5">آدھا دن</option><option value="0">غیر حاضر</option></select></div>
 <div><label>حاضری کا نوٹ</label><input id="attNote" placeholder="اختیاری"/></div><div style="grid-column:1/-1"><label for="attProjectId">حاضری کا پراجیکٹ</label><select id="attProjectId"><option value="">غیر منسوب (اختیاری)</option></select></div></div>
-<div class="actions" style="margin-top:10px"><button onclick="saveAttendance()" type="button">حاضری محفوظ کریں</button><button class="secondary" type="button" onclick="openCorrection('attendance')">حاضری کی درستگی</button></div><div id="attendanceStatus" class="summary" style="margin-top:10px" aria-live="polite">مزدور اور تاریخ منتخب کریں؛ یہاں حاضری کی موجودہ حالت نظر آئے گی۔</div></section>
+<div class="actions" style="margin-top:10px"><button onclick="saveAttendance()" type="button">حاضری محفوظ کریں</button><button type="button" onclick="bdBulkOpen('add')">متعدد دنوں کی حاضری</button><button class="secondary" type="button" onclick="bdBulkOpen('correct')">حاضری کی درستگی</button></div><div id="attendanceStatus" class="summary" style="margin-top:10px" aria-live="polite">مزدور اور تاریخ منتخب کریں؛ یہاں حاضری کی موجودہ حالت نظر آئے گی۔</div></section>
 <section class="card" id="bdPaymentCard"><h3>ادائیگی درج کریں</h3><div class="grid">
 <div><label>مزدور</label><select id="payWorker"></select></div><div class="bd-pay-picker"><label for="payDate">ادائیگی کی تاریخ<button type="button" aria-label="کیلنڈر کھولیں" onclick="document.getElementById('payDate').showPicker?.()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#096749" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></label><div class="bd-pay-field"><output id="payDateDisplay" aria-hidden="true"></output><input id="payDate" type="date"/></div></div>
 <div class="bd-pay-picker"><label for="payMonth">اجرت کا مہینہ منتخب کریں<button type="button" aria-label="کیلنڈر کھولیں" onclick="document.getElementById('payMonth').showPicker?.()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#096749" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></label><div class="bd-pay-field"><output id="payMonthDisplay" aria-hidden="true"></output><input id="payMonth" type="month" required></div></div><div><label>ادا شدہ رقم / پیشگی (ریال)</label><input id="payAmount" min="0" step=".01" type="number" value="0"/></div>
@@ -2147,6 +2147,161 @@ function bdMergeSave(){
  if($('bdRegister')?.open)bdRegisterRender();
  alert('دونوں مزدور محفوظ طریقے سے ضم ہوگئے۔');
 }
+</script>
+<style>
+#bdBulkAttendance{box-sizing:border-box;width:min(95vw,520px);max-width:95vw;max-height:90vh;max-height:90dvh;overflow:auto;margin:auto;border:1px solid #a6c9ad;border-radius:12px;padding:12px;background:#f8fbf7;color:#174d35}
+#bdBulkAttendance::backdrop{background:rgba(0,0,0,.42)}
+#bdBulkAttendance h2{margin:0 0 8px;font-size:19px}
+#bdBulkAttendance .bd-bulk-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bdBulkAttendance .bd-bulk-fields label{font-size:13px}
+#bdBulkAttendance .bd-bulk-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0;direction:ltr}
+#bdBulkAttendance .bd-bulk-day{direction:rtl;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;margin:0;padding:4px 1px;border:1px solid #b9d3c2;border-radius:7px;background:#fff;color:#164a34;font-size:12px;line-height:1.2;cursor:pointer;min-height:55px;text-align:center}
+#bdBulkAttendance .bd-bulk-day:has(input:checked){border:2px solid #08744b;background:#dbf3e4;padding:3px 0}
+#bdBulkAttendance .bd-bulk-day:has(input:disabled){opacity:.65;background:#edf1ee;cursor:default}
+#bdBulkAttendance .bd-bulk-day input{width:17px!important;height:17px!important;margin:2px 0!important;padding:0!important;min-height:0!important;accent-color:#08744b}
+#bdBulkAttendance .bd-bulk-day small{font-size:10px;white-space:nowrap}
+#bdBulkAttendance .bd-bulk-day b{font-size:14px}
+#bdBulkAttendance .bd-bulk-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#bdBulkAttendance .bd-bulk-actions button{flex:1 1 auto;min-width:0;font-size:13px;padding:8px}
+#bdBulkAttendance [hidden]{display:none!important}
+@media print{#bdBulkAttendance{display:none!important}}
+</style>
+<dialog id="bdBulkAttendance" dir="rtl" aria-labelledby="bdBulkHeading">
+<h2 id="bdBulkHeading">اجتماعی حاضری اور درستگی</h2>
+<div class="bd-bulk-fields">
+<div><label for="bdBulkWorker">مزدور</label><select id="bdBulkWorker" onchange="bdBulkRefresh(true)"></select></div>
+<div><label for="bdBulkMonth">مہینہ اور سال</label><input id="bdBulkMonth" type="month" onchange="bdBulkRefresh()"></div>
+<div><label for="bdBulkMode">عمل</label><select id="bdBulkMode" onchange="bdBulkRefresh(true)"><option value="add">نئی حاضری</option><option value="correct">محفوظ حاضری درست کریں</option><option value="remove">غلط حاضری ہٹائیں</option></select></div>
+<div id="bdBulkTypeWrap"><label for="bdBulkType">حاضری</label><select id="bdBulkType"><option value="1">حاضر</option><option value="0.5">آدھا دن</option><option value="0">غیر حاضر</option></select></div>
+<div style="grid-column:1/-1"><label for="bdBulkProject">پراجیکٹ</label><select id="bdBulkProject" onchange="bdBulkRefresh()"></select></div>
+<div id="bdBulkNoteWrap" style="grid-column:1/-1"><label for="bdBulkNote">حاضری کا نوٹ (اختیاری)</label><input id="bdBulkNote"></div>
+</div>
+<p id="bdBulkHint" class="note" style="margin:7px 0"></p>
+<div class="bd-bulk-days" id="bdBulkDays"></div>
+<div class="bd-bulk-actions"><button class="secondary" type="button" onclick="bdBulkSelectAll(true)">تمام دستیاب منتخب</button><button class="secondary" type="button" onclick="bdBulkSelectAll(false)">انتخاب صاف کریں</button></div>
+<p class="summary" id="bdBulkCount" style="margin:8px 0" aria-live="polite">منتخب دن: 0</p>
+<div class="bd-bulk-actions"><button type="button" id="bdBulkSaveBtn" onclick="bdBulkSave()" disabled>منتخب حاضریاں محفوظ کریں</button><button class="secondary" type="button" onclick="$('bdBulkAttendance').close()">بند کریں</button></div>
+<div class="bd-bulk-actions"><button class="secondary" type="button" onclick="$('bdBulkAttendance').close();openCorrection('attendance')">انفرادی اندراج کی مکمل درستگی</button></div>
+</dialog>
+<script id="bd-bulk-attendance-script">
+
+function bdBulkMonthDates(month){
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||Number(month.slice(0,4))<1000)return [];
+ const [y,m]=month.split('-').map(Number);
+ return Array.from({length:new Date(y,m,0).getDate()},(_,i)=>month+'-'+String(i+1).padStart(2,'0'));
+}
+function bdBulkDay(data,wid,date,mode,pid){
+ const records=data.attendance.filter(a=>a.kind!=='payment'&&String(a.workerId)===String(wid)&&a.date===date);
+ if(records.length>1)return {enabled:false,label:'دہرائی',reason:'ایک تاریخ کے متعدد ریکارڈ؛ انفرادی درستگی کریں'};
+ const a=records[0];
+ if(!a)return {enabled:mode==='add',label:'خالی',reason:'حاضری درج نہیں'};
+ const actual=String(a.projectId??''),same=pid==='@all'||actual===pid;
+ const project=data.projects.find(p=>String(p.id)===actual);
+ const projectName=project?.site||project?.owner||(actual?'پرانا پراجیکٹ':'غیر منسوب');
+ const status=Number(a.type)===1?'✓':Number(a.type)===.5?'½':'✕';
+ return {enabled:mode!=='add'&&same,label:same?status:'دوسرا',reason:attendanceLabel(a.type)+' — '+projectName,record:a};
+}
+function bdBulkPlan(data,opts,newId){
+ const {wid,month,mode,pid,type,note,dates}=opts;
+ const worker=data.workers.find(w=>String(w.id)===wid);
+ if(!worker||!['add','correct','remove'].includes(mode)||!Array.isArray(dates)||!dates.length)throw Error('مزدور اور کم از کم ایک تاریخ منتخب کریں۔');
+ if(mode!=='remove'&&![0,.5,1].includes(type))throw Error('حاضری کی درست حالت منتخب کریں۔');
+ if(mode==='add'&&pid&&(pid==='@all'||!data.projects.some(p=>String(p.id)===pid&&(p.workers||[]).some(w=>String(w)===wid))))throw Error('اس مزدور کا درست پراجیکٹ منتخب کریں۔');
+ const valid=new Set(bdBulkMonthDates(month)),chosen=[...new Set(dates)].sort(),changes=new Map(),adds=[];
+ if(chosen.some(date=>!valid.has(date)))throw Error('منتخب مہینے کی درست تاریخیں منتخب کریں۔');
+ let changed=0,unchanged=0;
+ for(const date of chosen){
+  const day=bdBulkDay(data,wid,date,mode,pid);
+  if(!day.enabled)throw Error(date+' — '+day.reason+'۔ دوبارہ انتخاب کریں۔');
+  if(mode==='add'){
+   adds.push({id:newId(),workerId:worker.id,date,type,payment:0,note,kind:'attendance',...(pid?{projectId:pid}:{})});changed++;
+  }else if(mode==='correct'){
+   if(Number(day.record.type)===type){unchanged++;continue;}
+   changes.set(day.record,{...day.record,type});changed++;
+  }else{
+   // Preserve monetary amounts attached to old attendance records.
+   const amount=Number(day.record.payment)||0;
+   changes.set(day.record,amount!==0?{...day.record,kind:'payment',type:0,payMonth:day.record.date.slice(0,7)}:null);changed++;
+  }
+ }
+ return {attendance:data.attendance.flatMap(a=>changes.has(a)?(changes.get(a)?[changes.get(a)]:[]):[a]).concat(adds),changed,unchanged,dates:chosen};
+}
+let bdBulkSnapshot='',bdBulkStorage=null;
+function bdBulkOpen(mode='add'){
+ const worker=$('bdBulkWorker'),from=$('attWorker').value;
+ if(!db.workers.length){alert('پہلے مزدور شامل کریں۔');return;}
+ worker.replaceChildren(new Option('مزدور منتخب کریں',''));
+ for(const w of db.workers)worker.add(new Option(w.name+(w.phone?' — '+w.phone:''),String(w.id)));
+ worker.value=[...worker.options].some(o=>o.value===from)?from:'';
+ $('bdBulkMonth').value=$('attMonth').value||todaySaudi().slice(0,7);
+ $('bdBulkMode').value=mode;$('bdBulkType').value='1';$('bdBulkNote').value='';
+ bdBulkRefresh(true,mode==='add'?$('attProjectId').value:'@all');
+ $('bdBulkAttendance').showModal();
+}
+function bdBulkRefresh(rebuild=false,preferred){
+ const wid=$('bdBulkWorker').value,mode=$('bdBulkMode').value,month=$('bdBulkMonth').value,project=$('bdBulkProject');
+ if(rebuild){
+  const want=preferred??(mode==='add'?'':'@all');
+  project.replaceChildren();
+  if(mode!=='add')project.add(new Option('تمام پراجیکٹس (اصل پراجیکٹ برقرار)','@all'));
+  project.add(new Option('غیر منسوب',''));
+  const records=db.attendance.filter(a=>a.kind!=='payment'&&String(a.workerId)===wid);
+  const historic=new Set(records.map(a=>String(a.projectId??'')).filter(Boolean));
+  for(const p of db.projects){
+   const pid=String(p.id),assigned=(p.workers||[]).some(w=>String(w)===wid);
+   if(assigned||(mode!=='add'&&historic.has(pid)))project.add(new Option(p.site||p.owner||'بے نام پراجیکٹ',pid));
+   historic.delete(pid);
+  }
+  if(mode!=='add')for(const pid of historic)project.add(new Option('پرانا / حذف شدہ پراجیکٹ '+pid,pid));
+  project.value=[...project.options].some(o=>o.value===want)?want:(mode==='add'?'':'@all');
+ }
+ $('bdBulkTypeWrap').hidden=mode==='remove';$('bdBulkNoteWrap').hidden=mode!=='add';
+ $('bdBulkHint').textContent=mode==='add'?'خالی تاریخوں پر ٹک لگائیں؛ محفوظ یا دوسرے پراجیکٹ کی حاضری دوبارہ درج نہیں ہوگی۔':mode==='correct'?'✓ حاضر، ½ آدھا دن، ✕ غیر حاضر۔ صرف منتخب محفوظ تاریخوں کی حالت بدلے گی؛ اصل پراجیکٹ اور نوٹ برقرار رہیں گے۔':'صرف منتخب محفوظ تاریخوں کی حاضری ہٹے گی؛ ادائیگیاں محفوظ رہیں گی۔';
+ const box=$('bdBulkDays');box.replaceChildren();
+ if(wid)for(const date of bdBulkMonthDates(month)){
+  const day=bdBulkDay(db,wid,date,mode,project.value);
+  const label=document.createElement('label');label.className='bd-bulk-day';label.title=day.reason;
+  const number=document.createElement('b');number.textContent=String(Number(date.slice(-2)));
+  const weekday=document.createElement('small');weekday.textContent=['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'][new Date(date+'T12:00:00Z').getUTCDay()];
+  const input=document.createElement('input');input.type='checkbox';input.value=date;input.disabled=!day.enabled;input.setAttribute('aria-label',date+' — '+day.reason);input.onchange=bdBulkUpdateCount;
+  const status=document.createElement('small');status.textContent=day.label;
+  label.append(number,weekday,input,status);box.append(label);
+ }
+ bdBulkSnapshot=JSON.stringify(db);bdBulkStorage=localStorage.getItem(STORE);
+ bdBulkUpdateCount();
+}
+function bdBulkChecked(){return [...$('bdBulkDays').querySelectorAll('input:checked:not(:disabled)')].map(x=>x.value);}
+function bdBulkUpdateCount(){
+ const n=bdBulkChecked().length;
+ $('bdBulkCount').textContent='منتخب دن: '+n;
+ $('bdBulkSaveBtn').disabled=!n;
+ $('bdBulkSaveBtn').textContent=$('bdBulkMode').value==='remove'?'منتخب حاضریاں ہٹائیں':'منتخب حاضریاں محفوظ کریں';
+}
+function bdBulkSelectAll(checked){
+ for(const input of $('bdBulkDays').querySelectorAll('input:not(:disabled)'))input.checked=checked;
+ bdBulkUpdateCount();
+}
+function bdBulkSave(){
+ if(bdBulkSnapshot!==JSON.stringify(db)||bdBulkStorage!==localStorage.getItem(STORE)){alert('ریکارڈ تبدیل ہوگیا ہے؛ دوبارہ تاریخیں منتخب کریں۔');bdBulkRefresh(true);return;}
+ const opts={wid:$('bdBulkWorker').value,month:$('bdBulkMonth').value,mode:$('bdBulkMode').value,pid:$('bdBulkProject').value,type:Number($('bdBulkType').value),note:$('bdBulkNote').value,dates:bdBulkChecked()};
+ let plan;
+ try{plan=bdBulkPlan(db,opts,id);}catch(e){alert(e.message);bdBulkRefresh();return;}
+ if(!plan.changed){alert('منتخب تاریخوں کی حاضری پہلے ہی اسی حالت میں محفوظ ہے۔');return;}
+ const name=db.workers.find(w=>String(w.id)===opts.wid)?.name||'مزدور';
+ const action=opts.mode==='remove'?'حاضری ہٹائیں':opts.mode==='correct'?'حاضری درست کریں':'نئی حاضری محفوظ کریں';
+ const project=$('bdBulkProject').selectedOptions[0]?.textContent||'';
+ if(!confirm(name+' — '+action+'\n'+project+'\n'+opts.month+': '+plan.dates.map(d=>Number(d.slice(-2))).join('، ')+'\nتبدیل ہونے والے دن: '+plan.changed+'۔ تصدیق کریں؟'))return;
+ const next={...db,attendance:plan.attendance};
+ try{
+  if(bdBulkSnapshot!==JSON.stringify(db)||bdBulkStorage!==localStorage.getItem(STORE))throw Error('changed');
+  localStorage.setItem(STORE,JSON.stringify(next));db=next;
+ }catch(e){alert('ریکارڈ محفوظ نہیں ہوا؛ کوئی تبدیلی نہیں کی گئی۔ دوبارہ کوشش کریں۔');return;}
+ $('bdBulkAttendance').close();bdBulkSnapshot='';
+ $('attMonth').value=opts.month;renderManager();$('attWorker').value=opts.wid;updateAttendanceStatus();
+ if($('bdRegister')?.open)bdRegisterRender();
+ alert(plan.changed+' تاریخوں کی حاضری '+(opts.mode==='remove'?'ہٹا دی گئی۔':'محفوظ ہوگئی۔')+(plan.unchanged?' '+plan.unchanged+' تاریخیں پہلے سے درست تھیں۔':''));
+}
+
 </script>
 </body>
 </html>
