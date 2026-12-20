@@ -1168,7 +1168,10 @@ setInterval(driveAutoTick,5000);window.addEventListener('online',()=>{driveNextT
 </style>
 
 <style id="bd-serial-only-fix">
-#attendanceTable#attendanceTable .attendance-grid tr>*:first-child.bd-num{box-sizing:border-box!important;width:18px!important;min-width:18px!important;max-width:18px!important;padding-inline:0!important}
+/* Keep both identity columns adjacent to the RTL scroll edge. */
+#attendanceTable#attendanceTable>div,#attendanceTable#attendanceTable .attendance-grid{direction:rtl!important}
+#attendanceTable#attendanceTable .attendance-grid tr>*:first-child.bd-num{box-sizing:border-box!important;width:18px!important;min-width:18px!important;max-width:18px!important;padding-inline:0!important;position:sticky!important;right:0!important;left:auto!important;z-index:5!important}
+#attendanceTable#attendanceTable .attendance-grid tr>*.bd-name{width:54px!important;min-width:54px!important;max-width:54px!important;position:sticky!important;right:18px!important;left:auto!important;z-index:4!important;direction:rtl!important}
 </style>
 <style id="bd-voice-mobile-fix">
 #bdLiveDashboard:has(#bdVoicePanel:not([hidden])){max-height:90dvh!important;padding:9px!important;overflow-y:auto!important;overscroll-behavior:contain}
