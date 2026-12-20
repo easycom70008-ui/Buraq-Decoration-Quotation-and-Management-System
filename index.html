@@ -498,7 +498,7 @@ if ('serviceWorker' in navigator) {
 <div><label>مزدور</label><select id="attWorker"></select></div><div class="bd-att-date"><label for="attDate">تاریخ <button type="button" id="attCalendar" aria-label="کیلنڈر کھولیں" onclick="document.getElementById('attDate').showPicker?.()"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#096749" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></label><div class="bd-att-date-field"><output id="attDateDisplay" aria-hidden="true"></output><input id="attDate" type="date" aria-label="حاضری کی تاریخ"/></div></div>
 <div><label>حاضری</label><select id="attType"><option value="1">حاضر</option><option value="0.5">آدھا دن</option><option value="0">غیر حاضر</option></select></div>
 <div><label>حاضری کا نوٹ</label><input id="attNote" placeholder="اختیاری"/></div><div style="grid-column:1/-1"><label for="attProjectId">حاضری کا پراجیکٹ</label><select id="attProjectId"><option value="">غیر منسوب (اختیاری)</option></select></div></div>
-<div class="actions" style="margin-top:10px"><button onclick="saveAttendance()" type="button">حاضری محفوظ کریں</button><button type="button" onclick="bdBulkOpen('add')">متعدد دنوں کی حاضری</button><button class="secondary" type="button" onclick="bdBulkOpen('correct')">حاضری کی درستگی</button></div><div id="attendanceStatus" class="summary" style="margin-top:10px" aria-live="polite">مزدور اور تاریخ منتخب کریں؛ یہاں حاضری کی موجودہ حالت نظر آئے گی۔</div></section>
+<div class="actions" style="margin-top:10px"><button onclick="saveAttendance()" type="button">ایک دن کی حاضری محفوظ کریں</button><button type="button" onclick="bdBulkOpen('add')">☑ متعدد تاریخوں کی حاضری</button><button class="secondary" type="button" onclick="bdBulkOpen('correct')">☑ حاضری کی اجتماعی درستگی</button></div><div id="attendanceStatus" class="summary" style="margin-top:10px" aria-live="polite">مزدور اور تاریخ منتخب کریں؛ یہاں حاضری کی موجودہ حالت نظر آئے گی۔</div></section>
 <section class="card" id="bdPaymentCard"><h3>ادائیگی درج کریں</h3><div class="grid">
 <div><label>مزدور</label><select id="payWorker"></select></div><div class="bd-pay-picker"><label for="payDate">ادائیگی کی تاریخ<button type="button" aria-label="کیلنڈر کھولیں" onclick="document.getElementById('payDate').showPicker?.()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#096749" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></label><div class="bd-pay-field"><output id="payDateDisplay" aria-hidden="true"></output><input id="payDate" type="date"/></div></div>
 <div class="bd-pay-picker"><label for="payMonth">اجرت کا مہینہ منتخب کریں<button type="button" aria-label="کیلنڈر کھولیں" onclick="document.getElementById('payMonth').showPicker?.()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#096749" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></label><div class="bd-pay-field"><output id="payMonthDisplay" aria-hidden="true"></output><input id="payMonth" type="month" required></div></div><div><label>ادا شدہ رقم / پیشگی (ریال)</label><input id="payAmount" min="0" step=".01" type="number" value="0"/></div>
@@ -2158,7 +2158,12 @@ function bdMergeSave(){
 #bdBulkAttendance .bd-bulk-day{direction:rtl;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;margin:0;padding:4px 1px;border:1px solid #b9d3c2;border-radius:7px;background:#fff;color:#164a34;font-size:12px;line-height:1.2;cursor:pointer;min-height:55px;text-align:center}
 #bdBulkAttendance .bd-bulk-day:has(input:checked){border:2px solid #08744b;background:#dbf3e4;padding:3px 0}
 #bdBulkAttendance .bd-bulk-day:has(input:disabled){opacity:.65;background:#edf1ee;cursor:default}
-#bdBulkAttendance .bd-bulk-day input{width:17px!important;height:17px!important;margin:2px 0!important;padding:0!important;min-height:0!important;accent-color:#08744b}
+#bdBulkAttendance input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;width:17px!important;height:17px!important;margin:2px 0!important;padding:0!important;min-height:0!important;accent-color:#08744b;flex:none;border-radius:2px!important}
+#bdBulkAttendance .bd-bulk-all{display:flex;align-items:center;gap:7px;margin:8px 0 0;padding:6px;border:1px solid #b9d3c2;border-radius:7px;background:#fff;font-size:13px;font-weight:bold}
+#bdBulkAttendance .bd-bulk-status{display:flex;gap:4px;margin-top:3px}
+#bdBulkAttendance .bd-bulk-status button{flex:1;min-width:0;padding:6px 2px;font-size:12px;white-space:nowrap;background:#fff!important;color:#174d35!important;border:1px solid #b9d3c2!important}
+#bdBulkAttendance .bd-bulk-status button[aria-pressed=true]{background:#08744b!important;color:white!important;border-color:#08744b!important}
+#bdBulkAttendance .bd-bulk-status button[data-type="0"][aria-pressed=true]{background:#a22d2d!important;border-color:#a22d2d!important}
 #bdBulkAttendance .bd-bulk-day small{font-size:10px;white-space:nowrap}
 #bdBulkAttendance .bd-bulk-day b{font-size:14px}
 #bdBulkAttendance .bd-bulk-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -2172,13 +2177,13 @@ function bdMergeSave(){
 <div><label for="bdBulkWorker">مزدور</label><select id="bdBulkWorker" onchange="bdBulkRefresh(true)"></select></div>
 <div><label for="bdBulkMonth">مہینہ اور سال</label><input id="bdBulkMonth" type="month" onchange="bdBulkRefresh()"></div>
 <div><label for="bdBulkMode">عمل</label><select id="bdBulkMode" onchange="bdBulkRefresh(true)"><option value="add">نئی حاضری</option><option value="correct">محفوظ حاضری درست کریں</option><option value="remove">غلط حاضری ہٹائیں</option></select></div>
-<div id="bdBulkTypeWrap"><label for="bdBulkType">حاضری</label><select id="bdBulkType"><option value="1">حاضر</option><option value="0.5">آدھا دن</option><option value="0">غیر حاضر</option></select></div>
+<div id="bdBulkTypeWrap" style="grid-column:1/-1"><label id="bdBulkTypeLabel">منتخب تاریخوں کی حالت</label><input type="hidden" id="bdBulkType" value="1"><div class="bd-bulk-status" role="group" aria-labelledby="bdBulkTypeLabel"><button type="button" data-type="1" aria-pressed="true" onclick="bdBulkSetType(1)">✓ حاضر</button><button type="button" data-type="0" aria-pressed="false" onclick="bdBulkSetType(0)">✕ غیر حاضر</button><button type="button" data-type="0.5" aria-pressed="false" onclick="bdBulkSetType(0.5)">½ آدھا دن</button></div></div>
 <div style="grid-column:1/-1"><label for="bdBulkProject">پراجیکٹ</label><select id="bdBulkProject" onchange="bdBulkRefresh()"></select></div>
 <div id="bdBulkNoteWrap" style="grid-column:1/-1"><label for="bdBulkNote">حاضری کا نوٹ (اختیاری)</label><input id="bdBulkNote"></div>
 </div>
 <p id="bdBulkHint" class="note" style="margin:7px 0"></p>
+<label class="bd-bulk-all"><input id="bdBulkAll" type="checkbox" onchange="bdBulkSelectAll(this.checked)">تمام دستیاب تاریخیں منتخب کریں</label>
 <div class="bd-bulk-days" id="bdBulkDays"></div>
-<div class="bd-bulk-actions"><button class="secondary" type="button" onclick="bdBulkSelectAll(true)">تمام دستیاب منتخب</button><button class="secondary" type="button" onclick="bdBulkSelectAll(false)">انتخاب صاف کریں</button></div>
 <p class="summary" id="bdBulkCount" style="margin:8px 0" aria-live="polite">منتخب دن: 0</p>
 <div class="bd-bulk-actions"><button type="button" id="bdBulkSaveBtn" onclick="bdBulkSave()" disabled>منتخب حاضریاں محفوظ کریں</button><button class="secondary" type="button" onclick="$('bdBulkAttendance').close()">بند کریں</button></div>
 <div class="bd-bulk-actions"><button class="secondary" type="button" onclick="$('bdBulkAttendance').close();openCorrection('attendance')">انفرادی اندراج کی مکمل درستگی</button></div>
@@ -2234,7 +2239,7 @@ function bdBulkOpen(mode='add'){
  for(const w of db.workers)worker.add(new Option(w.name+(w.phone?' — '+w.phone:''),String(w.id)));
  worker.value=[...worker.options].some(o=>o.value===from)?from:'';
  $('bdBulkMonth').value=$('attMonth').value||todaySaudi().slice(0,7);
- $('bdBulkMode').value=mode;$('bdBulkType').value='1';$('bdBulkNote').value='';
+ $('bdBulkMode').value=mode;bdBulkSetType(1);$('bdBulkNote').value='';
  bdBulkRefresh(true,mode==='add'?$('attProjectId').value:'@all');
  $('bdBulkAttendance').showModal();
 }
@@ -2270,10 +2275,16 @@ function bdBulkRefresh(rebuild=false,preferred){
  bdBulkSnapshot=JSON.stringify(db);bdBulkStorage=localStorage.getItem(STORE);
  bdBulkUpdateCount();
 }
+function bdBulkSetType(type){
+ if(![0,.5,1].includes(type))return;
+ $('bdBulkType').value=String(type);
+ for(const b of $('bdBulkTypeWrap').querySelectorAll('button[data-type]'))b.setAttribute('aria-pressed',String(Number(b.dataset.type)===type));
+}
 function bdBulkChecked(){return [...$('bdBulkDays').querySelectorAll('input:checked:not(:disabled)')].map(x=>x.value);}
 function bdBulkUpdateCount(){
- const n=bdBulkChecked().length;
- $('bdBulkCount').textContent='منتخب دن: '+n;
+ const n=bdBulkChecked().length,total=$('bdBulkDays').querySelectorAll('input:not(:disabled)').length,all=$('bdBulkAll');
+ all.disabled=total===0;all.checked=total>0&&n===total;all.indeterminate=n>0&&n<total;
+ $('bdBulkCount').textContent='منتخب دن: '+n+' / '+total;
  $('bdBulkSaveBtn').disabled=!n;
  $('bdBulkSaveBtn').textContent=$('bdBulkMode').value==='remove'?'منتخب حاضریاں ہٹائیں':'منتخب حاضریاں محفوظ کریں';
 }
@@ -2290,7 +2301,8 @@ function bdBulkSave(){
  const name=db.workers.find(w=>String(w.id)===opts.wid)?.name||'مزدور';
  const action=opts.mode==='remove'?'حاضری ہٹائیں':opts.mode==='correct'?'حاضری درست کریں':'نئی حاضری محفوظ کریں';
  const project=$('bdBulkProject').selectedOptions[0]?.textContent||'';
- if(!confirm(name+' — '+action+'\n'+project+'\n'+opts.month+': '+plan.dates.map(d=>Number(d.slice(-2))).join('، ')+'\nتبدیل ہونے والے دن: '+plan.changed+'۔ تصدیق کریں؟'))return;
+ const status=opts.mode==='remove'?'':('\nنئی حالت: '+attendanceLabel(opts.type));
+ if(!confirm(name+' — '+action+'\n'+project+'\n'+opts.month+': '+plan.dates.map(d=>Number(d.slice(-2))).join('، ')+status+'\nتبدیل ہونے والے دن: '+plan.changed+'۔ تصدیق کریں؟'))return;
  const next={...db,attendance:plan.attendance};
  try{
   if(bdBulkSnapshot!==JSON.stringify(db)||bdBulkStorage!==localStorage.getItem(STORE))throw Error('changed');
