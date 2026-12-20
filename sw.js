@@ -1,4 +1,4 @@
-const CACHE = "buraq-offline-v3";
+const CACHE = "buraq-offline-v4";
 const HOME = new URL("./index.html", self.location).href;
 
 self.addEventListener("install", event => {
@@ -26,10 +26,17 @@ self.addEventListener("fetch", event => {
       }
       return response;
     }).catch(async () => {
-      return await caches.open(CACHE).then(cache => cache.match(event.request)) || await caches.match(event.request)
-        || (event.request.mode === "navigate"
-          ? await caches.match(HOME)
-          : Response.error());
+      const current = await caches.open(CACHE);
+      const requested = new URL(event.request.url);
+      const home = new URL(HOME);
+      // Prefer the current offline app shell over older query-string launch URLs.
+      if (event.request.mode === "navigate" &&
+          (requested.pathname === home.pathname || requested.pathname === new URL("./", HOME).pathname)) {
+        return await current.match(event.request) || await current.match(HOME)
+          || await caches.match(event.request) || await caches.match(HOME) || Response.error();
+      }
+      return await current.match(event.request) || await caches.match(event.request)
+        || (event.request.mode === "navigate" ? await current.match(HOME) || await caches.match(HOME) : Response.error());
     })
   );
 });
