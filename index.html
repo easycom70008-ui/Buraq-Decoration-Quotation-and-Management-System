@@ -409,8 +409,28 @@ if ('serviceWorker' in navigator) {
 <div class="actions no-print" style="margin-top:12px"><button onclick="addWall()" type="button">+ دوسری دیوار شامل کریں</button></div>
 <div class="summary"><b id="dwGrossArea" hidden>0.00 م²</b><strong>سامان کے حساب کا رقبہ: <b id="dwArea">0.00 م²</b></strong></div>
 </section></div><div class="app-page" id="materialsPage"><section class="card"><h2>سامان کے الگ صفحات</h2><p class="note">سیلنگ اور دیوار کے سامان کی فہرست الگ الگ صفحات پر دیکھیے۔</p><div class="actions"><button type="button" onclick="showPage('ceilingMaterialsPage')">سیلنگ کا سامان کھولیں</button><button type="button" onclick="showPage('wallMaterialsPage')">دیوار کا سامان کھولیں</button></div></section></div>
-<div class="app-page" id="ceilingMaterialsPage"><section class="card" id="ceilingMaterialsBlock"><h2>سیلنگ کا سامان</h2><div class="grid"><div><label>سیلنگ ویسٹج (%)</label><input id="ceilingWaste" type="number" min="0" step=".1" value="5"></div><div><label>مقاول کا فائدہ (%)</label><input id="ceilingProfit" type="number" min="0" step=".1" value="0"></div><div><label>گاڑی کا کرایہ (ریال)</label><input id="ceilingTransportManual" type="number" min="0" step=".01" value="0"></div></div><div class="summary">ویسٹج، مقاول کا فائدہ اور ٹیکس اسی جدول میں شامل ہوں گے۔</div><div style="overflow:auto"><table><thead><tr><th>سامان / تفصیل</th><th>اصل مقدار</th><th>کل مقدار</th><th>فی یونٹ ریٹ</th><th>کل ریال</th></tr></thead><tbody id="ceilingMaterials"></tbody></table></div><div class="summary">سیلنگ سامان کا خرچہ: <b id="ceilingMaterialTotal">0.00 ریال</b><br>فی مربع میٹر مکمل خرچہ: <b id="ceilingMaterialPerSqm">0.00 ریال</b></div><button type="button" onclick="showPage('ceilingPage')">سیلنگ کے حساب پر واپس</button></section></div>
-<div class="app-page" id="wallMaterialsPage"><section class="card" id="drywallMaterialsBlock"><h2>دیوار کا سامان</h2><div class="grid"><div><label>دیوار ویسٹج (%)</label><input id="wallWaste" type="number" min="0" step=".1" value="5"></div><div><label>مقاول کا فائدہ (%)</label><input id="wallProfit" type="number" min="0" step=".1" value="0"></div><div><label>گاڑی کا کرایہ (ریال)</label><input id="wallTransportManual" type="number" min="0" step=".01" value="0"></div><div><label>دیوار کی مزدوری فی مربع میٹر (ریال)</label><input id="dwLabor" min="0" step=".01" type="number" value="0"/></div></div><div class="summary">ویسٹج، مقاول کا فائدہ اور ٹیکس اسی جدول میں شامل ہوں گے۔</div><div style="overflow:auto"><table><thead><tr><th>سامان / تفصیل</th><th>اصل مقدار</th><th>کل مقدار</th><th>فی یونٹ ریٹ</th><th>کل ریال</th></tr></thead><tbody id="drywallMaterials"></tbody></table></div><div class="summary">دیوار کے سامان کا خرچہ: <b id="drywallMaterialTotal">0.00 ریال</b><br>فی مربع میٹر مکمل خرچہ: <b id="wallMaterialPerSqm">0.00 ریال</b></div><button type="button" onclick="showPage('wallPage')">دیوار کے حساب پر واپس</button></section></div><div class="app-page" id="vehiclePage"><section class="card">
+<div class="app-page" id="ceilingMaterialsPage"><section class="card" id="ceilingMaterialsBlock"><h2>سیلنگ کا سامان</h2><div class="grid"><div><label>سیلنگ ویسٹج (%)</label><input id="ceilingWaste" type="number" min="0" step=".1" value="5"></div><div><label>مقاول کا فائدہ (%)</label><input id="ceilingProfit" type="number" min="0" step=".1" value="0"></div><div><label>گاڑی کا کرایہ (ریال)</label><input id="ceilingTransportManual" type="number" min="0" step=".01" value="0"></div></div><div class="summary">ویسٹج، مقاول کا فائدہ اور ٹیکس اسی جدول میں شامل ہوں گے۔</div><div style="overflow:auto"><table><thead><tr><th>سامان / تفصیل</th><th>اصل مقدار</th><th>کل مقدار</th><th>فی یونٹ ریٹ</th><th>کل ریال</th></tr></thead><tbody id="ceilingMaterials"></tbody></table></div><div class="summary">سیلنگ سامان کا خرچہ: <b id="ceilingMaterialTotal">0.00 ریال</b><br>فی مربع میٹر مکمل خرچہ: <b id="ceilingMaterialPerSqm">0.00 ریال</b></div><section class="summary no-print" id="bdSafeCeiling" style="margin:8px 0" aria-label="سیلنگ کا محفوظ ٹھیکہ ریٹ">
+<h3 style="font-size:15px;margin:0 0 6px;color:#176b39">محفوظ ٹھیکہ ریٹ — صرف مقاول کے لیے</h3>
+<div class="grid"><div><label for="bdSafeCeilingExtra">دیگر اضافی خرچہ (ریال)</label><input id="bdSafeCeilingExtra" type="number" min="0" step=".01" value="0" inputmode="decimal"></div><div><label for="bdSafeCeilingOffer">مالک کی پیشکش فی م² (VAT کے بغیر)</label><input id="bdSafeCeilingOffer" type="number" min="0" step=".01" placeholder="خالی = کوٹیشن ریٹ" inputmode="decimal"></div></div>
+<p class="note" style="margin:4px 0">صرف ایسا اضافی خرچہ درج کریں جو پہلے شامل نہ ہو۔ اضافی خرچہ اور پیشکش کوٹیشن کو تبدیل نہیں کریں گے۔ منافع اوپر درج مقاول کے فائدے کے فیصد سے آئے گا۔</p>
+<div id="bdSafeCeilingDetails" hidden>
+<div style="font-size:12px;margin:4px 0">کل تخمینی خرچہ: <b id="bdSafeCeilingCost"></b> ریال • ہدف: <b id="bdSafeCeilingTarget"></b>%</div>
+<div class="grid" style="gap:5px;margin:6px 0"><div style="background:#fff;border-radius:7px;padding:7px"><label>بغیر منافع (VAT کے بغیر)</label><b id="bdSafeCeilingBreak" style="font-size:17px"></b><div class="note">ریال فی م²</div></div><div style="background:#fff;border:1px solid #8acba0;border-radius:7px;padding:7px"><label>محفوظ ریٹ (VAT کے بغیر)</label><b id="bdSafeCeilingRate" style="font-size:17px;color:#08632f"></b><div class="note">ریال فی م²</div></div></div>
+<div class="note">محفوظ ریٹ VAT سمیت: <b id="bdSafeCeilingVat"></b> ریال فی م²</div>
+<div style="font-size:12px">زیرِ جائزہ اوسط ریٹ (VAT کے بغیر): <b id="bdSafeCeilingUsed"></b> ریال فی م²</div>
+<div id="bdSafeCeilingResult" role="status" aria-live="polite" style="margin-top:6px;padding:7px;border:1px solid;border-radius:7px;font-weight:bold;font-size:13px"></div></div>
+<p id="bdSafeCeilingHelp" class="note" style="margin:4px 0" role="status">پہلے درست پیمائش درج کریں۔</p></section><button type="button" onclick="showPage('ceilingPage')">سیلنگ کے حساب پر واپس</button></section></div>
+<div class="app-page" id="wallMaterialsPage"><section class="card" id="drywallMaterialsBlock"><h2>دیوار کا سامان</h2><div class="grid"><div><label>دیوار ویسٹج (%)</label><input id="wallWaste" type="number" min="0" step=".1" value="5"></div><div><label>مقاول کا فائدہ (%)</label><input id="wallProfit" type="number" min="0" step=".1" value="0"></div><div><label>گاڑی کا کرایہ (ریال)</label><input id="wallTransportManual" type="number" min="0" step=".01" value="0"></div><div><label>دیوار کی مزدوری فی مربع میٹر (ریال)</label><input id="dwLabor" min="0" step=".01" type="number" value="0"/></div></div><div class="summary">ویسٹج، مقاول کا فائدہ اور ٹیکس اسی جدول میں شامل ہوں گے۔</div><div style="overflow:auto"><table><thead><tr><th>سامان / تفصیل</th><th>اصل مقدار</th><th>کل مقدار</th><th>فی یونٹ ریٹ</th><th>کل ریال</th></tr></thead><tbody id="drywallMaterials"></tbody></table></div><div class="summary">دیوار کے سامان کا خرچہ: <b id="drywallMaterialTotal">0.00 ریال</b><br>فی مربع میٹر مکمل خرچہ: <b id="wallMaterialPerSqm">0.00 ریال</b></div><section class="summary no-print" id="bdSafeWall" style="margin:8px 0" aria-label="دیوار کا محفوظ ٹھیکہ ریٹ">
+<h3 style="font-size:15px;margin:0 0 6px;color:#176b39">محفوظ ٹھیکہ ریٹ — صرف مقاول کے لیے</h3>
+<div class="grid"><div><label for="bdSafeWallExtra">دیگر اضافی خرچہ (ریال)</label><input id="bdSafeWallExtra" type="number" min="0" step=".01" value="0" inputmode="decimal"></div><div><label for="bdSafeWallOffer">مالک کی پیشکش فی م² (VAT کے بغیر)</label><input id="bdSafeWallOffer" type="number" min="0" step=".01" placeholder="خالی = کوٹیشن ریٹ" inputmode="decimal"></div></div>
+<p class="note" style="margin:4px 0">صرف ایسا اضافی خرچہ درج کریں جو پہلے شامل نہ ہو۔ اضافی خرچہ اور پیشکش کوٹیشن کو تبدیل نہیں کریں گے۔ منافع اوپر درج مقاول کے فائدے کے فیصد سے آئے گا۔</p>
+<div id="bdSafeWallDetails" hidden>
+<div style="font-size:12px;margin:4px 0">کل تخمینی خرچہ: <b id="bdSafeWallCost"></b> ریال • ہدف: <b id="bdSafeWallTarget"></b>%</div>
+<div class="grid" style="gap:5px;margin:6px 0"><div style="background:#fff;border-radius:7px;padding:7px"><label>بغیر منافع (VAT کے بغیر)</label><b id="bdSafeWallBreak" style="font-size:17px"></b><div class="note">ریال فی م²</div></div><div style="background:#fff;border:1px solid #8acba0;border-radius:7px;padding:7px"><label>محفوظ ریٹ (VAT کے بغیر)</label><b id="bdSafeWallRate" style="font-size:17px;color:#08632f"></b><div class="note">ریال فی م²</div></div></div>
+<div class="note">محفوظ ریٹ VAT سمیت: <b id="bdSafeWallVat"></b> ریال فی م²</div>
+<div style="font-size:12px">زیرِ جائزہ اوسط ریٹ (VAT کے بغیر): <b id="bdSafeWallUsed"></b> ریال فی م²</div>
+<div id="bdSafeWallResult" role="status" aria-live="polite" style="margin-top:6px;padding:7px;border:1px solid;border-radius:7px;font-weight:bold;font-size:13px"></div></div>
+<p id="bdSafeWallHelp" class="note" style="margin:4px 0" role="status">پہلے درست پیمائش درج کریں۔</p></section><button type="button" onclick="showPage('wallPage')">دیوار کے حساب پر واپس</button></section></div><div class="app-page" id="vehiclePage"><section class="card">
 <h2>گاڑی کا کرایہ</h2><button class="secondary" type="button" onclick="bizOpen();$('bizKind').value='purchase';bizFields()">📦 سامان کی خریداری / دکاندار کا بقایا</button>
 <div class="grid">
 <div style="grid-column:1/-1"><label>ڈرائیور کا نام</label><input id="vehicleDriver" type="text" placeholder="ڈرائیور کا نام درج کریں"></div>
@@ -713,6 +733,35 @@ function renumberRooms(){
  });
  roomCounter=document.querySelectorAll('.room-row').length;
 }
+// Internal contract-rate adviser; reuses estimated costs without changing quotation totals.
+function bdSafeRateValues(area,base,extra,profitPct,taxPct,offer,quoteBase){
+ const values=[area,base,extra,profitPct,taxPct,quoteBase];
+ if(!values.every(Number.isFinite)||area<=0||base<0||extra<0||profitPct<0||taxPct<0||quoteBase<0|| (offer!==null&&(!Number.isFinite(offer)||offer<0)))return null;
+ const cost=base+extra,targetProfit=cost*profitPct/100,targetTotal=cost+targetProfit;
+ const roundUp=v=>Math.ceil(v*100-1e-8)/100;
+ const breakRate=roundUp(cost/area),safeRate=roundUp(targetTotal/area),safeVatRate=roundUp(safeRate*(1+taxPct/100));
+ const used=offer===null?quoteBase/area:offer,net=(offer===null?quoteBase:used*area)-cost;
+ if(![cost,targetProfit,breakRate,safeRate,safeVatRate,used,net].every(Number.isFinite))return null;
+ const eps=1e-7,status=net< -eps?'loss':net+eps<targetProfit?'low':profitPct===0&&net<=eps?'break':'safe';
+ return {cost,targetProfit,breakRate,safeRate,safeVatRate,used,net,status};
+}
+function bdSafeRateRender(prefix,area,base,profitPct,taxPct,quoteBase,rows,laborCost){
+ const e=k=>$('bdSafe'+prefix+k),details=e('Details'),help=e('Help');
+ if(!details||!help)return;
+ const extraInput=e('Extra'),offerInput=e('Offer'),extra=extraInput.value===''?0:Number(extraInput.value),offer=offerInput.value===''?null:Number(offerInput.value);
+ const invalid=extraInput.validity.badInput||offerInput.validity.badInput||extraInput.validity.rangeUnderflow||offerInput.validity.rangeUnderflow;
+ const a=invalid?null:bdSafeRateValues(area,base,extra,profitPct,taxPct,offer,quoteBase);
+ if(!a){details.hidden=true;help.textContent=area<=0?'محفوظ ریٹ کے لیے پہلے درست پیمائش درج کریں۔':'درست اور غیر منفی رقم درج کریں۔';return;}
+ details.hidden=false;
+ for(const [k,v] of [['Cost',a.cost],['Target',profitPct],['Break',a.breakRate],['Rate',a.safeRate],['Vat',a.safeVatRate],['Used',a.used]])e(k).textContent=fmt(v);
+ const missingMaterial=rows.some(r=>r.finalQty>0&&r.unit<=0),missingLabor=laborCost<=0;
+ const result=e('Result');
+ const states={loss:['نقصان والا ٹھیکہ','#991b1b','#fee2e2'],low:['مطلوبہ منافع سے کم','#9a3412','#ffedd5'],break:['صرف خرچہ پورا ہوگا؛ منافع صفر ہے','#9a3412','#ffedd5'],safe:['مقررہ منافع کا ہدف پورا ہوگا','#166534','#dcfce7']};
+ const [label,color,bg]=states[a.status],incomplete=missingMaterial||missingLabor;
+ result.style.color=incomplete&&a.status==='safe'?'#9a3412':color;result.style.background=incomplete&&a.status==='safe'?'#ffedd5':bg;result.style.borderColor=result.style.color;
+ result.textContent=(incomplete&&a.status==='safe'?'اخراجات مکمل کریں؛ ابھی محفوظ قرار نہیں دیا جا سکتا':(incomplete?'نامکمل اخراجات — ':'')+label)+' | '+(a.net< -1e-7?'متوقع نقصان: ':'متوقع منافع: ')+fmt(Math.abs(a.net)<1e-7?0:Math.abs(a.net))+' ریال';
+ help.textContent=(missingMaterial?'کچھ سامان کے ریٹ صفر ہیں؛ درست ریٹ درج کریں۔ ':'')+(missingLabor?'مزدوری صفر ہے؛ اگر مزدوری دینی ہے تو ریٹ درج کریں۔ ':'')+(profitPct===0?'منافع کا ہدف صفر ہے؛ اوپر مطلوبہ فیصد درج کریں۔ ':'')+'یہ تخمینہ ہے؛ VAT کو آمدنی یا منافع نہیں سمجھا گیا۔';
+}
 function calc(){
  const mode=window.APP_MODE||'combined';
  const roomData=[...document.querySelectorAll('.room-row')].map(row=>{const room=readCeilingRoom(row);row.querySelector('.room-area').textContent='رقبہ: '+fmt(roomArea(room))+' م²';return room;}).filter(r=>r.length>0&&r.width>0);
@@ -811,6 +860,8 @@ function calc(){
  $('grandTotal').textContent=fmt(total)+' ریال';const billArea=mode==='ceiling'?A:mode==='wall'?netArea:A+netArea;$('perSqm').textContent=fmt(billArea?total/billArea:0)+' ریال';
  window.quoteText=`${mode==='ceiling'?'سیلنگ':mode==='wall'?'دیوار':'سیلنگ اور دیوار'} کوٹیشن\nگاڑی ڈرائیور: ${$('vehicleDriver')?.value||'درج نہیں'}\nگاڑی کے چکر: ${Math.max(1,Number($('vehicleTrips')?.value)||1)} × ${fmt(num('vehicleRate'))} ریال = ${fmt(billTransport)} ریال\nسیلنگ رقبہ: ${fmt(mode==='wall'?0:A)} مربع میٹر\n${mode==='wall'?'':ceilingRoomSummaryText(roomSummary)}دیوار خالص رقبہ: ${fmt(mode==='ceiling'?0:netArea)} مربع میٹر\nسامان (ویسٹج سمیت): ${fmt(material)} ریال\nویسٹج کی رقم: ${fmt(wasteCost)} ریال (سامان میں شامل)\nمزدوری: ${fmt(labor)} ریال\nگاڑی کا کرایہ: ${fmt(billTransport)} ریال\nمقاول کا فائدہ: ${fmt(profit)} ریال\n${mode!=='wall'&&hasRoomRates?'جگہوں کے الگ ریٹ کا فرق: '+fmt(cAdjustment)+' ریال\n':''}ٹیکس / VAT (${fmt(taxPct)}٪): ${fmt(tax)} ریال\nکل کوٹیشن: ${fmt(total)} ریال\nفی مربع میٹر: ${fmt(billArea?total/billArea:0)} ریال`;
  for(const [id,val] of [['ceilingQuoteTotal',cTotal],['wallQuoteTotal',wTotal],['combinedQuoteTotal',combinedTotal]])if($(id))$(id).textContent=fmt(val)+' ریال';
+ bdSafeRateRender('Ceiling',A,cBase,ceilingProfitPct,taxPct,cQuoteBase,cRows,cLabor);
+ bdSafeRateRender('Wall',netArea,wBase,wallProfitPct,taxPct,wBase+wProfit,wRows,wLabor);
 
 }
 function copyQuotePart(type){const q=window.quoteParts?.[type];if(!q){alert('پہلے حساب مکمل کریں۔');return}const title=type==='ceiling'?'سیلنگ':type==='wall'?'دیوار':'سیلنگ اور دیوار مشترکہ';const text=`${title} کوٹیشن\n${ceilingRoomSummaryText(q.rooms)}سامان: ${fmt(q.material||0)} ریال\nویسٹج: ${fmt(q.waste||0)} ریال\nمزدوری: ${fmt(q.labor||0)} ریال\nگاڑی: ${fmt(q.transport||0)} ریال\nمقاول کا فائدہ: ${fmt(q.profit||0)} ریال\n${q.roomPrices?.some(r=>r.custom)?'جگہوں کے الگ ریٹ کا فرق: '+fmt(q.adjustment)+' ریال\n':''}ٹیکس / VAT: ${fmt(q.tax||0)} ریال\nکل کوٹیشن: ${fmt(q.total)} ریال`;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert('کوٹیشن کاپی ہوگئی')).catch(()=>fallbackCopy(text));else fallbackCopy(text)}
