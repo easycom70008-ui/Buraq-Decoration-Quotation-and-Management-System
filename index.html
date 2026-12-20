@@ -471,7 +471,7 @@ if ('serviceWorker' in navigator) {
 <button class="secondary" onclick="resetAll()">ری سیٹ</button>
 </div>
 <p class="note">حساب کے مفروضے: بورڈ 1.2×2.4 میٹر (2.88 م²)، جسر/اومیگا/زاویہ 3 میٹر، مسمار 1000 عدد فی ڈبہ، پاسنر 100 عدد فی ڈبہ؛ دیوار کے مسمار 1000 عدد اور فاسنر 100 عدد فی ڈبہ، سیخ 3 میٹر۔ ابتدائی استعمال: جسر 2.5 میٹر/م²، اومیگا 2.5 میٹر/م²، مسمار 25 عدد/م²، پاسنر 2 عدد/م²۔ سیخ کی تعداد گرڈ پوائنٹس اور ڈراپ کے مطابق اندازاً نکالی گئی ہے۔</p>
-</section></div><div class="app-page" id="workersPage"><section class="card" id="managementForms">
+</section></div><div class="app-page" id="workersPage"><button type="button" class="bd-register-open" onclick="bdRegisterOpen()">📋 مشترکہ حاضری رجسٹر</button><section class="card" id="managementForms">
 <h2>مزدور اور سائٹ / مالک کا ریکارڈ</h2>
 <div class="grid" id="projectForm">
 <div><label>مالک کا نام</label><input id="pOwner" placeholder="مالک کا نام"/></div><div><label>مالک موبائل</label><input id="pPhone" placeholder="05xxxxxxxx" type="tel"/><button class="secondary contact-btn" onclick="pickPhone('pPhone')" type="button">فون کانٹیکٹس سے منتخب کریں</button></div>
@@ -497,7 +497,7 @@ if ('serviceWorker' in navigator) {
 <section class="card"><h3>حاضری درج کریں</h3><div class="grid">
 <div><label>مزدور</label><select id="attWorker"></select></div><div class="bd-att-date"><label for="attDate">تاریخ <button type="button" id="attCalendar" aria-label="کیلنڈر کھولیں" onclick="document.getElementById('attDate').showPicker?.()"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#096749" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></label><div class="bd-att-date-field"><output id="attDateDisplay" aria-hidden="true"></output><input id="attDate" type="date" aria-label="حاضری کی تاریخ"/></div></div>
 <div><label>حاضری</label><select id="attType"><option value="1">حاضر</option><option value="0.5">آدھا دن</option><option value="0">غیر حاضر</option></select></div>
-<div><label>حاضری کا نوٹ</label><input id="attNote" placeholder="اختیاری"/></div></div>
+<div><label>حاضری کا نوٹ</label><input id="attNote" placeholder="اختیاری"/></div><div style="grid-column:1/-1"><label for="attProjectId">حاضری کا پراجیکٹ</label><select id="attProjectId"><option value="">غیر منسوب (اختیاری)</option></select></div></div>
 <div class="actions" style="margin-top:10px"><button onclick="saveAttendance()" type="button">حاضری محفوظ کریں</button><button class="secondary" type="button" onclick="openCorrection('attendance')">حاضری کی درستگی</button></div><div id="attendanceStatus" class="summary" style="margin-top:10px" aria-live="polite">مزدور اور تاریخ منتخب کریں؛ یہاں حاضری کی موجودہ حالت نظر آئے گی۔</div></section>
 <section class="card" id="bdPaymentCard"><h3>ادائیگی درج کریں</h3><div class="grid">
 <div><label>مزدور</label><select id="payWorker"></select></div><div class="bd-pay-picker"><label for="payDate">ادائیگی کی تاریخ<button type="button" aria-label="کیلنڈر کھولیں" onclick="document.getElementById('payDate').showPicker?.()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#096749" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></label><div class="bd-pay-field"><output id="payDateDisplay" aria-hidden="true"></output><input id="payDate" type="date"/></div></div>
@@ -505,7 +505,7 @@ if ('serviceWorker' in navigator) {
 <div class="bd-payment-note"><label>ادائیگی کا نوٹ</label><input id="payNote" placeholder="مثلاً ہفتہ وار ادائیگی"/></div></div>
 <div class="actions" style="margin-top:10px"><button onclick="savePayment()" type="button">صرف ادائیگی محفوظ کریں</button><button class="secondary" type="button" onclick="openCorrection('payment')">پیمنٹ کی درستگی</button><button class="secondary" onclick="savePaymentAndMessage()" type="button">ادائیگی محفوظ کریں اور واٹس ایپ رسید بھیجیں</button></div></section>
 <div class="summary" style="margin-top:14px"><h3 style="margin-top:0">تمام مزدوروں کا ماہانہ مشترکہ حساب</h3><div id="monthlyWorkerSummary" style="overflow:auto"></div></div>
-<div class="actions no-print" style="margin-top:12px"><button type="button" onclick="openAttendanceEntry()">✓ حاضری لگائیں</button></div><div id="attendanceTable" style="overflow:auto;margin-top:12px"></div></section><section class="card management-section" id="bdSeparateProjectProfiles" hidden style="display:none!important"><h2>الگ پروجیکٹ پروفائلز</h2><div id="projectList"></div></section></div><div class="app-page" id="sitePage"><section class="card"><h2>سائٹ / مالک کا ریکارڈ</h2><div id="siteFormMount"></div></section><section class="card"><h2>الگ سائٹ اور پروجیکٹ پروفائلز</h2><div id="siteListMount"></div></section></div></div><script>
+<div class="actions no-print" style="margin-top:12px"><button type="button" onclick="openAttendanceEntry()">✓ حاضری لگائیں</button></div><div id="attendanceTable" style="overflow:auto;margin-top:12px"></div></section><section class="card management-section" id="bdSeparateProjectProfiles" hidden style="display:none!important"><h2>الگ پروجیکٹ پروفائلز</h2><div id="projectList"></div></section></div><div class="app-page" id="sitePage"><button type="button" class="bd-register-open" onclick="bdRegisterOpen()">📋 مشترکہ حاضری رجسٹر</button><section class="card"><h2>سائٹ / مالک کا ریکارڈ</h2><div id="siteFormMount"></div></section><section class="card"><h2>الگ سائٹ اور پروجیکٹ پروفائلز</h2><div id="siteListMount"></div></section></div></div><script>
 window.APP_MODE=window.APP_MODE||'combined';
 const $=id=>document.getElementById(id);
 function todaySaudi(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
@@ -522,9 +522,21 @@ async function workerPhotoData(file){if(!file)return '';const data=await readPho
 async function addWorker(){const name=$('wName').value.trim();if(!name){alert('مزدور کا نام درج کریں');return}let photo;try{photo=await workerPhotoData(workerPhotoFile||$('wPhoto').files[0]);}catch(e){alert('تصویر محفوظ نہیں ہو سکی۔ دوسری تصویر منتخب کریں۔');return}const w={id:id(),name,phone:$('wPhone').value,wage:Number($('wWage').value)||0,photo};db.workers.push(w);try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){db.workers.pop();alert('ریکارڈ محفوظ نہیں ہوا۔ فون میں ذخیرہ کرنے کی جگہ چیک کریں۔');return}['wName','wPhone','wPhoto','wPhotoCamera'].forEach(x=>$(x).value='');workerPhotoFile=null;$('wWage').value=0;$('wPictureStatus').textContent='';$('wPictureOptions').hidden=true;renderManager();}
 async function addProject(){const site=$('pSite').value.trim();if(!site){alert('سائٹ / پروجیکٹ کا نام درج کریں');return}const workers=[...$('pWorkers').querySelectorAll('input:checked')].map(o=>o.value);const photo=await readPhoto($('pPhoto').files[0]);db.projects.push({id:id(),photo,owner:$('pOwner').value,phone:$('pPhone').value,site,location:$('pLocation').value,building:$('pBuilding').value,start:$('pStart').value,end:$('pEnd').value,quote:Number($('pQuote').value)||0,received:Number($('pReceived').value)||0,status:$('pStatus').value,workers});$('pWorkers').querySelectorAll('input:checked').forEach(o=>o.checked=false);persist();['pOwner','pPhone','pSite','pLocation','pPhoto','pBuilding','pStart','pEnd','pQuote','pReceived'].forEach(x=>$(x).value='')}
 function attendanceLabel(type){return Number(type)===1?'حاضر ✓':Number(type)===0.5?'آدھا دن ◐':'غیر حاضر ✕'}
-function updateAttendanceStatus(){const box=$('attendanceStatus');if(!box)return;const wid=$('attWorker').value,date=$('attDate').value,w=db.workers.find(x=>x.id===wid);if(!wid||!date){box.textContent='مزدور اور تاریخ منتخب کریں۔';return}const rec=db.attendance.find(a=>a.workerId===wid&&a.date===date&&a.kind!=='payment');box.textContent=rec?`${w?.name||'مزدور'} — ${date}: حاضری محفوظ ہے: ${attendanceLabel(rec.type)}`:`${w?.name||'مزدور'} — ${date}: ابھی حاضری درج نہیں ہوئی۔`;box.style.background=rec?'#e5f5e9':'#fff4df'}
+
+function bdSyncAttProject(){
+ const field=$('attProjectId');if(!field)return;
+ const wid=$('attWorker').value,date=$('attDate').value,rec=db.attendance.find(a=>a.workerId===wid&&a.date===date&&a.kind!=='payment'),saved=String(rec?.projectId??''),key=JSON.stringify([wid,date,saved]);
+ const chosen=field.dataset.key===key?field.value:saved;
+ const projects=db.projects.filter(p=>(p.workers||[]).includes(wid)||String(p.id)===saved);
+ field.replaceChildren(new Option('غیر منسوب (اختیاری)',''));
+ for(const p of projects)field.add(new Option(p.site||p.owner||'بے نام پراجیکٹ',String(p.id)));
+ if(saved&&!projects.some(p=>String(p.id)===saved))field.add(new Option('پرانا / حذف شدہ پراجیکٹ',saved));
+ field.value=[...field.options].some(o=>o.value===chosen)?chosen:saved;
+ field.dataset.key=key;
+}
+function updateAttendanceStatus(){bdSyncAttProject();const box=$('attendanceStatus');if(!box)return;const wid=$('attWorker').value,date=$('attDate').value,w=db.workers.find(x=>x.id===wid);if(!wid||!date){box.textContent='مزدور اور تاریخ منتخب کریں۔';return}const rec=db.attendance.find(a=>a.workerId===wid&&a.date===date&&a.kind!=='payment');box.textContent=rec?`${w?.name||'مزدور'} — ${date}: حاضری محفوظ ہے: ${attendanceLabel(rec.type)}`:`${w?.name||'مزدور'} — ${date}: ابھی حاضری درج نہیں ہوئی۔`;box.style.background=rec?'#e5f5e9':'#fff4df'}
 function openAttendanceEntry(){const field=$('attWorker');if(!field.options.length){alert('پہلے مزدور شامل کریں');return}const today=todaySaudi();$('attDate').value=today;$('attType').value='1';updateAttendanceStatus();field.closest('section').scrollIntoView({behavior:'smooth',block:'start'});field.focus({preventScroll:true});}
-function saveAttendance(){const wid=$('attWorker').value,date=$('attDate').value;if(!wid||!date){alert('حاضری کے لیے مزدور اور تاریخ منتخب کریں');return}const existing=db.attendance.find(a=>a.workerId===wid&&a.date===date&&a.kind!=='payment');if(existing){existing.type=Number($('attType').value);existing.note=$('attNote').value;existing.kind='attendance'}else{db.attendance.push({id:id(),workerId:wid,date,type:Number($('attType').value),payment:0,note:$('attNote').value,kind:'attendance'})}$('attNote').value='';$('attMonth').value=date.slice(0,7);persist();$('attWorker').value=wid;updateAttendanceStatus();alert('حاضری محفوظ ہوگئی: '+attendanceLabel($('attType').value))}
+function saveAttendance(){const wid=$('attWorker').value,date=$('attDate').value;if(!wid||!date){alert('حاضری کے لیے مزدور اور تاریخ منتخب کریں');return}const existing=db.attendance.find(a=>a.workerId===wid&&a.date===date&&a.kind!=='payment');if(existing){existing.type=Number($('attType').value);existing.note=$('attNote').value;existing.kind='attendance';const pid=$('attProjectId').value;if(pid)existing.projectId=pid;else delete existing.projectId;}else{const pid=$('attProjectId').value;db.attendance.push({id:id(),workerId:wid,date,type:Number($('attType').value),payment:0,note:$('attNote').value,kind:'attendance',...(pid?{projectId:pid}:{})})}$('attNote').value='';$('attMonth').value=date.slice(0,7);persist();$('attWorker').value=wid;updateAttendanceStatus();alert('حاضری محفوظ ہوگئی: '+attendanceLabel($('attType').value))}
 function saudiStamp(){const now=new Date();const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);const time=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit',hour12:true}).format(now);return {date,time}}
 function paymentMonth(a){return a.payMonth||a.date.slice(0,7)}
 function wageMonthName(m){const [y,n]=m.split("-");return (["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"][Number(n)-1]||m)+" "+y;}
@@ -1764,6 +1776,116 @@ function bdPTOffers(t,entries){const lotByEntry=new Map(t.lots.map(x=>[x.entryId
 function bdPTCompare(rows,item,unit){const key=bdPTKey(item),latest=new Map();if(!key)return [];for(const x of rows){if(bdPTKey(x.item)!==key||x.unit!==unit)continue;const k=bdPTKey(x.vendor),prev=latest.get(k);if(!prev||String(x.date)>=String(prev.date))latest.set(k,x);}return [...latest.values()].sort((a,b)=>a.rate-b.rate||String(b.date).localeCompare(String(a.date)));}
 function bdPTPrices(){const t=bdPTData(),all=bdPTOffers(t,db.business?.entries||[]),item=bdPTVal('PriceItem'),unit=bdPTVal('PriceUnit'),rows=bdPTCompare(all,item,unit),names=$('bdPTPriceNames');names.replaceChildren();for(const x of new Set(all.map(r=>r.item)))names.append(new Option(x));$('bdPTPriceRows').innerHTML=rows.length?rows.map((r,i)=>bdPTLine((i===0?'کم ترین — ':'')+r.vendor+' ('+r.date+')',money(r.rate)+' ریال')).join(''):'سامان اور یونٹ منتخب کرکے ریٹس دیکھیں۔';bdPTRows($('bdPTOfferHistory'),t.offers.filter(x=>!item||bdPTKey(x.item)===bdPTKey(item)).slice().reverse(),x=>x.item+' — '+x.vendor+' — '+money(x.rate)+' ریال / '+x.unit+' — '+x.date,x=>bdPTDelete('offers',x.id));}
 function bdPTSavePrice(){const t=bdPTData(),item=bdPTVal('PriceItem'),unit=bdPTVal('PriceUnit'),vendor=bdPTVal('PriceVendor'),date=bdPTVal('PriceDate'),raw=bdPTVal('PriceRate'),rate=Number(raw);if(!item||!unit||!vendor||!date||!raw||!Number.isFinite(rate)||rate<0){alert('سامان، یونٹ، دکان، تاریخ اور ریٹ درج کریں۔');return;}if(bdPTCommit({...t,offers:[...t.offers,{id:id(),item,unit,vendor,date,rate,source:'درج ریٹ'}]})){$('bdPTPriceVendor').value='';$('bdPTPriceRate').value='';}}
+
+</script>
+
+<style id="bd-unified-attendance-style">
+.bd-register-open{width:100%;margin:4px 0;padding:7px!important;background:linear-gradient(135deg,#174d35,#23754e)!important}
+#bdRegister{box-sizing:border-box;width:min(96vw,900px);max-width:96vw;max-height:91vh;padding:8px;border:1px solid #bda36a;border-radius:12px;background:#f8fbf7;color:#174d35;overflow-y:auto;overflow-x:hidden}
+#bdRegister::backdrop{background:#123d2c88}
+#bdRegister h2,#bdRegister h3{margin:3px 0 6px!important;color:#174d35!important;font-size:14px!important}
+#bdRegister h3{background:#174d35;color:#fff!important;padding:5px;border-radius:5px;text-align:center}
+#bdRegister .bd-reg-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+#bdRegister .bd-reg-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;isolation:isolate;margin:4px 0 8px}
+#bdRegister .bd-reg-table{width:max-content!important;min-width:100%;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0;direction:rtl}
+#bdRegister .bd-reg-table tr{display:table-row!important}
+#bdRegister .bd-reg-table th,#bdRegister .bd-reg-table td{display:table-cell!important;text-align:center!important;vertical-align:middle;border-bottom:1px solid #c5d7c9;border-left:1px solid #c5d7c9;padding:3px 2px!important;font-size:11px!important;height:25px;color:#174d35;white-space:normal;overflow-wrap:anywhere}
+#bdRegister .bd-reg-table thead th{background:#174d35!important;color:#fff!important;font-size:10px!important}
+#bdRegister .bd-reg-table tr>*:first-child{position:sticky;right:0;z-index:2;width:76px;min-width:76px;max-width:76px;background:#edf5ea;font-weight:bold;border-right:1px solid #c5d7c9}
+#bdRegister .bd-reg-summary tr>*:not(:first-child){width:78px;min-width:78px;max-width:78px}
+#bdRegister .bd-reg-days tr>*:not(:first-child){width:24px;min-width:24px;max-width:24px}
+#bdRegister .bd-reg-days tr>*:last-child{width:40px;min-width:40px;max-width:40px;background:#e7f0e5;font-weight:bold}
+#bdRegister .bd-reg-table thead tr>*:last-child{background:#174d35!important;color:white!important}
+#bdRegister .bd-reg-table tfoot tr>*{background:#e1efe3;font-weight:bold}
+#bdRegister .bd-reg-table tbody tr:nth-child(even) td{background:#f0f7ef}
+#bdRegister .bd-reg-days thead small{display:block;font-size:8px!important}
+#bdRegister .bd-reg-days thead .bd-reg-friday{background:#99773d!important}
+#bdRegister .bd-reg-table .bd-reg-mark{display:inline-flex;min-width:16px;min-height:19px;align-items:center;justify-content:center;padding:0 2px!important;box-shadow:none;border-radius:3px;background:#dff1e2;color:#176a3e;font:700 11px Arial!important}
+#bdRegister .bd-reg-mark.bd-reg-half{background:#fff1ce;color:#805b02}
+#bdRegister .bd-reg-mark.bd-reg-absent{background:#fce2e1;color:#9f2525}
+#bdRegister .bd-reg-mark.bd-reg-unassigned{outline:1px solid #b08429}
+#bdRegister .bd-reg-row{border-top:1px solid #cce6d4;padding:6px 0;font-size:12px}
+#bdRegister .bd-reg-row select{margin:4px 0}
+#bdRegister .bd-reg-note{font-size:11px;line-height:1.5;margin:4px 0;color:#526b5b}
+</style>
+<dialog id="bdRegister" dir="rtl" aria-labelledby="bdRegisterTitle">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><h2 id="bdRegisterTitle">مشترکہ حاضری رجسٹر</h2><button type="button" class="secondary" onclick="$('bdRegister').close()">واپس</button></div>
+ <div class="bd-reg-controls"><div><label for="bdRegisterMonth">مہینہ اور سال</label><input type="month" id="bdRegisterMonth" onchange="bdRegisterRender()"></div><div><label for="bdRegisterFilter">روزانہ رجسٹر — پراجیکٹ</label><select id="bdRegisterFilter" onchange="bdRegisterRender()"></select></div></div>
+ <h3>پراجیکٹ وار ماہانہ حاضری (دن)</h3>
+ <div id="bdRegisterSummary" class="bd-reg-scroll" tabindex="0"></div>
+ <p id="bdRegisterNote" class="bd-reg-note"></p>
+ <h3>تمام مزدوروں کا ماہانہ حاضری رجسٹر</h3>
+ <div id="bdRegisterDays" class="bd-reg-scroll" tabindex="0"></div>
+ <p class="bd-reg-note">✓ حاضر، ½ آدھا دن، ✕ غیر حاضر، خالی خانہ = درج نہیں۔ سنہری بارڈر = پراجیکٹ غیر منسوب۔ تفصیل کے لیے حاضری پر دبائیں۔</p>
+ <div id="bdRegisterDetail" class="summary" hidden aria-live="polite"></div>
+</dialog><script id="bd-unified-attendance-script">
+
+function bdRegisterData(db,month){
+ const workers=db.workers||[],projects=db.projects||[],projectMap=new Map(projects.map((p,i)=>[String(p.id),i])),workerMap=new Map(workers.map((w,i)=>[String(w.id),i]));
+ const [year,m]=month.split('-').map(Number),days=new Date(year,m,0).getDate();
+ const rows=workers.map(w=>({w,counts:Array(projects.length+1).fill(0),byDay:Array.from({length:days},()=>[]),total:0}));
+ const totals=Array(projects.length+1).fill(0);let unknown=0,grand=0;
+ for(const a of db.attendance||[]){
+  if(a.kind==='payment'||!String(a.date||'').startsWith(month+'-'))continue;
+  const ri=workerMap.get(String(a.workerId)),d=Number(String(a.date).slice(8)),n=Number(a.type);
+  if(ri===undefined||!Number.isInteger(d)||d<1||d>days||![0,.5,1].includes(n))continue;
+  const pi=projectMap.get(String(a.projectId??''));
+  const col=pi===undefined?projects.length:pi,row=rows[ri];
+  row.counts[col]+=n;row.total+=n;totals[col]+=n;grand+=n;
+  if(pi===undefined)unknown++;
+  row.byDay[d-1].push({a,col,n});
+ }
+ return {rows,projects,days,totals,unknown,grand};
+}
+function bdRegisterOpen(){
+ $('bdRegisterMonth').value=$('attMonth').value||todaySaudi().slice(0,7);
+ $('bdRegisterFilter').replaceChildren(new Option('تمام پراجیکٹس','all'));
+ bdRegisterRender();$('bdRegister').showModal();
+}
+function bdRegisterRender(){
+ const month=$('bdRegisterMonth').value||todaySaudi().slice(0,7);
+ const data=bdRegisterData(db,month),{rows,projects,days,totals,grand,unknown}=data,names=projects.map(p=>p.site||p.owner||'بے نام پراجیکٹ');
+ const filter=$('bdRegisterFilter'),prev=filter.value;
+ filter.replaceChildren(new Option('تمام پراجیکٹس','all'));
+ projects.forEach((p,i)=>filter.add(new Option(names[i],'p'+i)));
+ filter.add(new Option('غیر منسوب / حذف شدہ','unknown'));
+ if([...filter.options].some(o=>o.value===prev))filter.value=prev;
+ const selected=filter.value==='all'?null:filter.value==='unknown'?projects.length:Number(filter.value.slice(1));
+ const num=n=>String(n),header=(v)=>'<th scope="col">'+esc(v)+'</th>';
+ $('bdRegisterSummary').innerHTML='<table class="bd-reg-table bd-reg-summary"><thead><tr>'+header('مزدور کا نام')+names.map(header).join('')+header('غیر منسوب')+header('کل')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.w.name)+'</th>'+r.counts.map(n=>'<td>'+num(n)+'</td>').join('')+'<td><b>'+num(r.total)+'</b></td></tr>').join('')+'</tbody><tfoot><tr><th>کل حاضری</th>'+totals.map(n=>'<td>'+num(n)+'</td>').join('')+'<td>'+num(grand)+'</td></tr></tfoot></table>';
+ $('bdRegisterNote').textContent=unknown?'غیر منسوب / حذف شدہ پراجیکٹ کے '+unknown+' اندراج موجود ہیں؛ وہ کسی موجودہ پراجیکٹ میں شمار نہیں کیے گئے۔ تاریخ کے خانے پر دباکر اصل پراجیکٹ منتخب کر سکتے ہیں۔':'تمام حاضریاں موجودہ پراجیکٹ کے نام کے ساتھ شمار کی گئی ہیں۔';
+ const dates=Array.from({length:days},(_,i)=>i+1),[y,m]=month.split('-').map(Number);
+ const pool=rows.map((r,ri)=>({r,ri})).filter(({r})=>selected===null||r.byDay.some(day=>day.some(x=>x.col===selected))||(selected<projects.length&&(projects[selected]?.workers||[]).includes(r.w.id)));
+ const dailyTotals=Array(days).fill(0);let monthly=0;
+ const body=pool.map(({r,ri})=>{let total=0;const cells=r.byDay.map((day,j)=>{
+  const rec=selected===null?day:day.filter(x=>x.col===selected);
+  if(!rec.length)return '<td></td>';
+  const value=rec.reduce((s,x)=>s+x.n,0);total+=value;dailyTotals[j]+=value;
+  const mark=value===1?'✓':value===.5?'½':value===0?'✕':num(value);
+  const label=r.w.name+' — '+month+'-'+String(j+1).padStart(2,'0')+' — '+value+' دن';
+  return '<td><button type="button" class="bd-reg-mark '+(value===0?'bd-reg-absent ':value===.5?'bd-reg-half ':'')+(rec.some(x=>x.col===projects.length)?'bd-reg-unassigned':'')+'" aria-label="'+esc(label)+'" onclick="bdRegisterShowDay('+ri+','+j+')">'+mark+'</button></td>';
+ }).join('');monthly+=total;return '<tr><th scope="row">'+esc(r.w.name)+'</th>'+cells+'<td>'+num(total)+'</td></tr>';}).join('');
+ $('bdRegisterDays').innerHTML='<table class="bd-reg-table bd-reg-days"><thead><tr>'+header('مزدور کا نام')+dates.map(d=>{const weekday=new Date(y,m-1,d).getDay();return '<th class="'+(weekday===5?'bd-reg-friday':'')+'">'+d+'<small>'+['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'][weekday]+'</small></th>';}).join('')+header('کل')+'</tr></thead><tbody>'+body+'</tbody><tfoot><tr><th>کل</th>'+dailyTotals.map(n=>'<td>'+num(n)+'</td>').join('')+'<td>'+num(monthly)+'</td></tr></tfoot></table>'+(pool.length?'':'<p class="bd-reg-note">اس انتخاب میں کوئی مزدور نہیں۔</p>');
+ $('bdRegisterDetail').hidden=true;
+}
+function bdRegisterShowDay(ri,j){
+ const month=$('bdRegisterMonth').value||todaySaudi().slice(0,7),data=bdRegisterData(db,month),row=data.rows[ri],detail=$('bdRegisterDetail');if(!row)return;
+ const rec=row.byDay[j]||[];detail.replaceChildren();detail.hidden=false;
+ const title=document.createElement('b');title.textContent=row.w.name+' — '+month+'-'+String(j+1).padStart(2,'0');detail.append(title);
+ for(const x of rec){
+  const line=document.createElement('div');line.className='bd-reg-row';
+  const p=data.projects[x.col],label=document.createElement('div');label.textContent=(p?(p.site||p.owner||'بے نام پراجیکٹ'):'غیر منسوب / حذف شدہ پراجیکٹ')+' — '+attendanceLabel(x.n);line.append(label);
+  if(!p&&data.projects.length){
+   const sel=document.createElement('select');sel.setAttribute('aria-label','اصل پراجیکٹ منتخب کریں');sel.add(new Option('اصل پراجیکٹ منتخب کریں',''));
+   for(const q of data.projects)sel.add(new Option(q.site||q.owner||'بے نام پراجیکٹ',String(q.id)));
+   const save=document.createElement('button');save.type='button';save.className='secondary';save.textContent='پراجیکٹ منسلک کریں';
+   save.onclick=()=>{const project=db.projects.find(q=>String(q.id)===sel.value);if(!project||!db.attendance.includes(x.a)||db.projects.some(q=>String(q.id)===String(x.a.projectId??''))){alert('درست پراجیکٹ منتخب کریں اور ریکارڈ دوبارہ کھولیں۔');return;}if(!confirm(row.w.name+' کی '+x.a.date+' کی حاضری '+(project.site||project.owner)+' سے منسلک کریں؟'))return;const old=x.a.projectId;x.a.projectId=String(project.id);try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){if(old===undefined)delete x.a.projectId;else x.a.projectId=old;alert('ریکارڈ محفوظ نہیں ہوا۔');return;}renderManager();bdRegisterRender();};
+   line.append(sel,save);
+  }
+  detail.append(line);
+ }
+ detail.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
 
 </script>
 </body>
