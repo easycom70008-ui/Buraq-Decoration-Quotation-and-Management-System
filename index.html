@@ -1868,7 +1868,16 @@ function bdPTSavePrice(){const t=bdPTData(),item=bdPTVal('PriceItem'),unit=bdPTV
  <div class="bd-reg-total" aria-live="polite"><span>تمام پراجیکٹس سمیت کل ماہانہ حاضری</span><span><b id="bdRegisterGrand">0</b> دن</span></div>
  <button type="button" class="secondary" onclick="bdMergeOpen()">دو مزدور ریکارڈ ضم کریں</button><h3 id="bdRegisterDaysTitle">تمام مزدوروں کا ماہانہ حاضری رجسٹر</h3>
  <div id="bdRegisterDays" class="bd-reg-scroll" tabindex="0"></div>
- <p class="bd-reg-note">✓ حاضر، ½ آدھا دن، ✕ غیر حاضر، خالی خانہ = درج نہیں۔ سنہری بارڈر = پراجیکٹ غیر منسوب۔ تفصیل کے لیے حاضری پر دبائیں۔</p>
+ <p class="bd-reg-note">✓ حاضر، ½ آدھا دن، ✕ غیر حاضر، خالی خانہ = درج نہیں۔ سنہری بارڈر = پراجیکٹ غیر منسوب۔ تفصیل کے لیے حاضری پر دبائیں یا نیچے غیر منسوب حاضری کا بٹن استعمال کریں۔</p>
+ <button type="button" class="secondary" id="bdRegisterAssignButton" onclick="bdRegisterAssignOpen()">غیر منسوب حاضری کو پراجیکٹ سے منسلک کریں</button>
+ <div id="bdRegisterAssignPanel" class="summary" hidden>
+  <label for="bdRegisterAssignRecord">مزدور اور پرانی حاضری کی تاریخ</label>
+  <select id="bdRegisterAssignRecord"></select>
+  <label for="bdRegisterAssignProject">اصل پراجیکٹ</label>
+  <select id="bdRegisterAssignProject"></select>
+  <div class="actions"><button type="button" onclick="bdRegisterAssignSave()">محفوظ کریں</button><button type="button" class="secondary" onclick="$('bdRegisterAssignPanel').hidden=true">واپس</button></div>
+  <p class="bd-reg-note" id="bdRegisterAssignStatus" aria-live="polite"></p>
+ </div>
  <div id="bdRegisterDetail" class="summary" hidden aria-live="polite"></div>
  <h3>پراجیکٹ وار ماہانہ حاضری (دن)</h3>
  <div id="bdRegisterSummary" class="bd-reg-scroll" tabindex="0"></div>
@@ -1895,7 +1904,7 @@ function bdRegisterData(db,month){
 function bdRegisterOpen(){
  $('bdRegisterMonth').value=$('attMonth').value||todaySaudi().slice(0,7);
  $('bdRegisterFilter').replaceChildren(new Option('تمام پراجیکٹس','all'));
- bdRegisterRender();$('bdRegister').showModal();
+ $('bdRegisterAssignPanel').hidden=true;bdRegisterRender();$('bdRegister').showModal();
 }
 function bdRegisterRender(){
  const month=$('bdRegisterMonth').value||todaySaudi().slice(0,7);
@@ -1924,6 +1933,51 @@ function bdRegisterRender(){
  }).join('');monthly+=total;return '<tr><th scope="row">'+esc(r.w.name)+'</th>'+cells+'<td>'+num(total)+'</td></tr>';}).join('');
  $('bdRegisterDays').innerHTML='<table class="bd-reg-table bd-reg-days"><thead><tr>'+header('مزدور کا نام')+dates.map(d=>{const weekday=new Date(y,m-1,d).getDay();return '<th class="'+(weekday===5?'bd-reg-friday':'')+'">'+d+'<small>'+['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'][weekday]+'</small></th>';}).join('')+header('کل')+'</tr></thead><tbody>'+body+'</tbody><tfoot><tr><th>کل</th>'+dailyTotals.map(n=>'<td>'+num(n)+'</td>').join('')+'<td>'+num(monthly)+'</td></tr></tfoot></table>'+(pool.length?'':'<p class="bd-reg-note">اس انتخاب میں کوئی مزدور نہیں۔</p>');
  $('bdRegisterDetail').hidden=true;
+ $('bdRegisterAssignButton').disabled=!unknown||!projects.length;
+ $('bdRegisterAssignButton').textContent='غیر منسوب حاضری منسلک کریں ('+unknown+')';
+ if(!$('bdRegisterAssignPanel').hidden)bdRegisterAssignRefresh(data);
+}
+let bdRegisterAssignRecords=[];
+function bdRegisterAssignOpen(){
+ $('bdRegisterAssignPanel').hidden=false;
+ bdRegisterAssignRefresh(bdRegisterData(db,$('bdRegisterMonth').value||todaySaudi().slice(0,7)));
+ $('bdRegisterAssignPanel').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function bdRegisterAssignRefresh(data){
+ const record=$('bdRegisterAssignRecord'),project=$('bdRegisterAssignProject'),prior=record.value===''?null:bdRegisterAssignRecords[Number(record.value)],pid=project.value;
+ bdRegisterAssignRecords=data.rows.flatMap(r=>r.byDay.flatMap(day=>day.filter(x=>x.col===data.projects.length).map(x=>({w:r.w,a:x.a}))));
+ record.replaceChildren(new Option('مزدور اور تاریخ منتخب کریں',''));
+ bdRegisterAssignRecords.forEach(({w,a},i)=>record.add(new Option(w.name+' — '+a.date+' — '+attendanceLabel(a.type),String(i))));
+ if(prior){const i=bdRegisterAssignRecords.findIndex(x=>x.a===prior.a);if(i>=0)record.value=String(i);}
+ project.replaceChildren(new Option('اصل پراجیکٹ منتخب کریں',''));
+ data.projects.forEach(p=>project.add(new Option((p.site||p.owner||'بے نام پراجیکٹ')+(p.status==='مکمل'?' (مکمل)':''),String(p.id))));
+ if([...project.options].some(o=>o.value===pid))project.value=pid;
+ $('bdRegisterAssignStatus').textContent=bdRegisterAssignRecords.length?'پرانی حاضری کی تاریخ، دن اور اجرت تبدیل نہیں ہوں گے۔':'اس مہینے میں کوئی غیر منسوب حاضری نہیں ہے۔';
+}
+function bdRegisterPlanLink(db,record,projectId){
+ const project=db.projects.find(q=>String(q.id)===String(projectId));
+ const worker=db.workers.find(w=>String(w.id)===String(record?.workerId));
+ if(!project||!worker||!db.attendance.includes(record)||record.kind==='payment'||db.projects.some(q=>String(q.id)===String(record.projectId??'')))throw Error('درست غیر منسوب حاضری اور پراجیکٹ منتخب کریں۔');
+ if(db.attendance.some(a=>a!==record&&a.kind!=='payment'&&String(a.workerId)===String(record.workerId)&&a.date===record.date))throw Error('اس تاریخ کی ایک سے زیادہ حاضریاں موجود ہیں۔ پہلے اصل ریکارڈ کی تصحیح کریں؛ کوئی تبدیلی نہیں ہوئی۔');
+ return {project,worker,attendance:db.attendance.map(a=>a===record?{...a,projectId:String(project.id)}:a)};
+}
+function bdRegisterLink(record,projectId){
+ let plan;
+ try{plan=bdRegisterPlanLink(db,record,projectId);}catch(e){alert(e.message);return false;}
+ const before=JSON.stringify(db),stored=localStorage.getItem(STORE);
+ if(!confirm(plan.worker.name+' کی '+record.date+' کی حاضری '+(plan.project.site||plan.project.owner||'پراجیکٹ')+' سے منسلک کریں؟'))return false;
+ if(before!==JSON.stringify(db)||stored!==localStorage.getItem(STORE)){alert('ریکارڈ تبدیل ہوگیا ہے۔ رجسٹر دوبارہ کھولیں۔');return false;}
+ const next={...db,attendance:plan.attendance};
+ try{localStorage.setItem(STORE,JSON.stringify(next));}catch(e){alert('ریکارڈ محفوظ نہیں ہوا۔ کوئی تبدیلی نہیں کی گئی۔');return false;}
+ db=next;
+ renderManager();bdRegisterRender();
+ alert('پرانی حاضری پراجیکٹ سے منسلک ہوگئی۔ کل حاضری اور ادائیگی میں تبدیلی نہیں ہوئی۔');
+ return true;
+}
+function bdRegisterAssignSave(){
+ const value=$('bdRegisterAssignRecord').value,pid=$('bdRegisterAssignProject').value;
+ if(value===''||pid===''||!bdRegisterAssignRecords[Number(value)]){alert('مزدور، تاریخ اور پراجیکٹ منتخب کریں۔');return;}
+ bdRegisterLink(bdRegisterAssignRecords[Number(value)].a,pid);
 }
 function bdRegisterShowDay(ri,j){
  const month=$('bdRegisterMonth').value||todaySaudi().slice(0,7),data=bdRegisterData(db,month),row=data.rows[ri],detail=$('bdRegisterDetail');if(!row)return;
@@ -1936,7 +1990,7 @@ function bdRegisterShowDay(ri,j){
    const sel=document.createElement('select');sel.setAttribute('aria-label','اصل پراجیکٹ منتخب کریں');sel.add(new Option('اصل پراجیکٹ منتخب کریں',''));
    for(const q of data.projects)sel.add(new Option(q.site||q.owner||'بے نام پراجیکٹ',String(q.id)));
    const save=document.createElement('button');save.type='button';save.className='secondary';save.textContent='پراجیکٹ منسلک کریں';
-   save.onclick=()=>{const project=db.projects.find(q=>String(q.id)===sel.value);if(!project||!db.attendance.includes(x.a)||db.projects.some(q=>String(q.id)===String(x.a.projectId??''))){alert('درست پراجیکٹ منتخب کریں اور ریکارڈ دوبارہ کھولیں۔');return;}if(!confirm(row.w.name+' کی '+x.a.date+' کی حاضری '+(project.site||project.owner)+' سے منسلک کریں؟'))return;const old=x.a.projectId;x.a.projectId=String(project.id);try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){if(old===undefined)delete x.a.projectId;else x.a.projectId=old;alert('ریکارڈ محفوظ نہیں ہوا۔');return;}renderManager();bdRegisterRender();};
+    save.onclick=()=>bdRegisterLink(x.a,sel.value);
    line.append(sel,save);
   }
   detail.append(line);
