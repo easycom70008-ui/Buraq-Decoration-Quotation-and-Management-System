@@ -492,7 +492,7 @@ if ('serviceWorker' in navigator) {
 <div class="summary">کل پروجیکٹس<br/><b id="dProjects">0</b></div><div class="summary">کل کوٹیشن<br/><b id="dQuotes">0.00</b> ریال</div>
 <div class="summary">وصولی<br/><b id="dReceived">0.00</b> ریال</div><div class="summary">بقایا<br/><b id="dBalance">0.00</b> ریال</div>
 <div class="summary">کل مزدور<br/><b id="dWorkers">0</b></div><div class="summary">اس ماہ حاضریاں<br/><b id="dAttendance">0</b></div>
-</div></section><section class="card management-section"><h2>مزدوروں کے الگ پروفائل</h2><div id="workerList"></div></section><section class="card management-section"><h2>ماہانہ حاضری اور ادائیگی</h2>
+</div></section><section class="card management-section"><h2>مزدوروں کے الگ پروفائل</h2><button type="button" class="secondary no-print" onclick="bdMergeOpen()">دو مزدور ریکارڈ ضم کریں</button><div id="workerList"></div></section><section class="card management-section"><h2>ماہانہ حاضری اور ادائیگی</h2>
 <div class="grid"><div><label>مہینہ</label><input id="attMonth" type="month"/></div></div>
 <section class="card"><h3>حاضری درج کریں</h3><div class="grid">
 <div><label>مزدور</label><select id="attWorker"></select></div><div class="bd-att-date"><label for="attDate">تاریخ <button type="button" id="attCalendar" aria-label="کیلنڈر کھولیں" onclick="document.getElementById('attDate').showPicker?.()"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#096749" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></label><div class="bd-att-date-field"><output id="attDateDisplay" aria-hidden="true"></output><input id="attDate" type="date" aria-label="حاضری کی تاریخ"/></div></div>
@@ -578,7 +578,7 @@ function openCorrection(kind){
  $('correctionDelete').onclick=()=>{const i=db.attendance.indexOf(a);if(i<0||!confirm('کیا صرف یہ اندراج ختم کریں؟'))return;db.attendance.splice(i,1);persist();openCorrection(kind);};
  };box.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function workerTotals(w,month){const a=db.attendance.filter(x=>x.workerId===w.id&&(x.kind==='payment'?paymentMonth(x)===month:x.date.startsWith(month)));const days=a.reduce((s,x)=>s+(Number(x.type)||0),0),paid=a.reduce((s,x)=>s+(Number(x.payment)||0),0),earned=days*w.wage;return {days,paid,earned,balance:earned-paid}}
+function workerTotals(w,month){const a=db.attendance.filter(x=>x.workerId===w.id&&(x.kind==='payment'?paymentMonth(x)===month:x.date.startsWith(month)));const days=a.reduce((s,x)=>s+(Number(x.type)||0),0),paid=a.reduce((s,x)=>s+(Number(x.payment)||0),0),earned=a.reduce((s,x)=>s+(Number(x.type)||0)*Number(x.bdMergedWage??w.wage),0);return {days,paid,earned,balance:earned-paid}}
 function showProjectWorkerNames(){const selected=new Set([...$('pWorkers').querySelectorAll('input:checked')].map(o=>o.value));$('pWorkerNames').textContent=db.workers.filter(w=>selected.has(w.id)).map(w=>w.name).join('، ')||'کوئی مزدور منتخب نہیں';}
 function renderManager(){
  const chosen=new Set([...$('pWorkers').querySelectorAll('input:checked')].map(o=>o.value)); $('pWorkers').innerHTML=db.workers.map(w=>`<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:auto" value="${esc(w.id)}" ${chosen.has(w.id)?'checked':''} onchange="showProjectWorkerNames()">${esc(w.name)}</label>`).join('');showProjectWorkerNames();$('attWorker').innerHTML=db.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');$('payWorker').innerHTML=db.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');
@@ -1866,7 +1866,7 @@ function bdPTSavePrice(){const t=bdPTData(),item=bdPTVal('PriceItem'),unit=bdPTV
  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><h2 id="bdRegisterTitle">مشترکہ حاضری رجسٹر</h2><button type="button" class="secondary" onclick="$('bdRegister').close()">واپس</button></div>
  <div class="bd-reg-controls"><div><label for="bdRegisterMonth">مہینہ اور سال</label><input type="month" id="bdRegisterMonth" onchange="bdRegisterRender()"></div><div><label for="bdRegisterFilter">روزانہ رجسٹر — پراجیکٹ</label><select id="bdRegisterFilter" onchange="bdRegisterRender()"></select></div></div>
  <div class="bd-reg-total" aria-live="polite"><span>تمام پراجیکٹس سمیت کل ماہانہ حاضری</span><span><b id="bdRegisterGrand">0</b> دن</span></div>
- <h3 id="bdRegisterDaysTitle">تمام مزدوروں کا ماہانہ حاضری رجسٹر</h3>
+ <button type="button" class="secondary" onclick="bdMergeOpen()">دو مزدور ریکارڈ ضم کریں</button><h3 id="bdRegisterDaysTitle">تمام مزدوروں کا ماہانہ حاضری رجسٹر</h3>
  <div id="bdRegisterDays" class="bd-reg-scroll" tabindex="0"></div>
  <p class="bd-reg-note">✓ حاضر، ½ آدھا دن، ✕ غیر حاضر، خالی خانہ = درج نہیں۔ سنہری بارڈر = پراجیکٹ غیر منسوب۔ تفصیل کے لیے حاضری پر دبائیں۔</p>
  <div id="bdRegisterDetail" class="summary" hidden aria-live="polite"></div>
@@ -1976,5 +1976,123 @@ function bdRegisterShowDay(ri,j){
   <div class="actions"><button type="submit">محفوظ کریں</button><button type="button" class="secondary" onclick="$('bdProjectCompleteDialog').close()">منسوخ</button></div>
  </form>
 </dialog>
+<dialog id="bdMergeDialog" dir="rtl" aria-labelledby="bdMergeHeading" style="box-sizing:border-box;width:min(94vw,540px);max-width:94vw;max-height:90vh;overflow:auto;border:1px solid #a6c9ad;border-radius:12px;padding:12px;background:#f8fbf7;color:#174d35">
+<h2 id="bdMergeHeading">دو مزدور ریکارڈ ضم کریں</h2>
+<p class="note">صرف ایک ہی حقیقی مزدور کے دو پروفائل منتخب کریں۔ منفرد حاضریاں اور تمام ادائیگیاں برقرار رہیں گی؛ مشترکہ تاریخ ایک بار شمار ہوگی۔</p>
+<label for="bdMergeKeep">اصل ریکارڈ — برقرار رکھیں</label><select id="bdMergeKeep" onchange="bdMergePreview()"></select>
+<label for="bdMergeDrop">اضافی ریکارڈ — اصل میں ضم کریں</label><select id="bdMergeDrop" onchange="bdMergePreview()"></select>
+<div id="bdMergeConflicts"></div><div id="bdMergeSummary" class="summary" style="white-space:pre-line;margin:8px 0" aria-live="polite"></div>
+<p class="note">اصل اضافی پروفائل اور ہٹائی گئی حاضری کی تاریخیں بیک اپ والے ریکارڈ میں محفوظ رہیں گی۔ پہلے موجودہ بیک اپ بھی ڈاؤن لوڈ کر سکتے ہیں۔</p>
+<div class="actions"><button type="button" class="secondary" onclick="exportBackup()">بیک اپ ڈاؤن لوڈ</button><button type="button" id="bdMergeConfirm" onclick="bdMergeSave()" disabled>تصدیق کرکے ضم کریں</button><button type="button" class="secondary" onclick="$('bdMergeDialog').close()">منسوخ</button></div>
+</dialog>
+<script id="bd-worker-merge-script">
+function bdMergePlan(data,keepId,dropId,choices={}){
+ const keep=data.workers.find(w=>String(w.id)===keepId),drop=data.workers.find(w=>String(w.id)===dropId);
+ if(!keep||!drop||keep===drop)throw Error('دو الگ مزدور منتخب کریں۔');
+ const match=a=>String(a.workerId)===keepId||String(a.workerId)===dropId;
+ const rate=a=>Number(a.bdMergedWage??(String(a.workerId)===keepId?keep.wage:drop.wage))||0;
+ const groups=new Map(), conflicts=[], discarded=[], selected=new Set();
+ data.attendance.forEach((a,i)=>{if(match(a)&&a.kind!=='payment'){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(a.date))||![0,.5,1].includes(Number(a.type)))throw Error('پرانے حاضری ریکارڈ میں غلط تاریخ یا حاضری ہے؛ پہلے درست کریں۔');
+  if(!groups.has(a.date))groups.set(a.date,[]);groups.get(a.date).push(i);
+ }});
+ for(const [date,indices] of [...groups].sort((a,b)=>a[0].localeCompare(b[0]))){
+  const signature=i=>{const a=data.attendance[i];return JSON.stringify([Number(a.type),String(a.projectId??''),rate(a),Number(a.wage??rate(a))]);};
+  const exact=indices.every(i=>signature(i)===signature(indices[0]));
+  let pick=indices.find(i=>String(data.attendance[i].workerId)===keepId)??indices[0];
+  if(!exact){
+   const chosen=choices[date];
+   if(chosen!==undefined&&indices.includes(Number(chosen)))pick=Number(chosen);
+   else conflicts.push({date,indices});
+  }
+  selected.add(pick);
+ }
+ const attendance=data.attendance.flatMap((a,i)=>{
+  if(!match(a))return [a];
+  if(a.kind==='payment')return [{...a,workerId:keep.id}];
+  if(selected.has(i)){
+   const next={...a,workerId:keep.id};
+   if(rate(a)!==Number(keep.wage||0)||a.bdMergedWage!==undefined){
+    next.bdMergedWage=rate(a);
+    if(a.wage==null)next.wage=rate(a);
+   }
+   return [next];
+  }
+  discarded.push(a);
+  // Legacy attendance may carry an actual payment. Preserve that money, not the duplicate day.
+  return Number(a.payment)!==0&&Number.isFinite(Number(a.payment))?[{...a,workerId:keep.id,kind:'payment',type:0,payMonth:a.payMonth||a.date.slice(0,7)}]:[];
+ });
+ const projects=data.projects.map(p=>{
+  if(!Array.isArray(p.workers)||!p.workers.some(w=>String(w)===dropId))return p;
+  let seen=false;
+  return {...p,workers:p.workers.flatMap(w=>{
+   if(String(w)!==keepId&&String(w)!==dropId)return [w];
+   if(seen)return [];seen=true;return [keep.id];
+  })};
+ });
+ const merged={...keep,phone:keep.phone||drop.phone,photo:keep.photo||drop.photo};
+ const workers=data.workers.filter(w=>w!==drop).map(w=>w===keep?merged:w);
+ const totals=(rows,rateFor)=>rows.reduce((t,a)=>{const days=a.kind==='payment'?0:(Number(a.type)||0);t.days+=days;t.paid+=Number(a.payment)||0;t.earned+=days*rateFor(a);return t;},{days:0,paid:0,earned:0});
+ const before=totals(data.attendance.filter(match),rate);
+ const after=totals(attendance.filter(a=>String(a.workerId)===keepId),a=>Number(a.bdMergedWage??keep.wage)||0);
+ return {keep,drop,workers,projects,attendance,conflicts,discarded,before,after};
+}
+let bdMergeSnapshot='',bdMergeStorageSnapshot=null;
+function bdMergeWorkerLabel(w){
+ const rows=db.attendance.filter(a=>String(a.workerId)===String(w.id));
+ const days=rows.filter(a=>a.kind!=='payment').reduce((s,a)=>s+(Number(a.type)||0),0),paid=rows.reduce((s,a)=>s+(Number(a.payment)||0),0);
+ return '#'+(db.workers.indexOf(w)+1)+' — '+w.name+' | '+(w.phone||'فون نہیں')+' | '+money(w.wage)+' ریال/دن | '+days+' دن | ادائیگی '+money(paid);
+}
+function bdMergeOpen(){
+ if(db.workers.length<2){alert('ضم کرنے کے لیے کم از کم دو مزدور درکار ہیں۔');return;}
+ for(const key of ['bdMergeKeep','bdMergeDrop']){
+  const field=$(key);field.replaceChildren(new Option('مزدور منتخب کریں',''));
+  for(const w of db.workers)field.add(new Option(bdMergeWorkerLabel(w),String(w.id)));
+ }
+ bdMergeSnapshot='';
+ bdMergePreview();$('bdMergeDialog').showModal();
+}
+function bdMergeReadChoices(){
+ const choices={};for(const el of $('bdMergeConflicts').querySelectorAll('select'))if(el.value!=='')choices[el.dataset.date]=el.value;return choices;
+}
+function bdMergePreview(reset=true){
+ const keep=$('bdMergeKeep').value,drop=$('bdMergeDrop').value,box=$('bdMergeConflicts'),summary=$('bdMergeSummary'),button=$('bdMergeConfirm');
+ if(reset)box.replaceChildren();
+ button.disabled=true;bdMergeSnapshot='';
+ if(!keep||!drop||keep===drop){summary.textContent='رکھنے اور ضم کرنے کے لیے دو الگ ریکارڈ منتخب کریں۔';return;}
+ try{
+  const choices=bdMergeReadChoices(),plan=bdMergePlan(db,keep,drop,choices);
+  if(reset)for(const c of plan.conflicts){
+   const label=document.createElement('label');label.textContent=c.date+' — درست اصل حاضری منتخب کریں';
+   const sel=document.createElement('select');sel.dataset.date=c.date;sel.add(new Option('منتخب کریں',''));
+   for(const i of c.indices){
+    const a=db.attendance[i],w=db.workers.find(w=>String(w.id)===String(a.workerId)),p=db.projects.find(p=>String(p.id)===String(a.projectId??''));
+    sel.add(new Option('#'+(db.workers.indexOf(w)+1)+' '+(w?.name||'')+' — '+attendanceLabel(a.type)+' — '+(p?.site||p?.owner||(a.projectId?'پرانا پراجیکٹ '+a.projectId:'غیر منسوب'))+' — '+money(a.bdMergedWage??w?.wage)+' ریال/دن'+(a.note?' — '+a.note:''),String(i)));
+   }
+   sel.onchange=()=>bdMergePreview(false);label.append(sel);box.append(label);
+  }
+  if(plan.conflicts.length){summary.textContent='مختلف حاضری، اجرت یا پراجیکٹ والی '+plan.conflicts.length+' تاریخوں کا درست ریکارڈ منتخب کریں۔';return;}
+  summary.textContent='برقرار: '+bdMergeWorkerLabel(plan.keep)+'\nضم ہوگا: '+bdMergeWorkerLabel(plan.drop)+'\nتمام پرانی تاریخیں: '+plan.before.days+' → '+plan.after.days+' دن\nاضافی حاضری کے اندراج: '+plan.discarded.length+'\nمجموعی ادائیگی: '+money(plan.after.paid)+' ریال (برقرار)\nمجموعی بقایا: '+money(plan.before.earned-plan.before.paid)+' → '+money(plan.after.earned-plan.after.paid)+' ریال';
+  bdMergeSnapshot=JSON.stringify(db);bdMergeStorageSnapshot=localStorage.getItem(STORE);button.disabled=false;
+ }catch(e){summary.textContent=e.message||'ریکارڈ کا جائزہ نہیں بن سکا۔';}
+}
+function bdMergeSave(){
+ if(!bdMergeSnapshot||bdMergeSnapshot!==JSON.stringify(db)){alert('ریکارڈ تبدیل ہو گیا؛ دوبارہ جائزہ لیں۔');bdMergePreview();return;}
+ let plan;
+ try{plan=bdMergePlan(db,$('bdMergeKeep').value,$('bdMergeDrop').value,bdMergeReadChoices());}catch(e){alert(e.message);return;}
+ if(plan.conflicts.length)return;
+ if(!confirm('تصدیق کریں کہ دونوں پروفائل ایک ہی مزدور کے ہیں۔ اضافی تاریخیں ایک مرتبہ شمار ہوں گی اور تمام ادائیگیاں محفوظ رہیں گی۔ ضم کریں؟'))return;
+ // Archive the original duplicate profile and excluded records inside the ordinary backed-up database.
+ const previous=db;
+ const next={...db,workers:plan.workers,projects:plan.projects,attendance:plan.attendance,workerMergeHistory:[...(Array.isArray(db.workerMergeHistory)?db.workerMergeHistory:[]),{at:new Date().toISOString(),keptId:plan.keep.id,removedWorker:plan.drop,keptWorkerBefore:plan.keep,discardedAttendance:plan.discarded,projectMemberships:db.projects.filter(p=>(p.workers||[]).some(w=>String(w)===String(plan.drop.id))).map(p=>({projectId:p.id,workers:p.workers})),movedRecordIds:db.attendance.filter(a=>String(a.workerId)===String(plan.drop.id)).map(a=>a.id)}]};
+ try{
+  if(bdMergeSnapshot!==JSON.stringify(db)||bdMergeStorageSnapshot!==localStorage.getItem(STORE))throw Error('changed');
+  localStorage.setItem(STORE,JSON.stringify(next));db=next;
+ }catch(e){db=previous;alert('ریکارڈ محفوظ نہیں ہوا؛ کوئی تبدیلی نہیں کی گئی۔ فون کی ذخیرہ جگہ چیک کریں۔');return;}
+ $('bdMergeDialog').close();bdMergeSnapshot='';renderManager();
+ if($('bdRegister')?.open)bdRegisterRender();
+ alert('دونوں مزدور محفوظ طریقے سے ضم ہوگئے۔');
+}
+</script>
 </body>
 </html>
