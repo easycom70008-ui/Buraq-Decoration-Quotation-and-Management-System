@@ -2772,6 +2772,7 @@ function bdPTSavePrice(){const t=bdPTData(),item=bdPTVal('PriceItem'),unit=bdPTV
 </style>
 <dialog id="bdRegister" dir="rtl" aria-labelledby="bdRegisterTitle">
  <div class="bd-reg-header"><h2 id="bdRegisterTitle">مشترکہ حاضری رجسٹر</h2><button type="button" class="secondary bd-reg-close" aria-label="رجسٹر بند کریں" title="بند کریں" onclick="$('bdRegister').close()">×</button></div>
+ <div class="bd-reg-body" id="bdRegisterBody">
  <div class="bd-reg-controls"><div><label for="bdRegisterMonth">مہینہ اور سال</label><input type="month" id="bdRegisterMonth" onchange="bdRegisterRender()"></div><div><label for="bdRegisterFilter">روزانہ رجسٹر — پراجیکٹ</label><select id="bdRegisterFilter" onchange="bdRegisterRender()"></select></div></div>
  <div class="bd-reg-total" aria-live="polite"><span>تمام پراجیکٹس سمیت کل ماہانہ حاضری</span><span><b id="bdRegisterGrand">0</b> دن</span></div>
  <div class="bd-reg-actions"><button type="button" class="bd-register-open" onclick="bdDailyOpen()">☑ آج کی اجتماعی حاضری</button><button type="button" class="secondary" onclick="bdMergeOpen()">دو مزدور ریکارڈ ضم کریں</button><button type="button" onclick="bdBulkOpen('correct',{month:$('bdRegisterMonth').value,pid:'@all'})">☑ اجتماعی حاضری کی درستگی</button></div><h3 id="bdRegisterDaysTitle">تمام مزدوروں کا ماہانہ حاضری رجسٹر</h3>
@@ -2796,6 +2797,7 @@ function bdPTSavePrice(){const t=bdPTData(),item=bdPTVal('PriceItem'),unit=bdPTV
  <h3>پراجیکٹ وار ماہانہ حاضری (دن)</h3>
  <div id="bdRegisterSummary" class="bd-reg-scroll" tabindex="0"></div>
  <p id="bdRegisterNote" class="bd-reg-note"></p>
+ </div>
 </dialog><script id="bd-unified-attendance-script">
 
 function bdRegisterData(db,month){
@@ -2820,7 +2822,7 @@ function bdRegisterData(db,month){
 function bdRegisterOpen(){
  $('bdRegisterMonth').value=$('attMonth').value||todaySaudi().slice(0,7);
  $('bdRegisterFilter').replaceChildren(new Option('تمام پراجیکٹس','all'));
- $('bdRegisterAssignPanel').hidden=true;bdRegisterRender();$('bdRegister').showModal();
+ $('bdRegisterAssignPanel').hidden=true;bdRegisterRender();$('bdRegister').showModal();$('bdRegisterBody').scrollTop=0;
 }
 function bdRegisterRender(){
  const month=$('bdRegisterMonth').value||todaySaudi().slice(0,7);
@@ -3866,24 +3868,27 @@ function bdGSVoice(){
 #bdRegister .bd-reg-note{margin:4px 0;font-size:10px;line-height:1.5}
 </style>
 <style id="bd-register-compact-mobile">
-/* Combined register only: fixed RTL name rail and sticky dates in one scrollport. */
-#bdRegister{padding:6px 6px 10px!important;max-height:94vh;max-height:94dvh;overscroll-behavior:contain;scroll-padding-top:38px}
-#bdRegister .bd-reg-header{z-index:6;min-height:30px}
-#bdRegister .bd-reg-close{display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px;width:26px!important;height:26px!important;min-height:26px!important;min-width:26px!important;max-width:26px!important;padding:0!important;font-size:19px!important;line-height:1}
+/* Combined register only: fixed header, independently scrolling content and date grid. */
+#bdRegister{padding:6px!important;max-height:94vh;max-height:94dvh;overflow:hidden!important;overscroll-behavior:contain}
+#bdRegister[open]{display:flex;flex-direction:column}
+#bdRegister .bd-reg-header{position:relative;top:auto;flex:0 0 auto;z-index:6;min-height:30px;padding:2px 0 4px;margin:0}
+#bdRegister .bd-reg-header h2{margin:0!important;line-height:1.4!important}
+#bdRegister .bd-reg-close{display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px;width:26px!important;height:26px!important;min-height:26px!important;min-width:26px!important;max-width:26px!important;padding:0!important;font-size:18px!important;line-height:1}
+#bdRegister .bd-reg-body{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 #bdRegister .bd-reg-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
 #bdRegister .bd-reg-controls input,#bdRegister .bd-reg-controls select{max-width:100%;min-width:0;box-sizing:border-box}
 #bdRegister .bd-reg-scroll{width:100%;max-width:100%;min-width:0;border:1px solid #b6cebf;border-radius:7px;box-sizing:border-box;isolation:isolate;direction:rtl}
-#bdRegister #bdRegisterDays{max-height:38vh;max-height:38dvh;overflow:auto;overscroll-behavior:contain;position:relative}
-#bdRegister .bd-reg-days{display:table!important;min-width:0!important;max-width:none!important;width:1110px!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;margin:0!important}
-#bdRegister .bd-reg-days:has(thead th:last-child:nth-child(30)){width:1014px!important}
-#bdRegister .bd-reg-days:has(thead th:last-child:nth-child(31)){width:1046px!important}
-#bdRegister .bd-reg-days:has(thead th:last-child:nth-child(32)){width:1078px!important}
+#bdRegister #bdRegisterDays{max-height:40vh;max-height:40dvh;overflow:auto;overscroll-behavior:contain;position:relative}
+#bdRegister .bd-reg-days{display:table!important;width:1136px!important;min-width:1136px!important;max-width:none!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;margin:0!important}
+#bdRegister .bd-reg-days:has(thead th:last-child:nth-child(30)){width:1040px!important;min-width:1040px!important}
+#bdRegister .bd-reg-days:has(thead th:last-child:nth-child(31)){width:1072px!important;min-width:1072px!important}
+#bdRegister .bd-reg-days:has(thead th:last-child:nth-child(32)){width:1104px!important;min-width:1104px!important}
 #bdRegister .bd-reg-days thead{display:table-header-group!important}
 #bdRegister .bd-reg-days tr>*{box-sizing:border-box!important;padding:1px!important;height:27px!important;line-height:1.25!important;font-size:11px!important;vertical-align:middle}
-#bdRegister .bd-reg-days tr>*:first-child{position:sticky!important;right:0!important;left:auto!important;z-index:3;width:84px!important;min-width:84px!important;max-width:84px!important;padding:2px 4px!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;background:#e1efe3}
+#bdRegister .bd-reg-days tr>*:first-child{position:sticky!important;right:0!important;left:auto!important;z-index:3;width:110px!important;min-width:110px!important;max-width:110px!important;padding:2px 4px!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;background:#e1efe3}
 #bdRegister .bd-reg-days tbody th{font-size:11px!important;font-weight:600;text-align:right!important}
 #bdRegister .bd-reg-days tbody tr:nth-child(even) th{background:#edf5ea}
-#bdRegister .bd-reg-days tr>*:not(:first-child):not(:last-child){width:32px!important;min-width:32px!important;max-width:32px!important;white-space:nowrap!important}
+#bdRegister .bd-reg-days tr>*:not(:first-child):not(:last-child){width:32px!important;min-width:32px!important;max-width:32px!important;white-space:nowrap}
 #bdRegister .bd-reg-days tr>*:last-child{width:34px!important;min-width:34px!important;max-width:34px!important}
 #bdRegister .bd-reg-days thead th{position:sticky!important;top:0!important;z-index:4;height:32px!important;background:#174d35!important;color:#fff!important;box-shadow:0 1px 0 #b6cebf}
 #bdRegister .bd-reg-days thead th:first-child{z-index:5;background:#174d35!important;color:#fff!important;box-shadow:-1px 1px 0 #aac7b3}
@@ -3891,7 +3896,7 @@ function bdGSVoice(){
 #bdRegister .bd-reg-days .bd-reg-mark{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box!important;width:22px!important;min-width:22px!important;max-width:22px!important;height:22px!important;min-height:22px!important;max-height:22px!important;padding:0!important;margin:0!important;border-radius:5px!important;font:700 13px/1 Arial,sans-serif!important;vertical-align:middle}
 #bdRegister .bd-reg-days .bd-reg-mark:focus-visible{outline:2px solid #c58b1f;outline-offset:1px}
 #bdRegister .bd-reg-days tr>*.bd-reg-friday{background:#064E3B!important;color:#fff!important;border-color:#397a62}
-#bdRegister .bd-reg-days .bd-reg-holiday{font-size:9px!important;line-height:1;white-space:nowrap;color:#fff}
+#bdRegister .bd-reg-days .bd-reg-holiday{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:22px;height:22px;border:1px solid #a5d5bb;border-radius:5px;font-size:9px!important;line-height:1;white-space:nowrap;color:#fff}
 #bdRegister .bd-reg-actions{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:4px}
 #bdRegister .bd-reg-actions button,#bdRegisterAssignButton{box-sizing:border-box;max-width:100%;width:100%;min-width:0;min-height:36px;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal;line-height:1.4!important;padding:5px 3px!important}
 #bdRegisterAssignPanel .actions{display:flex;flex-wrap:wrap;gap:4px}
