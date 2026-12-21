@@ -467,6 +467,51 @@ if ('serviceWorker' in navigator) {
 </div></div>
 <p class="note" id="bdAreaCeilingHelp" role="status" style="margin:5px 0">درست رقم درج کریں۔</p>
 </details>
+<details id="bdCompareCeilingPanel" style="margin-top:8px;border:1px solid #8acba0;border-radius:8px;background:#f5fbf6;padding:8px;text-align:right">
+<summary style="cursor:pointer;font-size:14px;font-weight:bold;color:#08632f">سامان سمیت یا صرف مزدوری — فائدے کا موازنہ</summary>
+<p class="note" style="margin:5px 0">یہ الگ تخمینہ ہے۔ ریٹ بغیر VAT ہیں؛ خالی خانوں میں دستیاب موجودہ حساب استعمال ہوگا۔</p>
+<div class="grid" style="gap:6px;margin:6px 0">
+<div><label for="bdCompareCeilingArea">کام کا رقبہ (م²)</label><input id="bdCompareCeilingArea" type="number" min=".01" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareCeilingMaterial">سامان کا کل خرچہ (ویسٹج سمیت)</label><input id="bdCompareCeilingMaterial" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareCeilingFullRate">سامان سمیت فی م² ریٹ</label><input id="bdCompareCeilingFullRate" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareCeilingOnlyRate">بغیر سامان فی م² ریٹ</label><input id="bdCompareCeilingOnlyRate" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareCeilingFullLabor">سامان سمیت کل مزدوری</label><input id="bdCompareCeilingFullLabor" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareCeilingOnlyLabor">بغیر سامان کل مزدوری (اختیاری)</label><input id="bdCompareCeilingOnlyLabor" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareCeilingFullOther">سامان سمیت دیگر کل خرچے</label><input id="bdCompareCeilingFullOther" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareCeilingOnlyOther">بغیر سامان دیگر کل خرچے</label><input id="bdCompareCeilingOnlyOther" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+</div>
+<button class="secondary" type="button" onclick="bdCompareReset('Ceiling')" style="font-size:12px;margin:3px 0">موجودہ حساب سے لیں</button>
+<div class="grid" style="gap:5px;margin:6px 0;grid-template-columns:repeat(2,minmax(0,1fr))" aria-live="polite">
+<div style="min-width:0;background:white;border:1px solid #8acba0;border-radius:8px;padding:7px;overflow-wrap:anywhere">
+<b style="color:#08632f">سامان سمیت ٹھیکہ</b>
+<div id="bdCompareCeilingFullOut" hidden>
+<div class="note" style="margin-top:5px">کل رقم (بغیر ٹیکس، ریال)</div><b id="bdCompareCeilingFullRevenue" dir="ltr" style="display:block"></b>
+<div class="note">کل خرچہ (ریال)</div><b id="bdCompareCeilingFullCost" dir="ltr" style="display:block"></b>
+<div style="margin-top:5px;padding-top:5px;border-top:1px solid #8acba0">
+<label id="bdCompareCeilingFullNetLabel" style="font-weight:bold">مقاول کا خالص فائدہ (ریال)</label>
+<b id="bdCompareCeilingFullNet" dir="ltr" style="font-size:20px;display:block"></b>
+<label id="bdCompareCeilingFullPerLabel">فی م² فائدہ (ریال)</label><b id="bdCompareCeilingFullPer" dir="ltr" style="font-size:15px;display:block"></b>
+<div class="note">کل رقم ٹیکس سمیت (ریال)</div><b id="bdCompareCeilingFullVat" dir="ltr" style="display:block"></b>
+</div></div>
+<div class="note" id="bdCompareCeilingFullMissing" role="status">درست ریٹ اور خرچے درج کریں۔</div>
+</div>
+<div style="min-width:0;background:white;border:1px solid #8acba0;border-radius:8px;padding:7px;overflow-wrap:anywhere">
+<b style="color:#08632f">بغیر سامان ٹھیکہ</b>
+<div id="bdCompareCeilingOnlyOut" hidden>
+<div class="note" style="margin-top:5px">کل رقم (بغیر ٹیکس، ریال)</div><b id="bdCompareCeilingOnlyRevenue" dir="ltr" style="display:block"></b>
+<div class="note">کل خرچہ (ریال)</div><b id="bdCompareCeilingOnlyCost" dir="ltr" style="display:block"></b>
+<div style="margin-top:5px;padding-top:5px;border-top:1px solid #8acba0">
+<label id="bdCompareCeilingOnlyNetLabel" style="font-weight:bold">مقاول کا خالص فائدہ (ریال)</label>
+<b id="bdCompareCeilingOnlyNet" dir="ltr" style="font-size:20px;display:block"></b>
+<label id="bdCompareCeilingOnlyPerLabel">فی م² فائدہ (ریال)</label><b id="bdCompareCeilingOnlyPer" dir="ltr" style="font-size:15px;display:block"></b>
+<div class="note">کل رقم ٹیکس سمیت (ریال)</div><b id="bdCompareCeilingOnlyVat" dir="ltr" style="display:block"></b>
+</div></div>
+<div class="note" id="bdCompareCeilingOnlyMissing" role="status">درست ریٹ اور خرچے درج کریں۔</div>
+</div>
+</div>
+<div id="bdCompareCeilingDiffBox" hidden style="padding:7px;border-radius:7px;background:#e1f5e7;border:1px solid #8acba0;margin-top:6px" role="status"><b id="bdCompareCeilingDiff"></b><div class="note" id="bdCompareCeilingCapital"></div></div>
+<p class="note" id="bdCompareCeilingHelp" style="margin:4px 0">بغیر سامان کے دیگر اخراجات الگ درج کریں؛ اگر کوئی نہیں تو صفر لکھیں۔ اصل کوٹیشن، اجرت اور محفوظ ریکارڈ تبدیل نہیں ہوں گے۔</p>
+</details>
 </section><button type="button" onclick="showPage('ceilingPage')">سیلنگ کے حساب پر واپس</button></section></div>
 <div class="app-page" id="wallMaterialsPage"><section class="card" id="drywallMaterialsBlock"><h2>دیوار کا سامان</h2><div class="grid"><div><label>دیوار ویسٹج (%)</label><input id="wallWaste" type="number" min="0" step=".1" value="5"></div><div><label>گاڑی کا کرایہ (ریال)</label><input id="wallTransportManual" type="number" min="0" step=".01" value="0"></div><div><label for="bdQuoteWallFood">کھانا اور ناشتہ (ریال)</label><input id="bdQuoteWallFood" type="number" min="0" step=".01" inputmode="decimal" value="0"></div><div><label for="bdQuoteWallRental">سیگالا / سامان کا اجارہ (ریال)</label><input id="bdQuoteWallRental" type="number" min="0" step=".01" inputmode="decimal" value="0"></div><div style="grid-column:1/-1"><section class="summary" style="margin:4px 0;text-align:right"><label for="bdWLMode">مزدوری کا طریقہ</label><select id="bdWLMode"><option value="area">فی مربع میٹر (مینول)</option><option value="daily">فی دن</option><option value="team">معلم اور عامل — روزانہ کام کے مطابق</option></select><div id="bdWLAreaFields" class="grid" style="margin-top:6px"><div><label for="dwLabor">مزدوری فی مربع میٹر (ریال)</label><input id="dwLabor" type="number" min="0" step=".01" value="0" inputmode="decimal"></div></div><div id="bdWLDailyFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdWLWorkers">مزدوروں کی تعداد</label><input id="bdWLWorkers" type="number" min="1" step="1" value="2" inputmode="numeric"></div><div><label for="bdWLDays">کام کے دن</label><input id="bdWLDays" type="number" min="0" step=".5" value="1" inputmode="decimal"></div><div><label for="bdWLDailyRate">فی مزدور یومیہ اجرت (ریال)</label><input id="bdWLDailyRate" type="number" min="0" step=".01" value="125" inputmode="decimal"></div></div><div id="bdWLTeamFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdWLProductivity">ایک معلم + ایک عامل کا روزانہ مکمل کام (م²)</label><input id="bdWLProductivity" type="number" min=".01" step=".01" value="20" inputmode="decimal"></div><div><label for="bdWLTeams">دو رکنی ٹیموں کی تعداد</label><input id="bdWLTeams" type="number" min="1" step="1" value="1" inputmode="numeric"></div><div><label for="bdWLMaster">معلم یومیہ اجرت (ریال)</label><input id="bdWLMaster" type="number" min="0" step=".01" value="150" inputmode="decimal"></div><div><label for="bdWLHelper">عامل یومیہ اجرت (ریال)</label><input id="bdWLHelper" type="number" min="0" step=".01" value="100" inputmode="decimal"></div></div><div id="bdWLSummary" role="status" aria-live="polite" style="margin-top:6px;font-size:13px"></div></section></div></div><div class="summary">ویسٹج، مقاول کا فائدہ اور ٹیکس اسی جدول میں شامل ہوں گے۔</div><div style="overflow:auto"><table><thead><tr><th>سامان / تفصیل</th><th>اصل مقدار</th><th>کل مقدار</th><th>فی یونٹ ریٹ</th><th>کل ریال</th></tr></thead><tbody id="drywallMaterials"></tbody></table></div><div class="summary">دیوار کے سامان کا خرچہ: <b id="drywallMaterialTotal">0.00 ریال</b><br>فی مربع میٹر اصل تخمینی لاگت (منافع اور VAT کے بغیر): <b id="wallMaterialPerSqm">0.00 ریال</b><div class="bd-quote-rate-controls no-print" style="margin:8px 0;text-align:right"><b>مقاول کا فائدہ</b><select hidden style="display:none" id="bdQuoteWallMode" onchange="calc()"><option value="" hidden>ریٹ کا انتخاب</option><option value="auto">منافع فیصد (%)</option><option value="fixed">مقررہ منافع (لمسم)</option><option value="minimum">فیصد یا کم از کم منافع (زیادہ رقم)</option><option value="manual">مینول فروخت ریٹ فی م²</option></select><div class="bd-quote-mode-buttons" role="group" aria-label="مقاول کا فائدہ"><button type="button" class="secondary" data-bd-quote-mode="fixed" aria-pressed="false" onclick="bdChooseQuoteMode('Wall','fixed')">مقررہ رقم</button><button type="button" class="secondary" data-bd-quote-mode="auto" aria-pressed="false" onclick="bdChooseQuoteMode('Wall','auto')">فیصد</button><button type="button" class="secondary" data-bd-quote-mode="manual" aria-pressed="false" onclick="bdChooseQuoteMode('Wall','manual')">مینول ریٹ</button></div><div id="bdQuoteWallPercentFields" style="margin:6px 0"><label for="wallProfit">منافع کا ہدف (%)</label><input id="wallProfit" type="number" min="0" step=".1" value="0"><label class="bd-quote-minimum-toggle"><input type="checkbox" data-bd-quote-minimum="Wall" onchange="bdChooseQuoteMode('Wall',this.checked?'minimum':'auto')"> کم از کم منافع بھی مقرر کریں</label></div><div id="bdQuoteWallFixedFields" style="display:none;margin-top:6px"><label for="bdQuoteWallFixed">مقاول کا مقررہ فائدہ (کل ریال)</label><input id="bdQuoteWallFixed" type="number" min="0" step=".01" inputmode="decimal" placeholder="اپنی مرضی کی رقم"></div><div id="bdQuoteWallMinimumFields" style="display:none;margin-top:6px"><label for="bdQuoteWallMinimum">کم از کم منافع (پوری کوٹیشن کے ریال)</label><input id="bdQuoteWallMinimum" type="number" min="0" step=".01" inputmode="decimal" placeholder="مثلاً 300"><div class="note" style="margin:4px 0">فیصد کا منافع اور کم از کم رقم میں سے زیادہ رقم ایک مرتبہ شامل ہوگی۔</div><div id="bdQuoteWallMinimumResult" role="status" aria-live="polite" style="margin-top:5px;color:#08632f;font-size:13px"></div></div><div id="bdQuoteWallManualFields"><label for="bdQuoteWallRate" style="margin-top:6px">مقررہ فروخت ریٹ فی م² (ٹیکس کے بغیر)</label><input id="bdQuoteWallRate" type="number" min="0" step=".01" inputmode="decimal" placeholder="مثلاً 50" oninput="$('bdQuoteWallMode').value='manual'"></div><p class="note" id="bdQuoteWallModeNote" role="status" style="margin:4px 0"></p></div><div id="bdQuoteWallBreakdown" style="font-size:14px;text-align:right;margin-top:6px"></div></div><section class="summary no-print" id="bdSafeWall" style="margin:8px 0" aria-label="دیوار کا محفوظ ٹھیکہ ریٹ">
 <h3 style="font-size:15px;margin:0 0 6px;color:#176b39">محفوظ ٹھیکہ ریٹ — صرف مقاول کے لیے</h3>
@@ -501,6 +546,51 @@ if ('serviceWorker' in navigator) {
 <div style="background:white;border:1px solid #8acba0;border-radius:7px;padding:7px"><label>ہدف والا ریٹ (ٹیکس سمیت)</label><b id="bdAreaWallGoalVat" style="color:#08632f"></b><div class="note" id="bdAreaWallGoalLabel"></div></div>
 </div></div>
 <p class="note" id="bdAreaWallHelp" role="status" style="margin:5px 0">درست رقم درج کریں۔</p>
+</details>
+<details id="bdCompareWallPanel" style="margin-top:8px;border:1px solid #8acba0;border-radius:8px;background:#f5fbf6;padding:8px;text-align:right">
+<summary style="cursor:pointer;font-size:14px;font-weight:bold;color:#08632f">سامان سمیت یا صرف مزدوری — فائدے کا موازنہ</summary>
+<p class="note" style="margin:5px 0">یہ الگ تخمینہ ہے۔ ریٹ بغیر VAT ہیں؛ خالی خانوں میں دستیاب موجودہ حساب استعمال ہوگا۔</p>
+<div class="grid" style="gap:6px;margin:6px 0">
+<div><label for="bdCompareWallArea">کام کا رقبہ (م²)</label><input id="bdCompareWallArea" type="number" min=".01" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareWallMaterial">سامان کا کل خرچہ (ویسٹج سمیت)</label><input id="bdCompareWallMaterial" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareWallFullRate">سامان سمیت فی م² ریٹ</label><input id="bdCompareWallFullRate" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareWallOnlyRate">بغیر سامان فی م² ریٹ</label><input id="bdCompareWallOnlyRate" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareWallFullLabor">سامان سمیت کل مزدوری</label><input id="bdCompareWallFullLabor" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareWallOnlyLabor">بغیر سامان کل مزدوری (اختیاری)</label><input id="bdCompareWallOnlyLabor" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareWallFullOther">سامان سمیت دیگر کل خرچے</label><input id="bdCompareWallFullOther" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+<div><label for="bdCompareWallOnlyOther">بغیر سامان دیگر کل خرچے</label><input id="bdCompareWallOnlyOther" type="number" min="0" step=".01" inputmode="decimal" style="width:100%;min-width:0;box-sizing:border-box"></div>
+</div>
+<button class="secondary" type="button" onclick="bdCompareReset('Wall')" style="font-size:12px;margin:3px 0">موجودہ حساب سے لیں</button>
+<div class="grid" style="gap:5px;margin:6px 0;grid-template-columns:repeat(2,minmax(0,1fr))" aria-live="polite">
+<div style="min-width:0;background:white;border:1px solid #8acba0;border-radius:8px;padding:7px;overflow-wrap:anywhere">
+<b style="color:#08632f">سامان سمیت ٹھیکہ</b>
+<div id="bdCompareWallFullOut" hidden>
+<div class="note" style="margin-top:5px">کل رقم (بغیر ٹیکس، ریال)</div><b id="bdCompareWallFullRevenue" dir="ltr" style="display:block"></b>
+<div class="note">کل خرچہ (ریال)</div><b id="bdCompareWallFullCost" dir="ltr" style="display:block"></b>
+<div style="margin-top:5px;padding-top:5px;border-top:1px solid #8acba0">
+<label id="bdCompareWallFullNetLabel" style="font-weight:bold">مقاول کا خالص فائدہ (ریال)</label>
+<b id="bdCompareWallFullNet" dir="ltr" style="font-size:20px;display:block"></b>
+<label id="bdCompareWallFullPerLabel">فی م² فائدہ (ریال)</label><b id="bdCompareWallFullPer" dir="ltr" style="font-size:15px;display:block"></b>
+<div class="note">کل رقم ٹیکس سمیت (ریال)</div><b id="bdCompareWallFullVat" dir="ltr" style="display:block"></b>
+</div></div>
+<div class="note" id="bdCompareWallFullMissing" role="status">درست ریٹ اور خرچے درج کریں۔</div>
+</div>
+<div style="min-width:0;background:white;border:1px solid #8acba0;border-radius:8px;padding:7px;overflow-wrap:anywhere">
+<b style="color:#08632f">بغیر سامان ٹھیکہ</b>
+<div id="bdCompareWallOnlyOut" hidden>
+<div class="note" style="margin-top:5px">کل رقم (بغیر ٹیکس، ریال)</div><b id="bdCompareWallOnlyRevenue" dir="ltr" style="display:block"></b>
+<div class="note">کل خرچہ (ریال)</div><b id="bdCompareWallOnlyCost" dir="ltr" style="display:block"></b>
+<div style="margin-top:5px;padding-top:5px;border-top:1px solid #8acba0">
+<label id="bdCompareWallOnlyNetLabel" style="font-weight:bold">مقاول کا خالص فائدہ (ریال)</label>
+<b id="bdCompareWallOnlyNet" dir="ltr" style="font-size:20px;display:block"></b>
+<label id="bdCompareWallOnlyPerLabel">فی م² فائدہ (ریال)</label><b id="bdCompareWallOnlyPer" dir="ltr" style="font-size:15px;display:block"></b>
+<div class="note">کل رقم ٹیکس سمیت (ریال)</div><b id="bdCompareWallOnlyVat" dir="ltr" style="display:block"></b>
+</div></div>
+<div class="note" id="bdCompareWallOnlyMissing" role="status">درست ریٹ اور خرچے درج کریں۔</div>
+</div>
+</div>
+<div id="bdCompareWallDiffBox" hidden style="padding:7px;border-radius:7px;background:#e1f5e7;border:1px solid #8acba0;margin-top:6px" role="status"><b id="bdCompareWallDiff"></b><div class="note" id="bdCompareWallCapital"></div></div>
+<p class="note" id="bdCompareWallHelp" style="margin:4px 0">بغیر سامان کے دیگر اخراجات الگ درج کریں؛ اگر کوئی نہیں تو صفر لکھیں۔ اصل کوٹیشن، اجرت اور محفوظ ریکارڈ تبدیل نہیں ہوں گے۔</p>
 </details>
 </section><button type="button" onclick="showPage('wallPage')">دیوار کے حساب پر واپس</button></section></div><div class="app-page" id="vehiclePage"><section class="card">
 <h2>گاڑی کا کرایہ</h2><button class="secondary" type="button" onclick="bizOpen();$('bizKind').value='purchase';bizFields()">📦 سامان کی خریداری / دکاندار کا بقایا</button>
@@ -996,6 +1086,59 @@ function bdAreaPlanRender(prefix,area,material,baseFixed,taxPct,quoteBase,rows,l
  e('GoalLabel').textContent='ریال فی م² • '+(f!==null?fmt(f)+' ریال لمسم':m!==null?'فیصد یا کم از کم '+fmt(m)+' ریال':fmt(values.Profit)+'% منافع');
  help.textContent='کم از کم رقبہ پورے مربع میٹر تک ہے۔ یہ تخمینہ مستقل خرچہ برقرار اور فی م² خرچہ یکساں مانتا ہے؛ سامان کے پورے ڈبے اور مزدوری کے مکمل دن بدلنے سے اصل لاگت مختلف ہوسکتی ہے۔';
 }
+// Compare two sales models on the same area; owner-supplied material is not a contractor cost.
+function bdCompareContractValues(area,rate,material,labor,other,taxPct){
+ if(![area,rate,material,labor,other,taxPct].every(v=>Number.isFinite(v)&&v>=0)||area<=0)return null;
+ const revenue=area*rate,cost=material+labor+other,net=revenue-cost,per=net/area,vatTotal=revenue*(1+taxPct/100);
+ if(![revenue,cost,net,per,vatTotal].every(Number.isFinite))return null;
+ return {revenue,cost,net,per,vatTotal};
+}
+function bdCompareReset(prefix){
+ for(const k of ["Area","Material","FullLabor","OnlyLabor","FullRate","OnlyRate","FullOther","OnlyOther"])$('bdCompare'+prefix+k).value='';
+ calc();saveCalcState();
+}
+function bdCompareRender(prefix,area,material,baseOther,taxPct,quoteBase,rows,laborPlan){
+ const e=k=>$('bdCompare'+prefix+k);
+ if(!e('Panel'))return;
+ const usable=v=>v!==null&&Number.isFinite(v)&&v>=0;
+ const parse=el=>el.validity.badInput||el.validity.rangeUnderflow?NaN:el.value.trim()===''?null:Number.isFinite(Number(el.value))?Number(el.value):NaN;
+ const currentArea=Number.isFinite(area)&&area>0?area:null;
+ const read=(k,d)=>{const field=e(k);field.placeholder=usable(d)?fmt(d):'درج کریں';return parse(field)??d;};
+ const trialArea=read('Area',currentArea);
+ const scale=currentArea!==null&&usable(trialArea)&&trialArea>0?trialArea/currentArea:null;
+ const materialComplete=rows.every(r=>r.finalQty<=0||r.unit>0);
+ const laborComplete=laborPlan.valid&&laborPlan.total>0;
+ const extra=parse($('bdSafe'+prefix+'Extra'));
+ const fullMaterial=read('Material',scale!==null&&materialComplete?material*scale:null);
+ const fullRate=read('FullRate',currentArea!==null?quoteBase/currentArea:null);
+ const onlyRate=read('OnlyRate',null);
+ const fullLabor=read('FullLabor',scale!==null&&laborComplete?laborPlan.total*scale:null);
+ const onlyLabor=read('OnlyLabor',usable(fullLabor)?fullLabor:null);
+ const fullOther=read('FullOther',currentArea!==null&&usable(extra??0)?baseOther+(extra??0):null);
+ const onlyOther=read('OnlyOther',null);
+ const model=(r,m,l,o)=>[trialArea,r,m,l,o,taxPct].every(usable)?bdCompareContractValues(trialArea,r,m,l,o,taxPct):null;
+ const full=model(fullRate,fullMaterial,fullLabor,fullOther);
+ const only=model(onlyRate,0,onlyLabor,onlyOther);
+ const show=(side,q)=>{
+  e(side+'Out').hidden=!q;e(side+'Missing').hidden=!!q;
+  if(!q)return;
+  for(const [k,v] of [['Revenue',q.revenue],['Cost',q.cost],['Vat',q.vatTotal]])e(side+k).textContent=fmt(v);
+  const net=Math.abs(q.net)<1e-7?0:q.net,negative=net<0,color=negative?'#991b1b':net>0?'#08632f':'#9a3412';
+  e(side+'NetLabel').textContent=negative?'مقاول کا خالص نقصان (ریال)':net>0?'مقاول کا خالص فائدہ (ریال)':'فائدہ / نقصان (ریال)';
+  e(side+'PerLabel').textContent=negative?'فی م² نقصان (ریال)':'فی م² فائدہ (ریال)';
+  e(side+'Net').textContent=fmt(Math.abs(net));e(side+'Per').textContent=fmt(Math.abs(net/trialArea));
+  e(side+'Net').style.color=color;e(side+'Per').style.color=color;
+ };
+ show('Full',full);show('Only',only);
+ const both=!!(full&&only);e('DiffBox').hidden=!both;
+ if(both){
+  const delta=full.net-only.net,capital=full.cost-only.cost;
+  e('Diff').textContent=Math.abs(delta)<1e-7?'دونوں کا مالی نتیجہ برابر ہے':(delta>0?'سامان سمیت':'بغیر سامان')+' کا مالی نتیجہ '+fmt(Math.abs(delta))+' ریال بہتر ہے';
+  e('Capital').textContent=Math.abs(capital)<1e-7?'دونوں صورتوں میں تخمینی خرچہ برابر ہے':(capital>0?'بغیر سامان':'سامان سمیت')+' میں تخمینی خرچہ '+fmt(Math.abs(capital))+' ریال کم ہے۔';
+  e('DiffBox').style.background=full.net<0&&only.net<0?'#fee2e2':'#e1f5e7';e('Diff').style.color=full.net<0&&only.net<0?'#991b1b':'#08632f';
+ }
+ e('Help').textContent='بغیر سامان کے دیگر اخراجات الگ درج کریں؛ نہ ہوں تو 0 لکھیں۔ دونوں کی مزدوری مختلف ہو تو الگ رقم دیں۔ VAT فائدہ نہیں ہے۔'+(scale!==null&&Math.abs(scale-1)>1e-7?' بدلے ہوئے رقبے پر خالی سامان اور مزدوری کے خانوں کا تخمینہ تناسب سے ہے؛ اصل مقدار اور پورے دن دوبارہ چیک کریں۔':'');
+}
 // Quotation labor estimates only; attendance and actual payments are independent.
 function bdLaborEstimate(area,mode,v){
  if(!Number.isFinite(area)||area<0)return null;
@@ -1033,6 +1176,7 @@ function bdRestoreQuoteModes(fields){
   if(!fields.some(f=>f.id==='bdQuote'+prefix+'Mode'))$('bdQuote'+prefix+'Mode').value='';
   for(const [suffix,value] of [['Food','0'],['Rental','0'],['Fixed',''],['Minimum','']])if(!fields.some(f=>f.id==='bdQuote'+prefix+suffix))$('bdQuote'+prefix+suffix).value=value;
   for(const k of ['Area','Rate','Variable','Fixed','Profit'])if(!fields.some(f=>f.id==='bdArea'+prefix+k))$('bdArea'+prefix+k).value='';
+  for(const k of ["Area","Material","FullLabor","OnlyLabor","FullRate","OnlyRate","FullOther","OnlyOther"])if(!fields.some(f=>f.id==='bdCompare'+prefix+k))$('bdCompare'+prefix+k).value='';
  }
 }
 function bdChooseQuoteMode(prefix,mode){
@@ -1220,6 +1364,8 @@ function calc(){
  bdSafeRateRender('Wall',netArea,wBase,wallProfitPct,taxPct,wQuoteBase,wRows,wLabor,wFixed,wMinimum);
  bdAreaPlanRender('Ceiling',A,cMat,cTransport+cFood+cRental,taxPct,cQuoteBase,cRows,cLaborPlan,ceilingProfitPct,cFixed,cMinimum);
  bdAreaPlanRender('Wall',netArea,wMat,wTransport+wFood+wRental,taxPct,wQuoteBase,wRows,wLaborPlan,wallProfitPct,wFixed,wMinimum);
+ bdCompareRender('Ceiling',A,cMat,cTransport+cFood+cRental,taxPct,cQuoteBase,cRows,cLaborPlan);
+ bdCompareRender('Wall',netArea,wMat,wTransport+wFood+wRental,taxPct,wQuoteBase,wRows,wLaborPlan);
 
 }
 function copyQuotePart(type){const q=window.quoteParts?.[type];if(!q){alert('پہلے حساب مکمل کریں۔');return}const title=type==='ceiling'?'سیلنگ':type==='wall'?'دیوار':'سیلنگ اور دیوار مشترکہ';const text=`${title} کوٹیشن\n${ceilingRoomSummaryText(q.rooms)}سامان: ${fmt(q.material||0)} ریال\nویسٹج: ${fmt(q.waste||0)} ریال\nمزدوری: ${fmt(q.labor||0)} ریال\nگاڑی: ${fmt(q.transport||0)} ریال\nکھانا اور ناشتہ: ${fmt(q.food||0)} ریال\nسیگالا / سامان کا اجارہ: ${fmt(q.rental||0)} ریال\nاصل تخمینی لاگت: ${fmt(q.cost)} ریال\nمقاول کا متوقع ${q.profit<0?'نقصان':'فائدہ'}: ${fmt(Math.abs(q.profit))} ریال\nکوٹیشن ٹیکس کے بغیر: ${fmt(q.base)} ریال\nٹیکس / VAT: ${fmt(q.tax||0)} ریال\nکل کوٹیشن: ${fmt(q.total)} ریال`;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert('کوٹیشن کاپی ہوگئی')).catch(()=>fallbackCopy(text));else fallbackCopy(text)}
