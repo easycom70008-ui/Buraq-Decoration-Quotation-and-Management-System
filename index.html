@@ -297,7 +297,19 @@ section.card:has(>#attendanceTable),#projectList .summary:has(.project-attendanc
 #projectList .bd-grid .bd-name{width:68px!important;min-width:68px!important;max-width:68px!important;padding:1px!important}
 #projectList .bd-grid tbody .bd-name{font-size:11px!important;line-height:1.25!important}
 </style>
-<style>.bd-quote-scroll{overflow-x:auto;font-size:clamp(12px,3.5vw,14px)}.bd-quote-number{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-variant-numeric:tabular-nums;text-align:center}.bd-quote-scroll>div{min-width:220px}.bd-quote-rate-controls input,.bd-quote-rate-controls select{width:100%}</style>
+<style>.bd-quote-scroll{overflow-x:auto;font-size:clamp(12px,3.5vw,14px)}.bd-quote-number{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-variant-numeric:tabular-nums;text-align:center}.bd-quote-scroll>div{min-width:220px}.bd-quote-rate-controls input,.bd-quote-rate-controls select{width:100%}
+.bd-quote-mobile{display:none}
+@media screen and (max-width:520px){
+  .bd-quote-scroll{display:none}
+  .bd-quote-mobile{display:block;width:100%;min-width:0;font-size:clamp(12px,3.4vw,14px);line-height:1.45}
+  .bd-quote-mobile .bd-quote-group{margin-top:8px}
+  .bd-quote-mobile .bd-quote-group-title{display:block;color:#075b3c;font-size:13px;padding:4px 0;border-bottom:1px solid #b9dfc4}
+  .bd-quote-mobile .bd-quote-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:8px;align-items:center;padding:6px 3px;border-bottom:1px solid #cce2d2}
+  .bd-quote-mobile .bd-quote-label{min-width:0;overflow-wrap:anywhere;word-break:normal;text-align:right}
+  .bd-quote-mobile .bd-quote-number{text-align:left;unicode-bidi:isolate}
+  .bd-quote-mobile .bd-quote-primary{color:#08632f;background:#e1f5e7;border-radius:5px}
+}
+</style>
 <style>#projectList .bd-info{grid-template-columns:minmax(0,1fr)}#projectList .bd-details{grid-column:1/-1}</style>
 <style>#projectList .bd-reference-building{float:left;width:76px;height:70px;object-fit:contain;margin:0 4px 2px 0;background:none;border:0}#projectList#projectList .bd-details>div{width:auto!important}#projectList .bd-heading{background:none;color:#07533e;text-align:right}#projectList .bd-att-title{padding:2px;font-size:13px}</style></head><script>
 function bdProjectGallery(p){return '<div style="margin:6px 0"><button type="button" class="secondary" onclick="bdGalleryOpen('+JSON.stringify(p.id).replace(/"/g,'&quot;')+')">📷 پروجیکٹ کی تصاویر ('+((p.photos||[]).length+(p.photo?1:0))+')</button></div>';}
@@ -986,7 +998,12 @@ function bdQuoteBreakdown(prefix,q,source){
  const colWidth=values=>Math.max(7,...values.map(v=>fmt(v).length+1))+'ch';
  const columns='display:grid;grid-template-columns:minmax(0,1fr) '+colWidth(totals)+' '+colWidth(rates)+';gap:4px;align-items:center;';
  const line=(name,total,rate,primary=false)=>'<div style="'+columns+'border-bottom:1px solid #cce2d2;padding:5px 0;'+(primary?'color:#08632f;background:#e1f5e7;border-radius:5px;':'')+'"><span style="overflow-wrap:anywhere">'+name+'</span><b class="bd-quote-number" dir="ltr">'+fmt(total)+'</b><b class="bd-quote-number" dir="ltr">'+fmt(rate)+'</b></div>';
- e.innerHTML=q.area>0?'<b style="color:#08632f">آپ کی کوٹیشن کا حساب</b><div class="note">'+source+' • رقبہ '+fmt(q.area)+' م²</div><div class="bd-quote-scroll"><div style="'+columns+'color:#526078;padding:5px 0"><b>تفصیل</b><b>کل ریال</b><b>ریال فی م²</b></div>'+items.map(([name,value])=>line(name,value,value/q.area)).join('')+line('کل تخمینی لاگت',q.cost,q.costRate)+line('آپ کی کوٹیشن (بغیر ٹیکس)',q.base,q.rate,true)+line('<span style="color:'+(q.profit<0?'#a31c1c':'#08632f')+';font-weight:bold">'+p+'</span>',Math.abs(q.profit),Math.abs(q.profitRate))+line('ٹیکس / VAT',q.tax,q.taxRate)+line('آپ کی کوٹیشن (ٹیکس سمیت)',q.total,q.totalRate,true)+'</div>':'پہلے رقبہ درج کریں۔';
+
+ const mobileRows=items.map(([name],i)=>[name,totals[i],rates[i],false]);
+ mobileRows.push(['کل تخمینی لاگت',q.cost,q.costRate,false],['آپ کی کوٹیشن (بغیر ٹیکس)',q.base,q.rate,true],['<span style="color:'+(q.profit<0?'#a31c1c':'#08632f')+';font-weight:bold">'+p+'</span>',Math.abs(q.profit),Math.abs(q.profitRate),false],['ٹیکس / VAT',q.tax,q.taxRate,false],['آپ کی کوٹیشن (ٹیکس سمیت)',q.total,q.totalRate,true]);
+ const mobileGroup=(heading,index)=>'<div class="bd-quote-group"><b class="bd-quote-group-title">'+heading+'</b>'+mobileRows.map(row=>'<div class="bd-quote-row'+(row[3]?' bd-quote-primary':'')+'"><span class="bd-quote-label">'+row[0]+'</span><b class="bd-quote-number" dir="ltr">'+fmt(row[index])+'</b></div>').join('')+'</div>';
+ const mobile='<div class="bd-quote-mobile">'+mobileGroup('کل رقم (ریال)',1)+mobileGroup('فی مربع میٹر (ریال / م²)',2)+'</div>';
+ e.innerHTML=q.area>0?'<b style="color:#08632f">آپ کی کوٹیشن کا حساب</b><div class="note">'+source+' • رقبہ '+fmt(q.area)+' م²</div><div class="bd-quote-scroll"><div style="'+columns+'color:#526078;padding:5px 0"><b>تفصیل</b><b>کل ریال</b><b>ریال فی م²</b></div>'+items.map(([name,value])=>line(name,value,value/q.area)).join('')+line('کل تخمینی لاگت',q.cost,q.costRate)+line('آپ کی کوٹیشن (بغیر ٹیکس)',q.base,q.rate,true)+line('<span style="color:'+(q.profit<0?'#a31c1c':'#08632f')+';font-weight:bold">'+p+'</span>',Math.abs(q.profit),Math.abs(q.profitRate))+line('ٹیکس / VAT',q.tax,q.taxRate)+line('آپ کی کوٹیشن (ٹیکس سمیت)',q.total,q.totalRate,true)+'</div>'+mobile:'پہلے رقبہ درج کریں۔';
 }
 function calc(){
  const mode=window.APP_MODE||'combined';
