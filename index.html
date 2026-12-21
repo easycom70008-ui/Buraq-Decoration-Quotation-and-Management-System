@@ -3845,17 +3845,18 @@ function bdGSVoice(){
 #bdRegister .bd-reg-days tr>*:not(:first-child):not(:last-child){width:32px;min-width:32px;max-width:32px}
 #bdRegister .bd-reg-days thead small{white-space:nowrap;overflow-wrap:normal}
 </style>
-<style id="bd-all-months-attendance-layout">
-/* Worker profile: all-month history only. Keep monthly calendar unchanged. */
-#bdMenuHub .bd-profile-calendar.bd-profile-history{width:100%;max-width:100%;min-width:0;overflow-x:auto}
-#bdMenuHub .bd-profile-calendar.bd-profile-history table{width:max-content!important;min-width:100%!important;max-width:none!important;table-layout:auto!important}
-#bdMenuHub .bd-profile-calendar.bd-profile-history tr>*{display:table-cell!important;box-sizing:border-box;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;padding:3px 5px!important;height:30px!important;font-size:12px!important;line-height:1.4!important;vertical-align:middle!important;text-align:center!important}
-#bdMenuHub .bd-profile-calendar.bd-profile-history tr>*:nth-child(1){width:68px!important;min-width:68px!important;font-size:11px!important;font-variant-numeric:tabular-nums}
-#bdMenuHub .bd-profile-calendar.bd-profile-history tr>*:nth-child(2){width:56px!important;min-width:56px!important;font-size:11px!important}
-#bdMenuHub .bd-profile-calendar.bd-profile-history tr>*:nth-child(3){width:auto!important;min-width:100px!important;max-width:none!important;white-space:nowrap!important}
-#bdMenuHub .bd-profile-calendar.bd-profile-history tr>*:nth-child(4){width:47px!important;min-width:47px!important}
-#bdMenuHub .bd-profile-calendar.bd-profile-history .bd-profile-mark{width:17px!important;height:17px!important;font:700 12px/1 Arial,sans-serif;vertical-align:middle}
-#bdMenuHub .bd-profile-calendar.bd-profile-history tbody tr.bd-profile-friday td{background:#064E3B!important;color:#fff!important}
+<style id="bd-worker-date-attendance-layout">
+/* Fit both date-wise worker-profile tables within the card, including on narrow phones. */
+#bdMenuHub .bd-profile-calendar:is(.bd-profile-month,.bd-profile-history){width:100%;max-width:100%;min-width:0;overflow-x:auto}
+#bdMenuHub .bd-profile-calendar:is(.bd-profile-month,.bd-profile-history) table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+#bdMenuHub .bd-profile-calendar:is(.bd-profile-month,.bd-profile-history) tr>*{display:table-cell!important;box-sizing:border-box!important;min-width:0!important;padding:3px 2px!important;height:30px!important;font-size:12px!important;line-height:1.4!important;text-align:center!important;vertical-align:middle!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+#bdMenuHub .bd-profile-calendar:is(.bd-profile-month,.bd-profile-history) tr>*:nth-child(1){width:49px!important;font-size:11px!important;font-variant-numeric:tabular-nums}
+#bdMenuHub .bd-profile-calendar.bd-profile-history tr>*:nth-child(1){width:60px!important}
+#bdMenuHub .bd-profile-calendar:is(.bd-profile-month,.bd-profile-history) tr>*:nth-child(2){width:49px!important;font-size:11px!important}
+#bdMenuHub .bd-profile-calendar:is(.bd-profile-month,.bd-profile-history) tr>*:nth-child(3){width:auto!important;max-width:none!important;overflow:hidden;text-overflow:ellipsis}
+#bdMenuHub .bd-profile-calendar:is(.bd-profile-month,.bd-profile-history) tr>*:nth-child(4){width:46px!important}
+#bdMenuHub .bd-profile-calendar:is(.bd-profile-month,.bd-profile-history) .bd-profile-mark{box-sizing:border-box!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;max-width:22px!important;max-height:22px!important;font:700 14px/1 Arial,sans-serif;vertical-align:middle}
+#bdMenuHub .bd-profile-calendar:is(.bd-profile-month,.bd-profile-history) tbody tr.bd-profile-friday td{background:#064E3B!important;color:#fff!important}
 </style>
 </body>
 </html>
