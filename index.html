@@ -472,7 +472,7 @@ if ('serviceWorker' in navigator) {
 <button class="secondary" onclick="resetAll()">ری سیٹ</button>
 </div>
 <p class="note">حساب کے مفروضے: بورڈ 1.2×2.4 میٹر (2.88 م²)، جسر/اومیگا/زاویہ 3 میٹر، مسمار 1000 عدد فی ڈبہ، پاسنر 100 عدد فی ڈبہ؛ دیوار کے مسمار 1000 عدد اور فاسنر 100 عدد فی ڈبہ، سیخ 3 میٹر۔ ابتدائی استعمال: جسر 2.5 میٹر/م²، اومیگا 2.5 میٹر/م²، مسمار 25 عدد/م²، پاسنر 2 عدد/م²۔ سیخ کی تعداد گرڈ پوائنٹس اور ڈراپ کے مطابق اندازاً نکالی گئی ہے۔</p>
-</section></div><div class="app-page" id="workersPage"><button type="button" class="bd-register-open" onclick="bdRegisterOpen()">📋 مشترکہ حاضری رجسٹر</button><section class="card" id="managementForms">
+</section></div><div class="app-page" id="workersPage"><button type="button" class="bd-register-open" onclick="bdDailyOpen()">☑ آج کی اجتماعی حاضری</button><button type="button" class="bd-register-open" onclick="bdRegisterOpen()">📋 مشترکہ حاضری رجسٹر</button><section class="card" id="managementForms">
 <h2>مزدور اور سائٹ / مالک کا ریکارڈ</h2>
 <div class="grid" id="projectForm">
 <div><label>مالک کا نام</label><input id="pOwner" placeholder="مالک کا نام"/></div><div><label>مالک موبائل</label><input id="pPhone" placeholder="05xxxxxxxx" type="tel"/><button class="secondary contact-btn" onclick="pickPhone('pPhone')" type="button">فون کانٹیکٹس سے منتخب کریں</button></div>
@@ -2021,7 +2021,7 @@ function bdPTSavePrice(){const t=bdPTData(),item=bdPTVal('PriceItem'),unit=bdPTV
  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><h2 id="bdRegisterTitle">مشترکہ حاضری رجسٹر</h2><button type="button" class="secondary" onclick="$('bdRegister').close()">واپس</button></div>
  <div class="bd-reg-controls"><div><label for="bdRegisterMonth">مہینہ اور سال</label><input type="month" id="bdRegisterMonth" onchange="bdRegisterRender()"></div><div><label for="bdRegisterFilter">روزانہ رجسٹر — پراجیکٹ</label><select id="bdRegisterFilter" onchange="bdRegisterRender()"></select></div></div>
  <div class="bd-reg-total" aria-live="polite"><span>تمام پراجیکٹس سمیت کل ماہانہ حاضری</span><span><b id="bdRegisterGrand">0</b> دن</span></div>
- <button type="button" class="secondary" onclick="bdMergeOpen()">دو مزدور ریکارڈ ضم کریں</button><button type="button" onclick="bdBulkOpen('correct',{month:$('bdRegisterMonth').value,pid:'@all'})">☑ اجتماعی حاضری کی درستگی</button><h3 id="bdRegisterDaysTitle">تمام مزدوروں کا ماہانہ حاضری رجسٹر</h3>
+ <button type="button" class="bd-register-open" onclick="bdDailyOpen()">☑ آج کی اجتماعی حاضری</button><button type="button" class="secondary" onclick="bdMergeOpen()">دو مزدور ریکارڈ ضم کریں</button><button type="button" onclick="bdBulkOpen('correct',{month:$('bdRegisterMonth').value,pid:'@all'})">☑ اجتماعی حاضری کی درستگی</button><h3 id="bdRegisterDaysTitle">تمام مزدوروں کا ماہانہ حاضری رجسٹر</h3>
  <div id="bdRegisterDays" class="bd-reg-scroll" tabindex="0"></div>
  <p class="bd-reg-note">✓ حاضر، ½ آدھا دن، ✕ غیر حاضر، خالی خانہ = درج نہیں۔ سنہری بارڈر = پراجیکٹ غیر منسوب۔ تفصیل کے لیے حاضری پر دبائیں یا نیچے غیر منسوب حاضری کا بٹن استعمال کریں۔</p>
  <button type="button" class="secondary" id="bdRegisterAssignButton" onclick="bdRegisterAssignOpen()">غیر منسوب حاضری کو پراجیکٹ سے منسلک کریں</button>
@@ -2551,6 +2551,101 @@ function bdBulkSave(){
  alert(plan.changed+' تاریخوں کی حاضری '+(opts.mode==='remove'?'ہٹا دی گئی۔':'محفوظ ہوگئی۔')+(plan.unchanged?' '+plan.unchanged+' تاریخیں پہلے سے درست تھیں۔':''));
 }
 
+</script>
+<style id="bd-daily-attendance-style">
+#bdDailyAttendance{width:min(94vw,520px);max-width:94vw;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;border:1px solid #16804a;border-radius:12px;background:#f4faf6;color:#12452d;padding:10px}
+#bdDailyAttendance h2{font-size:17px;margin:0}
+#bdDailyAttendance .bd-daily-list{max-height:42vh;overflow:auto;background:white;border:1px solid #b9d3c2;border-radius:8px;margin:5px 0}
+#bdDailyAttendance .bd-att-check-row{padding:6px}
+#bdDailyAttendance .bd-daily-name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:bold}
+#bdDailyAttendance .bd-daily-status{font-size:11px;text-align:left;overflow-wrap:anywhere;color:#315e46;max-width:48%}
+#bdDailyAttendance .bd-daily-types{display:flex;gap:4px;margin:5px 0}
+#bdDailyAttendance .bd-daily-types button{flex:1;min-width:0;padding:8px 2px;background:white!important;color:#174d35!important;border:1px solid #b9d3c2!important;font-size:12px}
+#bdDailyAttendance .bd-daily-types button[aria-pressed=true]{background:#08744b!important;color:white!important}
+#bdDailyAttendance .bd-daily-types button[data-type="0"][aria-pressed=true]{background:#a22d2d!important}
+#bdDailyAttendance .bd-daily-footer{position:sticky;bottom:0;background:#f4faf6;padding-top:5px}
+#bdDailyAttendance button:disabled{opacity:.55}
+@media print{#bdDailyAttendance{display:none!important}}
+</style>
+<dialog id="bdDailyAttendance" dir="rtl" aria-labelledby="bdDailyTitle">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><h2 id="bdDailyTitle">آج کی اجتماعی حاضری</h2><button type="button" class="secondary" onclick="$('bdDailyAttendance').close()">بند</button></div>
+<div class="summary" id="bdDailyDate" style="margin:6px 0"></div>
+<label for="bdDailyProject">پروجیکٹ منتخب کریں</label><select id="bdDailyProject" onchange="bdDailyRefresh()"></select>
+<label id="bdDailyTypeLabel">منتخب مزدوروں کی حاضری</label>
+<div class="bd-daily-types" role="group" aria-labelledby="bdDailyTypeLabel"><button type="button" data-type="1" aria-pressed="true" onclick="bdDailyType(1)">✓ حاضر</button><button type="button" data-type="0.5" aria-pressed="false" onclick="bdDailyType(.5)">½ آدھا دن</button><button type="button" data-type="0" aria-pressed="false" onclick="bdDailyType(0)">✕ غیر حاضر</button></div>
+<label class="bd-att-check-row"><input type="checkbox" id="bdDailyAll" onchange="bdDailySelectAll(this.checked)">تمام دستیاب مزدور منتخب کریں</label>
+<div id="bdDailyWorkers" class="bd-daily-list"></div>
+<p class="note" style="margin:4px 0">پہلے سے درج حاضری دوبارہ نہیں لگے گی۔ اس کی درستگی پرانے حاضری کے آپشن سے کریں۔</p>
+<div class="bd-daily-footer"><div id="bdDailyCount" class="summary" aria-live="polite"></div><button type="button" id="bdDailySave" style="width:100%;margin-top:4px" onclick="bdDailySave()" disabled>منتخب حاضری محفوظ کریں</button></div>
+</dialog>
+<script id="bd-daily-attendance-script">
+function bdDailyEligible(data,project){
+ if(project==='@unassigned')return data.workers;
+ if(!project)return [];
+ const p=data.projects.find(x=>String(x.id)===project);
+ if(!p)return [];
+ const assigned=new Set((p.workers||[]).map(String));
+ return data.workers.filter(w=>assigned.has(String(w.id)));
+}
+function bdDailyPlan(data,opts,newId){
+ const {project,date,type,workers}=opts;
+ if(!project||!bdBulkMonthDates(String(date).slice(0,7)).includes(date)||![0,.5,1].includes(type)||!Array.isArray(workers)||!workers.length)throw Error('پروجیکٹ، تاریخ، حالت اور مزدور منتخب کریں۔');
+ const eligible=new Map(bdDailyEligible(data,project).map(w=>[String(w.id),w]));
+ const ids=[...new Set(workers.map(String))],adds=[];
+ if(ids.some(wid=>!eligible.has(wid)))throw Error('صرف منتخب پروجیکٹ کے مزدور منتخب کریں۔');
+ for(const wid of ids){
+  const day=bdBulkDay(data,wid,date,'add',project==='@unassigned'?'':project);
+  if(!day.enabled)throw Error(eligible.get(wid).name+' — آج کی حاضری پہلے سے محفوظ ہے۔ دوبارہ انتخاب کریں۔');
+  adds.push({id:newId(),workerId:eligible.get(wid).id,date,type,payment:0,note:'',kind:'attendance',...(project==='@unassigned'?{}:{projectId:project})});
+ }
+ return {attendance:data.attendance.concat(adds),changed:adds.length};
+}
+let bdDailyDay='',bdDailySnapshot='',bdDailyStorage=null,bdDailySelectedType=1;
+function bdDailyOpen(){
+ if(!db.workers.length){alert('پہلے مزدور شامل کریں۔');return;}
+ const el=$('bdDailyProject');el.replaceChildren(new Option('پروجیکٹ منتخب کریں',''));
+ for(const p of db.projects)el.add(new Option((p.site||p.owner||'بے نام پراجیکٹ')+(p.status==='مکمل'?' (مکمل)':''),String(p.id)));
+ el.add(new Option('غیر منسوب — تمام مزدور','@unassigned'));
+ el.value='';bdDailyType(1);bdDailyRefresh();
+ if(!$('bdDailyAttendance').open)$('bdDailyAttendance').showModal();
+}
+function bdDailyType(type){
+ if(![0,.5,1].includes(type))return;bdDailySelectedType=type;
+ for(const b of $('bdDailyAttendance').querySelectorAll('button[data-type]'))b.setAttribute('aria-pressed',String(Number(b.dataset.type)===type));
+}
+function bdDailyRefresh(){
+ bdDailyDay=todaySaudi();$('bdDailyDate').textContent='آج: '+bdDailyDay.split('-').reverse().join('/');
+ const project=$('bdDailyProject').value,box=$('bdDailyWorkers');box.replaceChildren();
+ const workers=bdDailyEligible(db,project);
+ if(!workers.length)box.textContent=project?'اس پروجیکٹ میں مزدور موجود نہیں۔':'پہلے پروجیکٹ منتخب کریں۔';
+ for(const w of workers){
+  const day=bdBulkDay(db,String(w.id),bdDailyDay,'add',project==='@unassigned'?'':project),row=document.createElement('label');row.className='bd-att-check-row';
+  const input=document.createElement('input');input.type='checkbox';input.value=String(w.id);input.disabled=!day.enabled;input.onchange=bdDailyCount;
+  const name=document.createElement('span');name.className='bd-daily-name';name.textContent=w.name+(w.phone?' — '+w.phone:'');
+  const status=document.createElement('span');status.className='bd-daily-status';status.textContent=day.enabled?'درج نہیں':day.reason;
+  row.append(input,name,status);box.append(row);
+ }
+ bdDailySnapshot=JSON.stringify(db);bdDailyStorage=localStorage.getItem(STORE);bdDailyCount();
+}
+function bdDailyChecked(){return [...$('bdDailyWorkers').querySelectorAll('input:checked:not(:disabled)')].map(x=>x.value);}
+function bdDailyCount(){
+ const count=bdDailyChecked().length,total=$('bdDailyWorkers').querySelectorAll('input:not(:disabled)').length,all=$('bdDailyAll');
+ all.disabled=!total;all.checked=total>0&&count===total;all.indeterminate=count>0&&count<total;
+ $('bdDailyCount').textContent='منتخب مزدور: '+count+' / '+total;$('bdDailySave').disabled=!count;
+}
+function bdDailySelectAll(checked){for(const x of $('bdDailyWorkers').querySelectorAll('input:not(:disabled)'))x.checked=checked;bdDailyCount();}
+function bdDailySave(){
+ const stale=()=>bdDailyDay!==todaySaudi()||bdDailySnapshot!==JSON.stringify(db)||bdDailyStorage!==localStorage.getItem(STORE);
+ if(stale()){alert('تاریخ یا ریکارڈ بدل گیا ہے۔ دوبارہ منتخب کریں۔');bdDailyRefresh();return;}
+ const opts={project:$('bdDailyProject').value,date:bdDailyDay,type:bdDailySelectedType,workers:bdDailyChecked()};
+ let plan;try{plan=bdDailyPlan(db,opts,id);}catch(e){alert(e.message);bdDailyRefresh();return;}
+ const project=$('bdDailyProject').selectedOptions[0]?.textContent||'';
+ if(!confirm(project+' — '+opts.date+'\n'+plan.changed+' مزدور: '+attendanceLabel(opts.type)+'\nمحفوظ کریں؟'))return;
+ const next={...db,attendance:plan.attendance};
+ try{if(stale())throw Error('changed');localStorage.setItem(STORE,JSON.stringify(next));db=next;}catch(e){alert('حاضری محفوظ نہیں ہوئی؛ کوئی تبدیلی نہیں کی گئی۔ دوبارہ کوشش کریں۔');return;}
+ $('attMonth').value=opts.date.slice(0,7);renderManager();updateAttendanceStatus();if($('bdRegister')?.open)bdRegisterRender();
+ bdDailyRefresh();alert(plan.changed+' مزدوروں کی آج کی حاضری محفوظ ہوگئی۔');
+}
 </script>
 </body>
 </html>
