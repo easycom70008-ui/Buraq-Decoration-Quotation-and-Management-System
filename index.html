@@ -2773,12 +2773,12 @@ function bdPTSavePrice(){const t=bdPTData(),item=bdPTVal('PriceItem'),unit=bdPTV
 <dialog id="bdRegister" dir="rtl" aria-labelledby="bdRegisterTitle">
  <div class="bd-reg-header"><h2 id="bdRegisterTitle">مشترکہ حاضری رجسٹر</h2><button type="button" class="secondary bd-reg-close" aria-label="رجسٹر بند کریں" title="بند کریں" onclick="$('bdRegister').close()">×</button></div>
  <div class="bd-reg-body" id="bdRegisterBody">
- <div class="bd-reg-controls"><div><label for="bdRegisterMonth">مہینہ اور سال</label><input type="month" id="bdRegisterMonth" onchange="bdRegisterRender()"></div><div><label for="bdRegisterFilter">روزانہ رجسٹر — پراجیکٹ</label><select id="bdRegisterFilter" onchange="bdRegisterRender()"></select></div></div>
- <div class="bd-reg-total" aria-live="polite"><span>تمام پراجیکٹس سمیت کل ماہانہ حاضری</span><span><b id="bdRegisterGrand">0</b> دن</span></div>
+ <div class="bd-reg-controls"><div><label for="bdRegisterMonth">مہینہ اور سال</label><input type="month" id="bdRegisterMonth" onchange="bdRegisterRender()"></div><div><label for="bdRegisterFilter">پراجیکٹ</label><select id="bdRegisterFilter" onchange="bdRegisterRender()"></select></div></div>
+ <div class="bd-reg-total" aria-live="polite"><span>کل ماہانہ حاضری</span><span><b id="bdRegisterGrand">0</b> دن</span></div>
  <h3 id="bdRegisterDaysTitle">تمام مزدوروں کا ماہانہ حاضری رجسٹر</h3>
- <div class="bd-reg-scroll-hint">↔ مزید تاریخوں کے لیے دائیں بائیں اسکرول کریں</div><div id="bdRegisterDays" class="bd-reg-scroll" tabindex="0" role="region" aria-label="ماہانہ تاریخ وار حاضری"></div>
- <div class="bd-reg-legend" aria-label="حاضری کے نشانات"><span><b class="bd-reg-key is-present">✓</b> حاضر</span><span><b class="bd-reg-key is-absent">✕</b> غیر حاضر</span><span><b class="bd-reg-key is-half">½</b> آدھا دن</span><span><b class="bd-reg-key is-holiday">چھٹی</b> جمعہ</span><span><b class="bd-reg-key is-empty"></b> درج نہیں</span><span><b class="bd-reg-key is-unassigned">✓</b> غیر منسوب</span></div><p class="bd-reg-note bd-reg-tip">سنہری بارڈر = پراجیکٹ غیر منسوب۔ تفصیل کے لیے نشان پر دبائیں۔</p>
- <div class="bd-reg-actions"><button type="button" class="bd-register-open" onclick="bdDailyOpen()">✓ آج کی حاضری</button><button type="button" class="secondary" onclick="bdMergeOpen()">ریکارڈ ضم کریں</button><button type="button" onclick="bdBulkOpen('correct',{month:$('bdRegisterMonth').value,pid:'@all'})">✎ حاضری درست کریں</button></div>
+ <div id="bdRegisterDays" class="bd-reg-scroll" tabindex="0" role="region" aria-label="ماہانہ تاریخ وار حاضری"></div>
+ <div class="bd-reg-legend" aria-label="حاضری کے نشانات"><span><b class="bd-reg-key is-present">✓</b> حاضر</span><span><b class="bd-reg-key is-absent">✕</b> غیر حاضر</span><span><b class="bd-reg-key is-half">½</b> آدھا دن</span><span><b class="bd-reg-key is-holiday">چھٹی</b> جمعہ</span><span><b class="bd-reg-key is-empty"></b> درج نہیں</span><span><b class="bd-reg-key is-unassigned">✓</b> غیر منسوب</span></div>
+ <div class="bd-reg-actions"><button type="button" class="bd-register-open" onclick="bdDailyOpen()">آج کی حاضری</button><button type="button" class="secondary" onclick="bdMergeOpen()">ریکارڈ ضم</button><button type="button" onclick="bdBulkOpen('correct',{month:$('bdRegisterMonth').value,pid:'@all'})">درستگی</button></div>
  <button type="button" class="secondary" id="bdRegisterAssignButton" onclick="bdRegisterAssignOpen()">غیر منسوب حاضری کو پراجیکٹ سے منسلک کریں</button>
  <div id="bdRegisterAssignPanel" class="summary" hidden>
   <label>مزدور اور تاریخیں منتخب کریں</label>
@@ -2795,7 +2795,7 @@ function bdPTSavePrice(){const t=bdPTData(),item=bdPTVal('PriceItem'),unit=bdPTV
   <p class="bd-reg-note" id="bdRegisterAssignStatus" aria-live="polite"></p>
  </div>
  <div id="bdRegisterDetail" class="summary" hidden aria-live="polite"></div>
- <h3>پراجیکٹ وار ماہانہ حاضری (دن)</h3>
+ <h3>پراجیکٹ وار حاضری</h3>
  <div id="bdRegisterSummary" class="bd-reg-scroll" tabindex="0"></div>
  <p id="bdRegisterNote" class="bd-reg-note"></p>
  </div>
@@ -2838,7 +2838,7 @@ function bdRegisterRender(){
  $('bdRegisterDaysTitle').textContent=selected===null?'تمام مزدوروں کا ماہانہ حاضری رجسٹر':(names[selected]||'غیر منسوب / حذف شدہ')+' — ماہانہ حاضری';
  const num=n=>String(n),header=(v)=>'<th scope="col">'+esc(v)+'</th>';
  $('bdRegisterSummary').innerHTML='<table class="bd-reg-table bd-reg-summary"><thead><tr>'+header('مزدور کا نام')+names.map(header).join('')+header('غیر منسوب')+header('کل')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.w.name)+'</th>'+r.counts.map(n=>'<td>'+num(n)+'</td>').join('')+'<td><b>'+num(r.total)+'</b></td></tr>').join('')+'</tbody><tfoot><tr><th>کل حاضری</th>'+totals.map(n=>'<td>'+num(n)+'</td>').join('')+'<td>'+num(grand)+'</td></tr></tfoot></table>';
- $('bdRegisterNote').textContent=unknown?'غیر منسوب / حذف شدہ پراجیکٹ کے '+unknown+' اندراج موجود ہیں؛ ان میں '+String(totals[projects.length])+' حاضری کے دن مزدور کے کل میں شامل ہیں، کسی موجودہ پراجیکٹ میں نہیں۔ تاریخ کے خانے پر دباکر اصل پراجیکٹ منتخب کر سکتے ہیں۔':'تمام حاضریاں موجودہ پراجیکٹ کے نام کے ساتھ شمار کی گئی ہیں۔';
+ $('bdRegisterNote').textContent=unknown?'غیر منسوب: '+String(totals[projects.length])+' دن کل حاضری میں شامل ہیں۔':'';
  const dates=Array.from({length:days},(_,i)=>i+1),[y,m]=month.split('-').map(Number);
  const pool=rows.map((r,ri)=>({r,ri})).filter(({r})=>selected===null||r.byDay.some(day=>day.some(x=>x.col===selected))||(selected<projects.length&&(projects[selected]?.workers||[]).includes(r.w.id)));
  const dailyTotals=Array(days).fill(0),today=todaySaudi();let monthly=0;
@@ -2855,7 +2855,7 @@ function bdRegisterRender(){
  $('bdRegisterDays').innerHTML='<table class="bd-reg-table bd-reg-days"><thead><tr>'+header('مزدور کا نام')+dates.map(d=>{const weekday=new Date(y,m-1,d).getDay();return '<th scope="col" title="'+['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'][weekday]+'" class="'+(weekday===5?'bd-reg-friday':'')+'">'+d+'<small>'+['اتو','پیر','منگ','بدھ','جمعر','جمعہ','ہفتہ'][weekday]+'</small></th>';}).join('')+header('کل')+'</tr></thead><tbody>'+body+'</tbody><tfoot><tr><th>کل</th>'+dailyTotals.map((n,j)=>'<td'+(new Date(y,m-1,j+1).getDay()===5?' class="bd-reg-friday"':'')+'>'+num(n)+'</td>').join('')+'<td>'+num(monthly)+'</td></tr></tfoot></table>'+(pool.length?'':'<p class="bd-reg-note">اس انتخاب میں کوئی مزدور نہیں۔</p>');
  $('bdRegisterDetail').hidden=true;
  $('bdRegisterAssignButton').disabled=!unknown;
- $('bdRegisterAssignButton').textContent='☑ غیر منسوب حاضری کی اجتماعی درستگی / پراجیکٹ ('+unknown+')';
+ $('bdRegisterAssignButton').textContent='غیر منسوب درستگی ('+unknown+')';
  if(!$('bdRegisterAssignPanel').hidden)bdRegisterAssignRefresh(data);
 }
 let bdRegisterAssignRecords=[],bdRegisterAssignSnapshot='',bdRegisterAssignStorage=null;
@@ -3969,6 +3969,42 @@ function bdGSVoice(){
 #bdRegister .bd-reg-summary thead th{background:#237054!important}
 #bdRegister .bd-reg-summary tbody th{text-align:right!important;padding-inline:5px!important}
 #bdRegister .bd-reg-summary tr>*{height:29px!important;border-color:#d4e3d9}
+</style>
+<style id="bd-register-space-saving">
+/* Compact presentation only. Keep all register actions and recorded attendance unchanged. */
+#bdRegister{padding:4px!important;border-radius:9px}
+#bdRegister .bd-reg-header{padding:3px 5px!important;margin:0 0 2px!important;min-height:28px;gap:3px;border-radius:5px}
+#bdRegister .bd-reg-header h2{font-size:13px!important;line-height:1.4!important}
+#bdRegister .bd-reg-close{width:24px!important;min-width:24px!important;max-width:24px!important;height:24px!important;min-height:24px!important;flex-basis:24px;font-size:18px!important}
+#bdRegister .bd-reg-body{padding:0 1px 2px!important;scroll-padding-bottom:2px}
+#bdRegister .bd-reg-controls{gap:3px;margin:2px 0!important}
+#bdRegister .bd-reg-controls label{font-size:10px!important;line-height:1.2!important;margin:0 0 1px!important}
+#bdRegister .bd-reg-controls input,#bdRegister .bd-reg-controls select{height:29px!important;min-height:29px!important;padding:2px 4px!important}
+#bdRegister .bd-reg-total{padding:2px 5px!important;margin:2px 0!important;min-height:25px;font-size:11px!important;border-radius:5px}
+#bdRegister .bd-reg-total b{font-size:16px!important}
+#bdRegister #bdRegisterDaysTitle{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;padding:0!important;margin:0!important}
+#bdRegister #bdRegisterDays{max-height:53vh;max-height:53dvh;margin:3px 0!important;border-radius:5px}
+#bdRegister .bd-reg-days{width:1114px!important;min-width:1114px!important}
+#bdRegister .bd-reg-days:has(thead th:last-child:nth-child(30)){width:1018px!important;min-width:1018px!important}
+#bdRegister .bd-reg-days:has(thead th:last-child:nth-child(31)){width:1050px!important;min-width:1050px!important}
+#bdRegister .bd-reg-days:has(thead th:last-child:nth-child(32)){width:1082px!important;min-width:1082px!important}
+#bdRegister .bd-reg-days tr>*:first-child,#bdRegister .bd-reg-summary tr>*:first-child{width:88px!important;min-width:88px!important;max-width:88px!important}
+#bdRegister .bd-reg-days tbody th{font-size:11px!important;padding:1px 3px!important}
+#bdRegister .bd-reg-days tr>*{height:25px!important;padding:1px!important}
+#bdRegister .bd-reg-days thead th{height:29px!important}
+#bdRegister .bd-reg-days tr>*.bd-reg-friday{background:#064E3B!important;color:#fff!important}
+#bdRegister .bd-reg-legend{display:flex!important;flex-wrap:wrap;gap:2px 7px;padding:2px!important;margin:2px 0!important;background:transparent;border:0;border-radius:0}
+#bdRegister .bd-reg-legend>span{gap:2px;font-size:9px!important;white-space:nowrap;line-height:1.2!important}
+#bdRegister .bd-reg-key{flex-basis:13px;height:13px;font-size:9px}
+#bdRegister .bd-reg-key.is-holiday{font-size:7px}
+#bdRegister .bd-reg-actions{gap:3px;margin:3px 0!important}
+#bdRegister .bd-reg-actions button,#bdRegisterAssignButton{min-height:29px!important;padding:3px 2px!important;font-size:11px!important;line-height:1.2!important;border-radius:5px}
+#bdRegisterAssignButton:disabled{display:none!important}
+#bdRegister h3{margin:3px 0 1px!important;padding:0!important;font-size:11px!important;line-height:1.3!important}
+#bdRegister #bdRegisterSummary{margin:1px 0 2px!important}
+#bdRegister .bd-reg-summary tr>*{height:23px!important;padding:1px 2px!important;font-size:10px!important}
+#bdRegister #bdRegisterNote{margin:2px 0!important;font-size:10px!important;line-height:1.3!important}
+#bdRegister #bdRegisterNote:empty{display:none!important}
 </style>
 </body>
 </html>
