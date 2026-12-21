@@ -949,10 +949,10 @@ function bdProfileAttendanceBreakdown(records,projects){
  return {fridayDays:bdAttendanceDays(friday),unknownDays:bdAttendanceDays(unknown),unknownRecords:unknown.length,unknownWorked:unknown.filter(a=>Number(a.type)>0).length};
 }
 function bdProfileAttendanceTable(rows,projectName,isUnassigned,month=''){
- return '<div class="bd-menu-table bd-profile-calendar'+(month?' bd-profile-month':'')+'"><table><thead><tr><th scope="col">تاریخ</th><th scope="col">دن</th><th scope="col">پروجیکٹ</th><th scope="col">حاضری</th></tr></thead><tbody>'+rows.map(row=>{
+ return '<div class="bd-menu-table bd-profile-calendar'+(month?' bd-profile-month':' bd-profile-history')+'"><table><thead><tr><th scope="col">تاریخ</th><th scope="col">دن</th><th scope="col">پروجیکٹ</th><th scope="col">حاضری</th></tr></thead><tbody>'+rows.map(row=>{
  const d=bdProfileDateInfo(row.date),a=row.record,type=a?Number(a.type):null,status=a?attendanceLabel(a.type):(row.blank||'اندراج نہیں'),mark=a?(type===1?'✓':type===.5?'½':'✕'):(row.blank==='آئندہ تاریخ'?'·':'−'),kind=a?(type===1?'present':type===.5?'half':'absent'):'blank';
- const display=month&&d.valid&&String(row.date).startsWith(month+'-')?d.display.slice(0,5):d.display;
- return '<tr'+(d.friday?' class="bd-profile-friday"':'')+'><td><bdi dir="ltr">'+esc(display)+'</bdi></td><td>'+esc(d.day)+'</td><td'+(a&&isUnassigned(a.projectId)?' class="bd-profile-unassigned"':'')+'>'+esc(a?projectName(a.projectId):'—')+'</td><td class="bd-profile-status"><span class="bd-profile-mark '+kind+'" title="'+esc(status)+'" aria-label="'+esc(status)+'" role="img">'+mark+'</span></td></tr>';
+ const display=d.valid?(month?(String(row.date).startsWith(month+'-')?d.display.slice(0,5):d.display):d.display.slice(0,6)+d.display.slice(-2)):d.display;
+ return '<tr'+(d.friday?' class="bd-profile-friday"':'')+'><td><bdi dir="ltr"'+(!month?' title="'+esc(d.display)+'"':'')+'>'+esc(display)+'</bdi></td><td>'+esc(d.day)+'</td><td'+(a&&isUnassigned(a.projectId)?' class="bd-profile-unassigned"':'')+'>'+esc(!month&&(!a||isUnassigned(a.projectId))?'':a?projectName(a.projectId):'—')+'</td><td class="bd-profile-status"><span class="bd-profile-mark '+kind+'" title="'+esc(status)+'" aria-label="'+esc(status)+'" role="img">'+mark+'</span></td></tr>';
  }).join('')+'</tbody></table></div>';
 }
 
@@ -3844,6 +3844,18 @@ function bdGSVoice(){
 #projectList#projectList .bd-att .bd-grid td.bd-friday .bd-empty,#attendanceTable#attendanceTable .attendance-grid td.bd-friday:empty::after{border-color:#fff!important}
 #bdRegister .bd-reg-days tr>*:not(:first-child):not(:last-child){width:32px;min-width:32px;max-width:32px}
 #bdRegister .bd-reg-days thead small{white-space:nowrap;overflow-wrap:normal}
+</style>
+<style id="bd-all-months-attendance-layout">
+/* Worker profile: all-month history only. Keep monthly calendar unchanged. */
+#bdMenuHub .bd-profile-calendar.bd-profile-history{width:100%;max-width:100%;min-width:0;overflow-x:auto}
+#bdMenuHub .bd-profile-calendar.bd-profile-history table{width:max-content!important;min-width:100%!important;max-width:none!important;table-layout:auto!important}
+#bdMenuHub .bd-profile-calendar.bd-profile-history tr>*{display:table-cell!important;box-sizing:border-box;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;padding:3px 5px!important;height:30px!important;font-size:12px!important;line-height:1.4!important;vertical-align:middle!important;text-align:center!important}
+#bdMenuHub .bd-profile-calendar.bd-profile-history tr>*:nth-child(1){width:68px!important;min-width:68px!important;font-size:11px!important;font-variant-numeric:tabular-nums}
+#bdMenuHub .bd-profile-calendar.bd-profile-history tr>*:nth-child(2){width:56px!important;min-width:56px!important;font-size:11px!important}
+#bdMenuHub .bd-profile-calendar.bd-profile-history tr>*:nth-child(3){width:auto!important;min-width:100px!important;max-width:none!important;white-space:nowrap!important}
+#bdMenuHub .bd-profile-calendar.bd-profile-history tr>*:nth-child(4){width:47px!important;min-width:47px!important}
+#bdMenuHub .bd-profile-calendar.bd-profile-history .bd-profile-mark{width:17px!important;height:17px!important;font:700 12px/1 Arial,sans-serif;vertical-align:middle}
+#bdMenuHub .bd-profile-calendar.bd-profile-history tbody tr.bd-profile-friday td{background:#064E3B!important;color:#fff!important}
 </style>
 </body>
 </html>
