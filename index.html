@@ -788,7 +788,38 @@ function openIndividualCorrection(kind,onlyWorker){
  $('correctionDelete').onclick=()=>{const i=db.attendance.indexOf(a);if(i<0||!confirm('کیا صرف یہ اندراج ختم کریں؟'))return;if(kind==='attendance'&&Number(a.payment)){db.attendance[i]={...a,kind:'payment',type:0,payMonth:a.payMonth||a.date.slice(0,7)};}else db.attendance.splice(i,1);persist();openIndividualCorrection(kind,onlyWorker);};
  };box.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function workerTotals(w,month){const a=db.attendance.filter(x=>x.workerId===w.id&&(x.kind==='payment'?paymentMonth(x)===month:x.date.startsWith(month)));const days=a.reduce((s,x)=>s+(Number(x.type)||0),0),paid=a.reduce((s,x)=>s+(Number(x.payment)||0),0),earned=a.reduce((s,x)=>s+(Number(x.type)||0)*Number(x.bdMergedWage??w.wage),0);return {days,paid,earned,balance:earned-paid}}
+// Attendance audit is read-only: duplicate day entries never remove payments or saved records.
+function bdAttendanceAudit(records,workers){
+ const rates=new Map(workers.map(w=>[String(w.id),w.wage])),groups=new Map(),included=[],duplicates=[],conflicts=[];
+ for(const a of records){
+  if(a.kind==='payment')continue;
+  const date=String(a.date??''),wid=String(a.workerId??''),type=Number(a.type);
+  // Keep malformed/unknown legacy entries visible; do not guess their identity.
+  if(!wid||!/^\d{4}-\d{2}-\d{2}$/.test(date)||![0,.5,1].includes(type)){included.push(a);continue;}
+  const key=JSON.stringify([wid,date]),rate=Number(a.bdMergedWage??rates.get(wid)),projectRate=Number(a.wage??rates.get(wid));
+  const signature=JSON.stringify([type,String(a.projectId??''),rate,projectRate]);
+  let group=groups.get(key);
+  if(!group){group={date,rows:[],signatures:new Set()};groups.set(key,group);}
+  group.rows.push(a);
+  if(group.signatures.has(signature))duplicates.push(a);
+  else {group.signatures.add(signature);included.push(a);}
+ }
+ for(const group of groups.values())if(group.signatures.size>1)conflicts.push(group);
+ return {included,duplicates,conflicts};
+}
+function bdAttendanceDays(rows){return rows.reduce((n,a)=>n+(Number(a.type)||0),0);}
+function bdAttendanceMonth(a){return String(a.date??'').slice(0,7);}
+function bdAttendanceMonthlyBreakdown(rows){
+ const months=new Map();
+ for(const a of rows){const m=bdAttendanceMonth(a)||'نامعلوم تاریخ';months.set(m,(months.get(m)||0)+(Number(a.type)||0));}
+ return [...months].sort((a,b)=>a[0].localeCompare(b[0]));
+}
+function workerTotals(w,month){
+ const raw=db.attendance.filter(x=>String(x.workerId)===String(w.id)&&(x.kind==='payment'?paymentMonth(x)===month:bdAttendanceMonth(x)===month));
+ const a=bdAttendanceAudit(raw,[w]).included;
+ const days=bdAttendanceDays(a),paid=raw.reduce((s,x)=>s+(Number(x.payment)||0),0),earned=a.reduce((s,x)=>s+(Number(x.type)||0)*Number(x.bdMergedWage??w.wage),0);
+ return {days,paid,earned,balance:earned-paid};
+}
 function showProjectWorkerNames(){const selected=new Set([...$('pWorkers').querySelectorAll('input:checked')].map(o=>o.value));$('pWorkerNames').textContent=db.workers.filter(w=>selected.has(w.id)).map(w=>w.name).join('، ')||'کوئی مزدور منتخب نہیں';}
 
 function bdOrgProject(pid){return db.projects.find(x=>String(x.id)===String(pid));}
@@ -860,7 +891,7 @@ function bdMenuListFilter(){const q=String($('bdHubSearch')?.value||'').trim().t
 function bdMenuNewProject(){window.bdMenuSelectedProject='';window.bdMenuNewProject=true;showPage('sitePage');$('bdMenuProjectForm').hidden=false;$('bdMenuProjectList').hidden=true;$('bdMenuProjectForm').querySelector('details').open=true;$('bdMenuBarTitle').textContent='نیا پروجیکٹ';}
 function bdMenuOpenProject(pid){const p=bdOrgProject(pid);if(!p)return;window.bdMenuSelectedProject=String(pid);window.bdMenuProjectGroup=bdMenuGroup(p);window.bdMenuNewProject=false;$('bdProjectFind').value='';showPage('sitePage');$('bdMenuProjectForm').hidden=true;$('bdMenuProjectList').hidden=false;$('bdProjectFind').hidden=true;$('bdMenuProjectHeading').textContent=p.site||p.owner||'پروجیکٹ';$('bdMenuBarTitle').textContent=p.site||'پروجیکٹ';bdMenuProjectFacts(p);}
 function bdMenuProjectFacts(p){const box=$('bdMenuProjectFacts');if(!box||!p)return;
- const rows=db.attendance.filter(a=>a.kind!=='payment'&&String(a.projectId)===String(p.id)),total=rows.reduce((n,a)=>n+(Number(a.type)||0),0),ids=new Set([...(p.workers||[]).map(String),...rows.map(a=>String(a.workerId))]),people=[...ids].map(id=>[db.workers.find(w=>String(w.id)===id)?.name||'پرانا مزدور ریکارڈ',rows.filter(a=>String(a.workerId)===id).reduce((n,a)=>n+(Number(a.type)||0),0)]);
+ const rows=bdAttendanceAudit(db.attendance,db.workers).included.filter(a=>String(a.projectId)===String(p.id)),total=rows.reduce((n,a)=>n+(Number(a.type)||0),0),ids=new Set([...(p.workers||[]).map(String),...rows.map(a=>String(a.workerId))]),people=[...ids].map(id=>[db.workers.find(w=>String(w.id)===id)?.name||'پرانا مزدور ریکارڈ',rows.filter(a=>String(a.workerId)===id).reduce((n,a)=>n+(Number(a.type)||0),0)]);
  let facts=bdMenuMetric('کل حاضری (تمام مدت)',String(total))+bdMenuMetric('متعلقہ مزدور',String(ids.size));
  if(typeof bdPTTotals==='function'&&typeof bdPTData==='function'&&typeof bdIncludedCost==='function'&&typeof getVehicleLogs==='function'){
  try{const v=bdPTTotals(p,bdPTData(),db.business?.entries||[],db.attendance,db.workers,getVehicleLogs(),getStockEntries(),db.projects);facts+=bdMenuMetric('حقیقی سامان کا خرچہ',money(v.material)+' ریال')+bdMenuMetric('مزدوری',money(v.earn+v.manual)+' ریال')+bdMenuMetric('حقیقی کل خرچ',money(v.cost)+' ریال')+bdMenuMetric('موجودہ تخمینی فائدہ / نقصان',money(v.profit)+' ریال');}catch(e){}
@@ -877,14 +908,17 @@ function bdMenuWorkers(){window.bdMenuWorkerId='';window.bdMenuWorkerReturn=fals
 function bdMenuWorker(wid,month){const w=db.workers.find(x=>String(x.id)===String(wid));if(!w)return;window.bdMenuWorkerId=String(wid);window.bdMenuWorkerMonth=month||todaySaudi().slice(0,7);window.bdMenuWorkerReturn=false;bdMenuWorkerDraw(w);}
 function bdMenuWorkerMonthChanged(v){window.bdMenuWorkerMonth=v||todaySaudi().slice(0,7);const w=db.workers.find(x=>String(x.id)===window.bdMenuWorkerId);if(w)bdMenuWorkerDraw(w);}
 function bdMenuWorkerDraw(w){
- const month=window.bdMenuWorkerMonth||todaySaudi().slice(0,7),all=db.attendance.filter(a=>String(a.workerId)===String(w.id)),atts=all.filter(a=>a.kind!=='payment'),payments=all.filter(a=>a.kind==='payment'||Number(a.payment)>0),monthly=atts.filter(a=>String(a.date||'').startsWith(month)),pays=payments.filter(a=>a.kind==='payment'?paymentMonth(a)===month:String(a.date||'').startsWith(month)),t=workerTotals(w,month),projectName=id=>db.projects.find(p=>String(p.id)===String(id))?.site||(id?'پرانا پروجیکٹ':'غیر منسوب'),by=Object.create(null);
+ const month=window.bdMenuWorkerMonth||todaySaudi().slice(0,7),all=db.attendance.filter(a=>String(a.workerId)===String(w.id)),audit=bdAttendanceAudit(all,[w]),atts=audit.included,payments=all.filter(a=>a.kind==='payment'||Number(a.payment)>0),monthly=atts.filter(a=>bdAttendanceMonth(a)===month).sort((a,b)=>String(a.date).localeCompare(String(b.date))),pays=payments.filter(a=>a.kind==='payment'?paymentMonth(a)===month:String(a.date||'').startsWith(month)),t=workerTotals(w,month),projectName=id=>db.projects.find(p=>String(p.id)===String(id))?.site||(id?'پرانا پروجیکٹ':'غیر منسوب'),by=Object.create(null);
  for(const a of monthly){const k=String(a.projectId||'');by[k]=(by[k]||0)+(Number(a.type)||0);}
  const photo=bdOrgPhoto(w.photo);
  const metrics=bdMenuMetric('اس ماہ حاضری',String(t.days)+' دن')+bdMenuMetric('مستحق اجرت',money(t.earned)+' ریال')+bdMenuMetric('ادا شدہ رقم',money(t.paid)+' ریال')+bdMenuMetric('بقایا / ایڈوانس',money(t.balance)+' ریال');
  const id=JSON.stringify(String(w.id));
+ const monthRows=bdAttendanceMonthlyBreakdown(atts),earlier=bdAttendanceDays(atts.filter(a=>bdAttendanceMonth(a)<month)),later=bdAttendanceDays(atts.filter(a=>bdAttendanceMonth(a)>month));
+ const reviewRows=[...audit.duplicates.map(a=>[a.date,projectName(a.projectId),attendanceLabel(a.type),'یکساں اضافی اندراج — شمار نہیں']),...audit.conflicts.flatMap(g=>g.rows.map(a=>[a.date,projectName(a.projectId),attendanceLabel(a.type),'مختلف اندراج — تصدیق طلب']))].sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+ const review=reviewRows.length?'<details class="bd-org-panel" open><summary>حاضری کی دہرائی / جانچ</summary><p class="note">یکساں تاریخ، پراجیکٹ، حالت اور اجرت والے اضافی اندراج: '+audit.duplicates.length+'؛ مختلف ریکارڈ والی تاریخیں: '+audit.conflicts.length+'۔ یکساں اضافی حاضری شمار نہیں ہوئی۔ مختلف اندراجات کا اصل حساب تصدیق تک برقرار ہے۔ تمام اصل ریکارڈ اور ادائیگیاں محفوظ ہیں۔</p>'+bdMenuTable(['تاریخ','پروجیکٹ','حاضری','نتیجہ'],reviewRows)+'</details>':'';
  const history=atts.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(a=>[a.date,projectName(a.projectId),attendanceLabel(a.type)]);
  const html='<div class="bd-org-head">'+(photo?'<img src="'+esc(photo)+'" alt="مزدور">':'<span class="bd-org-placeholder">👷</span>')+'<div><h3>'+esc(w.name)+'</h3><small>'+esc(w.phone||'')+' · '+money(w.wage)+' ریال روزانہ</small></div></div><label>مہینہ<input type="month" id="bdHubMonth" value="'+esc(month)+'" onchange="if(this.value)bdMenuWorkerMonthChanged(this.value)"></label><div class="bd-menu-metrics">'+metrics+'</div><h3>پروجیکٹ وار حاضری</h3>'+bdMenuTable(['پروجیکٹ','دن'],Object.entries(by).map(([k,v])=>[projectName(k),v]))+
- '<details class="bd-org-panel" open><summary>اس ماہ تاریخ وار حاضری</summary>'+bdMenuTable(['تاریخ','پروجیکٹ','حاضری'],monthly.map(a=>[a.date,projectName(a.projectId),attendanceLabel(a.type)]))+'</details><details class="bd-org-panel"><summary>اس ماہ کی ادائیگیاں</summary>'+bdMenuTable(['ادائیگی کی تاریخ','رقم','نوٹ'],pays.map(a=>[a.date,money(a.payment)+' ریال',a.note||'']))+'</details><details class="bd-org-panel"><summary>تمام پرانی حاضری ('+atts.reduce((n,a)=>n+(Number(a.type)||0),0)+' دن)</summary>'+bdMenuTable(['تاریخ','پروجیکٹ','حاضری'],history)+'</details><details class="bd-org-panel"><summary>تمام پرانی ادائیگیاں</summary>'+bdMenuTable(['تاریخ','اجرت کا مہینہ','ادا شدہ'],payments.map(a=>[a.date,paymentMonth(a),money(a.payment)+' ریال']))+'</details>'+
+ '<details class="bd-org-panel" open><summary>اس ماہ تاریخ وار حاضری</summary>'+bdMenuTable(['تاریخ','پروجیکٹ','حاضری'],monthly.map(a=>[a.date,projectName(a.projectId),attendanceLabel(a.type)]))+'</details><details class="bd-org-panel"><summary>اس ماہ کی ادائیگیاں</summary>'+bdMenuTable(['ادائیگی کی تاریخ','رقم','نوٹ'],pays.map(a=>[a.date,money(a.payment)+' ریال',a.note||'']))+'</details><details class="bd-org-panel"><summary>تمام مہینوں کی حاضری ('+bdAttendanceDays(atts)+' دن)</summary>'+bdMenuTable(['مدت','دن'],[['منتخب ماہ '+month,t.days],['اس ماہ سے پہلے',earlier],['اس ماہ کے بعد',later],['مجموعی حاضری',bdAttendanceDays(atts)]])+bdMenuTable(['مہینہ','دن'],monthRows)+bdMenuTable(['تاریخ','پروجیکٹ','حاضری'],history)+'</details>'+review+'<details class="bd-org-panel"><summary>تمام پرانی ادائیگیاں</summary>'+bdMenuTable(['تاریخ','اجرت کا مہینہ','ادا شدہ'],payments.map(a=>[a.date,paymentMonth(a),money(a.payment)+' ریال']))+'</details>'+
  '<div class="bd-menu-grid bd-menu-two">'+bdMenuTile('حاضری درج کریں','✓',"bdMenuWorkerForm('attendance')")+bdMenuTile('ادائیگی درج کریں','💵',"bdMenuWorkerForm('payment')")+bdMenuTile('حاضری درست کریں','✎',"bdMenuWorkerForm('correct')")+bdMenuTile('ادائیگی درست کریں','✎',"bdMenuWorkerForm('paycorrect')")+bdMenuTile('معلومات تبدیل کریں','ℹ',"editWorker("+id+")")+bdMenuTile('تصویر تبدیل کریں','📷',"changeWorkerPhoto("+id+")")+bdMenuTile('رسید بھیجیں','🧾',"bdMenuWorkerReceipt()")+'</div>';
  bdMenuHub(w.name,'worker',html);
 }
@@ -934,7 +968,7 @@ function renderManager(){
  const sumDays=monthlyRows.reduce((n,x)=>n+x.t.days,0),sumEarned=monthlyRows.reduce((n,x)=>n+x.t.earned,0),sumPaid=monthlyRows.reduce((n,x)=>n+x.t.paid,0),sumBalance=monthlyRows.reduce((n,x)=>n+x.t.balance,0);
  $('monthlyWorkerSummary').innerHTML=`<table><thead><tr><th>مزدور</th><th>حاضری</th><th>مستحق اجرت</th><th>ادا شدہ</th><th>باقی</th></tr></thead><tbody>${monthlyRows.map(x=>`<tr><td>${esc(x.w.name)}</td><td>${x.t.days}</td><td>${money(x.t.earned)}</td><td>${money(x.t.paid)}</td><td>${money(x.t.balance)}</td></tr>`).join('')}</tbody><tfoot><tr><th>کل</th><th>${sumDays}</th><th>${money(sumEarned)}</th><th>${money(sumPaid)}</th><th>${money(sumBalance)}</th></tr></tfoot></table>`;
 
- $('dProjects').textContent=db.projects.length;$('dQuotes').textContent=money(db.projects.reduce((s,p)=>s+p.quote,0));$('dReceived').textContent=money(db.projects.reduce((s,p)=>s+p.received,0));$('dBalance').textContent=money(db.projects.reduce((s,p)=>s+Math.max(0,bdFinalAmounts(p).balance),0));$('dWorkers').textContent=db.workers.length;$('dAttendance').textContent=current.reduce((s,a)=>s+a.type,0);
+ $('dProjects').textContent=db.projects.length;$('dQuotes').textContent=money(db.projects.reduce((s,p)=>s+p.quote,0));$('dReceived').textContent=money(db.projects.reduce((s,p)=>s+p.received,0));$('dBalance').textContent=money(db.projects.reduce((s,p)=>s+Math.max(0,bdFinalAmounts(p).balance),0));$('dWorkers').textContent=db.workers.length;$('dAttendance').textContent=bdAttendanceDays(bdAttendanceAudit(current,db.workers).included);
  $('workerList').innerHTML=db.workers.map(w=>{const t=workerTotals(w,month);return `<div class="card" data-gs-worker="${esc(w.id)}"><div style="display:flex;gap:12px;align-items:center">${w.photo?`<img src="${w.photo}" alt="مزدور کی تصویر" style="width:64px;height:64px;object-fit:cover;border-radius:50%">`:`<div class="profile-placeholder worker-placeholder" aria-label="مزدور پروفائل">👷</div>`}<div><b>${esc(w.name)}</b><div>${esc(w.phone||'')}</div><small>روزانہ اجرت: ${money(w.wage)} ریال</small></div></div><p>اس ماہ حاضری: ${t.days} دن | مستحق: ${money(t.earned)} | ادا شدہ: ${money(t.paid)} | بقایا: ${money(t.balance)} ریال</p><div class="actions"><button class="secondary" onclick="editWorker('${w.id}')">مزدور کی معلومات تبدیل کریں</button><button class="secondary" onclick="changeWorkerPhoto('${w.id}')">تصویر تبدیل کریں</button><button class="secondary" onclick="deleteWorker('${w.id}')">مزدور حذف کریں</button><button class="secondary" onclick="sendWorkerReceipt('${w.id}')">مزدور کو ادائیگی کی رسید</button></div></div>`}).join('')||'ابھی کوئی مزدور شامل نہیں';
   const renderProjectCard=p=>bdOrganizedCard(p,month);
  bdRenderProjectGroups(renderProjectCard);bdProjectFilter();bdMenuRefresh();
@@ -962,7 +996,7 @@ function bdAddProjectWorkers(button){
  renderManager();
  alert(additions.length+' مزدور پروجیکٹ میں شامل ہوگئے۔');
 }
-function bdProjectMonthRecords(p,month){return db.attendance.filter(a=>a.kind!=='payment'&&a.projectId!=null&&String(a.projectId)===String(p.id)&&String(a.date||'').startsWith(month+'-'));}
+function bdProjectMonthRecords(p,month){return bdAttendanceAudit(db.attendance,db.workers).included.filter(a=>a.kind!=='payment'&&a.projectId!=null&&String(a.projectId)===String(p.id)&&String(a.date||'').startsWith(month+'-'));}
 function bdProjectMonthWorkers(p,records){return db.workers.filter(w=>(p.workers||[]).some(id=>String(id)===String(w.id))||records.some(a=>String(a.workerId)===String(w.id)));}
 function projectAttendance(p,month){
  const records=bdProjectMonthRecords(p,month),workers=bdProjectMonthWorkers(p,records);
@@ -2477,7 +2511,7 @@ function bdPTTotals(p,t,entries,attendance,workers,vehicle,stock,projects){
  const legacy=sum(sources.legacy.filter(bdIncludedCost),x=>bdPTNum(x.qty)*bdPTNum(x.rate));
  const trips=uniqueSite?sum(vehicle.filter(x=>x.site===p.site),x=>x.total):0;
  const inv=[...bdPTInventory(t).values()],used=sum(inv,x=>(x.used.get(key)||0)*bdPTNum(x.lot.rate)),remaining=sum(inv,x=>(x.balances.get(key)||0)*bdPTNum(x.lot.rate));
- const earn=attendance.filter(x=>x.kind!=='payment'&&String(x.projectId)===key).reduce((a,x)=>a+bdPTNum(x.type)*bdPTNum(x.wage??workers.find(w=>w.id===x.workerId)?.wage),0);
+ const earn=bdAttendanceAudit(attendance,workers).included.filter(x=>x.kind!=='payment'&&String(x.projectId)===key).reduce((a,x)=>a+bdPTNum(x.type)*bdPTNum(x.wage??workers.find(w=>w.id===x.workerId)?.wage),0);
  const manual=sum(t.labor.filter(byProject),x=>x.amount),other=sum(rows.filter(x=>['expense','overtime'].includes(x.kind)),x=>x.amount);
  const {base,extra,received,contract,balance}=bdFinalAmounts(p,t.extras),income=sum(rows.filter(x=>x.kind==='income'),x=>x.amount),material=bought+legacy+used,cost=material+earn+manual+trips+other;
  const unassigned=attendance.filter(x=>x.kind!=='payment'&&!x.projectId&&(p.workers||[]).includes(x.workerId)&&bdPTNum(x.type)>0).length;
@@ -2715,15 +2749,17 @@ function bdRegisterData(db,month){
  const [year,m]=month.split('-').map(Number),days=new Date(year,m,0).getDate();
  const rows=workers.map(w=>({w,counts:Array(projects.length+1).fill(0),byDay:Array.from({length:days},()=>[]),total:0}));
  const totals=Array(projects.length+1).fill(0);let unknown=0,grand=0;
+ const counted=new Set(bdAttendanceAudit(db.attendance||[],workers).included);
  for(const a of db.attendance||[]){
   if(a.kind==='payment'||!String(a.date||'').startsWith(month+'-'))continue;
   const ri=workerMap.get(String(a.workerId)),d=Number(String(a.date).slice(8)),n=Number(a.type);
   if(ri===undefined||!Number.isInteger(d)||d<1||d>days||![0,.5,1].includes(n))continue;
   const pi=projectMap.get(String(a.projectId??''));
   const col=pi===undefined?projects.length:pi,row=rows[ri];
-  row.counts[col]+=n;row.total+=n;totals[col]+=n;grand+=n;
+  const value=counted.has(a)?n:0;
+  row.counts[col]+=value;row.total+=value;totals[col]+=value;grand+=value;
   if(pi===undefined)unknown++;
-  row.byDay[d-1].push({a,col,n});
+  row.byDay[d-1].push({a,col,n,value});
  }
  return {rows,projects,days,totals,unknown,grand};
 }
@@ -2752,7 +2788,7 @@ function bdRegisterRender(){
  const body=pool.map(({r,ri})=>{let total=0;const cells=r.byDay.map((day,j)=>{
   const rec=selected===null?day:day.filter(x=>x.col===selected);
   if(!rec.length)return '<td></td>';
-  const value=rec.reduce((s,x)=>s+x.n,0);total+=value;dailyTotals[j]+=value;
+  const value=rec.reduce((s,x)=>s+x.value,0);total+=value;dailyTotals[j]+=value;
   const mark=value===1?'✓':value===.5?'½':value===0?'✕':num(value);
   const label=r.w.name+' — '+month+'-'+String(j+1).padStart(2,'0')+' — '+value+' دن';
   return '<td><button type="button" class="bd-reg-mark '+(value===0?'bd-reg-absent ':value===.5?'bd-reg-half ':'')+(rec.some(x=>x.col===projects.length)?'bd-reg-unassigned':'')+'" aria-label="'+esc(label)+'" onclick="bdRegisterShowDay('+ri+','+j+')">'+mark+'</button></td>';
@@ -2872,7 +2908,7 @@ function bdRegisterShowDay(ri,j){
  const title=document.createElement('b');title.textContent=row.w.name+' — '+month+'-'+String(j+1).padStart(2,'0');detail.append(title);
  for(const x of rec){
   const line=document.createElement('div');line.className='bd-reg-row';
-  const p=data.projects[x.col],label=document.createElement('div');label.textContent=(p?(p.site||p.owner||'بے نام پراجیکٹ'):'غیر منسوب / حذف شدہ پراجیکٹ')+' — '+attendanceLabel(x.n);line.append(label);
+  const p=data.projects[x.col],label=document.createElement('div');label.textContent=(p?(p.site||p.owner||'بے نام پراجیکٹ'):'غیر منسوب / حذف شدہ پراجیکٹ')+' — '+attendanceLabel(x.n)+(x.value!==x.n?' (یکساں اضافی اندراج؛ شمار نہیں)':'');line.append(label);
   if(!p&&data.projects.length){
    const sel=document.createElement('select');sel.setAttribute('aria-label','اصل پراجیکٹ منتخب کریں');sel.add(new Option('اصل پراجیکٹ منتخب کریں',''));
    for(const q of data.projects)sel.add(new Option(q.site||q.owner||'بے نام پراجیکٹ',String(q.id)));
