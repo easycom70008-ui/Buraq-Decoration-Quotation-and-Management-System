@@ -1,4 +1,4 @@
-const CACHE = "buraq-offline-v8-project-forecast";
+const CACHE = "buraq-offline-v9-historical-rates";
 const HOME = new URL("./index.html", self.location).href;
 const ROOT = new URL("./", HOME).pathname;
 const HOME_PATH = new URL(HOME).pathname;
