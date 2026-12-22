@@ -423,7 +423,7 @@ if ('serviceWorker' in navigator) {
 <div><label for="drop">سیلنگ کی نیچائی (سم، مینول)</label><input id="drop" min="1" max="300" step="any" type="number" inputmode="decimal" value="20" onchange="this.value=bdCeilingDrop(this.value);calc();saveCalcState()"/></div>
 <div id="bdHangerRodBox"><label for="bdHangerRodManual">سیخ کی اصل تعداد (اختیاری)</label><input id="bdHangerRodManual" type="number" min="0" step="1" inputmode="numeric" placeholder="خالی = خودکار"/></div>
 <div id="bdHangerJaserBox" style="display:none"><label for="bdHangerJaserManual">لٹکانے کے جسر کی اصل تعداد (اختیاری)</label><input id="bdHangerJaserManual" type="number" min="0" step="1" inputmode="numeric" placeholder="خالی = خودکار"/></div>
-<div id="bdHangerReuseBox" style="display:none;grid-column:1/-1"><select id="bdHangerReuse" hidden style="display:none!important" aria-hidden="true"><option value="no">بغیر جوڑ — مکمل پیس</option><option value="approved">منظور شدہ جوڑ — بچے پیس کا تخمینہ</option></select><p class="note" style="margin:2px 0">جسر کا جوڑ صرف منظور شدہ سسٹم اور انجینئر کی اجازت سے استعمال کریں۔</p></div>
+<div id="bdHangerReuseBox" style="display:none;grid-column:1/-1"><label for="bdHangerReuse">جسر کی کٹنگ کا حساب</label><select id="bdHangerReuse" onchange="calc();saveCalcState()"><option value="no">بغیر جوڑ — مکمل پیس</option><option value="approved">منظور شدہ جوڑ — کم از کم تخمینہ</option></select><p class="note" style="margin:2px 0">جسر کا جوڑ صرف منظور شدہ سسٹم اور انجینئر کی اجازت سے استعمال کریں۔</p></div>
 <div id="bdHangerSummary" class="summary" style="grid-column:1/-1;margin:0;text-align:right;padding:9px" aria-live="polite"></div>
 <div style="grid-column:1/-1"><section class="summary" style="margin:4px 0;text-align:right"><label for="bdCLMode">مزدوری کا طریقہ</label><select id="bdCLMode"><option value="area">فی مربع میٹر (مینول)</option><option value="daily">فی دن</option><option value="team">معلم اور عامل — روزانہ کام کے مطابق</option></select><div id="bdCLAreaFields" class="grid" style="margin-top:6px"><div><label for="labor">مزدوری فی مربع میٹر (ریال)</label><input id="labor" type="number" min="0" step=".01" value="25" inputmode="decimal"></div></div><div id="bdCLDailyFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdCLWorkers">مزدوروں کی تعداد</label><input id="bdCLWorkers" type="number" min="1" step="1" value="2" inputmode="numeric"></div><div><label for="bdCLDays">کام کے دن</label><input id="bdCLDays" type="number" min="0" step=".5" value="1" inputmode="decimal"></div><div><label for="bdCLDailyRate">فی مزدور یومیہ اجرت (ریال)</label><input id="bdCLDailyRate" type="number" min="0" step=".01" value="125" inputmode="decimal"></div></div><div id="bdCLTeamFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdCLProductivity">ایک معلم + ایک عامل کا روزانہ مکمل کام (م²)</label><input id="bdCLProductivity" type="number" min=".01" step=".01" value="20" inputmode="decimal"></div><div><label for="bdCLTeams">دو رکنی ٹیموں کی تعداد</label><input id="bdCLTeams" type="number" min="1" step="1" value="1" inputmode="numeric"></div><div><label for="bdCLMaster">معلم یومیہ اجرت (ریال)</label><input id="bdCLMaster" type="number" min="0" step=".01" value="150" inputmode="decimal"></div><div><label for="bdCLHelper">عامل یومیہ اجرت (ریال)</label><input id="bdCLHelper" type="number" min="0" step=".01" value="100" inputmode="decimal"></div></div><div id="bdCLSummary" role="status" aria-live="polite" style="margin-top:6px;font-size:13px"></div></section></div>
 </div>
@@ -1614,7 +1614,13 @@ function bdHangerPlan(points,drop,kind,stockLength=3,manual=null,reuse=false){
  const fullQty=cuts>0?Math.ceil(points/cuts):points*Math.ceil(drop/100/stockLength-1e-9);
  const autoQty=canReuse?lengthQty:fullQty;
  const qty=points>0&&Number.isSafeInteger(manual)&&manual>=0?manual:autoQty;
- return {points,meters,stockLength,cuts,autoQty,qty,offcut:Math.max(0,autoQty*stockLength-meters),fullQty,canReuse,shortStock:points>0&&cuts===0};
+ return {points,drop,meters,stockLength,cuts,autoQty,qty,offcut:Math.max(0,autoQty*stockLength-meters),fullQty,canReuse,shortStock:points>0&&cuts===0};
+}
+function bdHangerCompare(plan,ordinary,extraPct,unit){
+ const full=bdHangerPlan(plan.points,plan.drop,'jaser',plan.stockLength,null,false);
+ const joined=bdHangerPlan(plan.points,plan.drop,'jaser',plan.stockLength,null,true);
+ const totals=p=>{const base=ordinary+p.qty,final=Math.ceil(base*(1+extraPct/100));return {base,final,waste:final-base,cost:final*unit};};
+ return {full,joined,without:totals(full),withJoin:totals(joined)};
 }
 function bdHangerManual(id){
  const el=$(id),raw=el.value.trim();
@@ -1640,12 +1646,27 @@ function bdHangerRender(kind,plan,manual,extraPct,jaserBase,jaserFinal,rodFinal,
   ['فی پیس مکمل کٹنگ',plan.cuts],
   ['بغیر جوڑ تعداد',plan.fullQty],
   [plan.canReuse?'کم از کم تخمینہ':'خودکار تعداد',plan.autoQty],
-  [plan.canReuse?'نظری باقی لمبائی (م)':'کٹنگ کے بعد باقی (م)',fmt(plan.offcut)],
+  [plan.canReuse?'نظری باقی لمبائی (م)':'خودکار کٹنگ کا باقی (م)',fmt(plan.offcut)],
   ...(plan.canReuse?[['بچی کٹنگ سے مطلوبہ لمبائی (م)',fmt(Math.max(0,plan.meters-plan.autoQty*plan.cuts*plan.meters/Math.max(1,plan.points)))]]:[])
  ];
  const warning=[!selected.validity.valid||(selected.value!==''&&manual===null)?'درست غیر منفی مکمل عدد درج کریں؛ فی الحال خودکار حساب ہے۔':'',manual!==null&&plan.qty<plan.autoQty?'مینول تعداد خودکار ضرورت سے کم ہے؛ خریداری سے پہلے تصدیق کریں۔':'',plan.shortStock?'منتخب پیس نیچائی سے چھوٹا ہے؛ یہ صرف خریداری کا تخمینہ ہے، مکمل لٹکانے کے لیے مناسب لمبائی یا منظور شدہ سسٹم منتخب کریں۔':''].filter(Boolean).join(' ');
  const summary=$('bdHangerSummary'),wasOpen=!!summary.querySelector('.bd-hanger-details[open]');
- summary.innerHTML=rows.map(r=>line(...r)).join('')+'<details class="bd-hanger-details"'+(wasOpen?' open':'')+'><summary>کٹنگ کی تفصیل</summary>'+details.map(r=>line(...r)).join('')+'</details><p class="bd-hanger-note">'+(rod?'کٹنگ اصل تعداد میں، اضافی ویسٹج الگ ہے۔':'عام اور لٹکانے کے جسر صرف ایک بار شمار ہیں۔ '+(plan.canReuse?'یہ صرف کم از کم تخمینہ ہے؛ منظور شدہ جوڑ، اوورلیپ اور اضافی کٹنگ الگ جانچیں۔':'بغیر منظور شدہ جوڑ مکمل کٹنگ الگ شمار ہوتی ہے۔'))+'</p>'+(warning?'<p class="bd-hanger-warning">'+warning+'</p>':'');
+ let comparison='';
+ if(!rod){
+  const p=bdHangerCompare(plan,jaserBase-plan.qty,extraPct,unit);
+  const row=(label,a,b,cls='')=>'<div class="bd-hanger-compare-row '+cls+'"><span>'+label+'</span><b dir="ltr">'+a+'</b><b dir="ltr">'+b+'</b></div>';
+  comparison='<div class="bd-hanger-compare"><b>دونوں طریقوں کا خودکار تقابل</b>'+
+   row('حساب','بغیر جوڑ','منظور شدہ جوڑ*','bd-hanger-compare-head')+
+   row('عام جسر',jaserBase-plan.qty,jaserBase-plan.qty)+
+   row('لٹکانے کے جسر',p.full.qty,p.joined.qty)+
+   row('باقی کٹنگ (م)',fmt(p.full.offcut),fmt(p.joined.offcut))+
+   row('کل، ویسٹج سے پہلے',p.without.base,p.withJoin.base)+
+   row('اضافی ویسٹج',p.without.waste,p.withJoin.waste)+
+   row('کل خریداری',p.without.final,p.withJoin.final,'bd-hanger-compare-total')+
+   row('قیمت (ریال)',fmt(p.without.cost),fmt(p.withJoin.cost))+
+   '<p class="bd-hanger-note">* جوڑ والا حساب صرف نظری کم از کم تخمینہ ہے؛ اوورلیپ، کٹنگ کا نقصان اور منظور شدہ جوڑ کی تفصیل سے اصل تعداد بڑھ سکتی ہے۔ '+(manual!==null?'مینول تعداد اوپر منتخب کل میں لاگو ہے، تقابل خودکار ہے۔':'اوپر منتخب طریقہ ہی کوٹیشن میں شامل ہے۔')+'</p></div>';
+ }
+ summary.innerHTML=rows.map(r=>line(...r)).join('')+'<details class="bd-hanger-details"'+(wasOpen?' open':'')+'><summary>کٹنگ کی تفصیل</summary>'+details.map(r=>line(...r)).join('')+'</details>'+comparison+'<p class="bd-hanger-note">'+(rod?'کٹنگ اصل تعداد میں، اضافی ویسٹج الگ ہے۔':'عام اور لٹکانے کے جسر صرف ایک بار شمار ہیں۔ '+(plan.canReuse?'یہ صرف کم از کم تخمینہ ہے؛ منظور شدہ جوڑ، اوورلیپ اور اضافی کٹنگ الگ جانچیں۔':'بغیر منظور شدہ جوڑ مکمل کٹنگ الگ شمار ہوتی ہے۔'))+'</p>'+(warning?'<p class="bd-hanger-warning">'+warning+'</p>':'');
 }
 function calc(){
  const mode=window.APP_MODE||'combined';
@@ -4794,6 +4815,12 @@ function bdImportSave(){
 #bdHangerSummary .bd-hanger-details>summary{padding:4px 1px;cursor:pointer;color:#07533e;font-weight:bold;font-size:11px!important}
 #bdHangerSummary .bd-hanger-note,#bdHangerSummary .bd-hanger-warning{font-size:10px!important;line-height:1.35!important;margin:3px 0!important;overflow-wrap:anywhere}
 #bdHangerSummary .bd-hanger-warning{color:#a31c1c;font-weight:bold}
+#bdHangerSummary .bd-hanger-compare{margin:5px 0 0;padding-top:4px;border-top:1px solid #c3d9cb}
+#bdHangerSummary .bd-hanger-compare-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:3px;padding:3px 1px;border-bottom:1px solid #d6e8db;font-size:11px!important;line-height:1.25!important}
+#bdHangerSummary .bd-hanger-compare-row b{text-align:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-size:11px!important}
+#bdHangerSummary .bd-hanger-compare-head b{direction:rtl;color:#07533e}
+#bdHangerSummary .bd-hanger-compare-total{background:#07533e;color:white;border-radius:4px;font-weight:bold}
+#bdHangerSummary .bd-hanger-compare-total b{color:inherit}
 #bdCatDialog .bd-cat-card>summary,.bd-rate-vendor>summary{cursor:pointer;font-weight:bold;color:#07533e;padding:5px 2px;overflow-wrap:anywhere}
 #bdCatDialog .bd-linked-option,#bdExtraDialog .bd-linked-option{display:flex;align-items:center;gap:5px;width:100%;margin:3px 0;padding:6px!important;border:1px solid #bfd4c6;background:white;color:#183f2d;font-size:12px;text-align:right;white-space:normal;box-sizing:border-box}
 .bd-linked-option span{flex:1;overflow-wrap:anywhere;min-width:0}
