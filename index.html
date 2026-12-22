@@ -396,8 +396,8 @@ if ('serviceWorker' in navigator) {
 <div class="app-page" id="bdMenuHub"><section class="card"><h2 id="bdHubTitle"></h2><div id="bdHubBody"></div></section></div><div class="app-page" id="businessPage"><section class="card"><h2>کاروباری حساب اور رپورٹس</h2><button type="button" onclick="bdLiveOpen()" style="margin-block:8px;width:100%">📊 لائیو کاروباری ڈیش بورڈ</button><button type="button" onclick="bdBillOpen()" style="margin-block:4px 8px;width:100%">🧮 بل کیلکولیٹر</button><button type="button" onclick="bdPTOpen()" style="margin-block:4px 8px;width:100%">پروجیکٹ کا مکمل حساب</button><button type="button" class="secondary" onclick="bdHistoryOpen()" style="width:100%;margin-bottom:8px">پرانے پروجیکٹس سے نیا ریٹ</button><div class="grid"><div><label>پروجیکٹ</label><select id="bizProject"></select></div><div><label for="bizDate" style="display:flex;align-items:center;justify-content:space-between"><span>تاریخ</span><button type="button" aria-label="کیلنڈر کھولیں" onclick="document.getElementById('bizDate').showPicker?.()" style="padding:0!important;min-height:0!important;width:28px!important;height:28px!important;margin:0!important;background:transparent!important;box-shadow:none!important;border:0!important"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#096749" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></label><input type="date" id="bizDate"><style>#bizDate::-webkit-calendar-picker-indicator{display:none!important}#bizDate{font-size:11px!important;direction:ltr;padding-inline:3px!important;box-sizing:border-box}#bizDate::-webkit-datetime-edit{padding:0!important}#bizDate::-webkit-datetime-edit-fields-wrapper{padding:0!important}#bizDate::-webkit-datetime-edit-text{padding:0 1px!important}</style></div><div><label>اندراج کی قسم</label><select id="bizKind"><option value="income">اضافی آمدنی</option><option value="expense">اخراجات</option><option value="purchase">سامان کی خریداری</option><option value="supplier">دکاندار کو ادائیگی</option><option value="overtime">اوور ٹائم</option><option value="progress">کام کی پیش رفت</option></select></div><div id="bizItemBox" hidden><label>سامان کا نام</label><input id="bizItem"></div><div id="bizQtyBox" hidden><label>مقدار</label><input id="bizQty" type="number" min="0" step="any" value="1"></div><div id="bizRateBox" hidden><label>فی یونٹ قیمت (ریال)</label><input id="bizRate" type="number" min="0" step=".01"></div><div><label>کل رقم / اوور ٹائم اجرت (ریال)</label><input id="bizAmount" type="number" min="0" step=".01"></div><div><label>دکاندار / مزدور کا نام</label><input id="bizName" list="bizNames"><datalist id="bizNames"></datalist></div><div><label>تفصیل / پیش رفت</label><input id="bizNote"></div><div><label>تصویر (اختیاری)</label><input id="bizPhoto" type="file" accept="image/*"></div></div><button onclick="bizSave()">اندراج محفوظ کریں</button></section><section class="card"><h2>ماہانہ / سالانہ رپورٹ</h2><div class="grid"><input id="bizPeriod" type="month" onchange="bizRender()"><select id="bizScope" onchange="bizRender()"><option value="month">ماہانہ</option><option value="year">سالانہ</option><option value="all">تمام ریکارڈ</option></select></div><div id="bizTotals" class="summary"></div><div id="bizVendors"></div><div id="bizRows"></div></section><section class="card"><h2>نمبر والی کوٹیشن</h2><label>کوٹیشن کی قسم</label><select id="bizQuoteType"><option value="combined">مشترکہ</option><option value="ceiling">سیلنگ</option><option value="wall">دیوار</option></select><label>ڈسکاؤنٹ (ٹیکس سے پہلے، ریال)</label><input id="bizDiscount" type="number" min="0" value="0" step=".01"><button onclick="bizQuote()">کوٹیشن محفوظ کریں</button><div id="bizQuotes"></div></section><section class="card"><h2>حفاظت</h2><button onclick="bizSetPin()">PIN مقرر / تبدیل کریں</button> <button onclick="bizLock()">ایپ لاک کریں</button><p class="note">یہ مقامی اسکرین لاک ہے، ڈیٹا انکرپشن نہیں۔</p></section></div><div id="management"><div id="calculator"></div></div>
 
 <div class="app-page" id="ceilingPage"><section class="card ceiling-input-section">
-<h2>1۔ پوری بلڈنگ کے کمروں کی پیمائش</h2><button type="button" class="secondary no-print" onclick="calc();showPage('ceilingMaterialsPage')">سیلنگ کا سامان دیکھیں</button><p class="note">رقبہ، مکمل سامان، فی یونٹ قیمت، کل قیمت اور فی مربع میٹر لاگت اسی صفحے پر۔</p>
-<p class="note">لمبائی، چوڑائی اور تعداد درج کریں۔ الگ ریٹ خالی ہو تو پرانا حساب استعمال ہوگا؛ درج ریٹ گاہک کی مکمل فی مربع میٹر قیمت ہے، VAT کے بغیر۔</p>
+<h2>1۔ پوری بلڈنگ کے کمروں کی پیمائش</h2><button type="button" class="secondary no-print" onclick="calc();showPage('ceilingMaterialsPage')">سیلنگ کا سامان دیکھیں</button>
+
 <div id="roomList"></div>
 <div class="actions no-print" style="margin-top:12px">
 <button onclick="addRoom()" type="button">+ دوسری جگہ شامل کریں</button>
@@ -1431,7 +1431,10 @@ function bdLaborRender(p,area,rateId){
  const summary=$(p+'Summary');
  if(!result){summary.textContent='مزدوری نامکمل ہے — درست تعداد، ریٹ اور روزانہ کام درج کریں۔';return {total:0,rate:0,valid:false};}
  const q=result;
- summary.textContent='کل رقبہ: '+fmt(area)+' م² • '+(mode==='team'?'روزانہ کل کام: '+fmt(q.output)+' م² • مزدور: '+q.workers+' • اندازاً: '+fmt(q.output>0?area/q.output:0)+' دن • قابل ادا: '+q.days+' دن • معلم کل: '+fmt(q.masterTotal)+' ریال • عامل کل: '+fmt(q.helperTotal)+' ریال • آخری نامکمل دن بھی پورا شمار ہوگا۔ • ':mode==='daily'?'مزدور: '+q.workers+' • مدت: '+q.days+' دن • ':'')+'کل مزدوری: '+fmt(q.total)+' ریال • فی م²: '+fmt(q.rate)+' ریال';
+ const detailText='کل رقبہ: '+fmt(area)+' م² • '+(mode==='team'?'روزانہ کل کام: '+fmt(q.output)+' م² • مزدور: '+q.workers+' • اندازاً: '+fmt(q.output>0?area/q.output:0)+' دن • قابل ادا: '+q.days+' دن • معلم کل: '+fmt(q.masterTotal)+' ریال • عامل کل: '+fmt(q.helperTotal)+' ریال • آخری نامکمل دن بھی پورا شمار ہوگا۔ • ':mode==='daily'?'مزدور: '+q.workers+' • مدت: '+q.days+' دن • ':'')+'کل مزدوری: '+fmt(q.total)+' ریال • فی م²: '+fmt(q.rate)+' ریال';
+ summary.replaceChildren();
+ const short= document.createElement('b');short.textContent='کل مزدوری: '+fmt(q.total).replace(/\.00$/,'')+' ریال • فی م²: '+fmt(q.rate).replace(/\.00$/,'')+' ریال';summary.append(short);
+ const more=document.createElement('details');more.className='bd-labor-more';const title=document.createElement('summary');title.textContent='مزدوری کی تفصیل';const detail=document.createElement('div');detail.textContent=detailText;more.append(title,detail);summary.append(more);
  return {...q,valid:true};
 }
 // Quotation selling rate is before VAT. A blank rate retains the existing automatic price.
@@ -1591,11 +1594,11 @@ function bdCatCompare(){
  let delta=0;
  for(const x of window.bdCatRaw||[]){if(!bdCatSlots(bdCatMode).includes(x.slot))continue;const alt=bdCatFind(x.slot,bdCatDraft[x.slot]),v=Number(bdCatManualDraft[x.slot]);delta+=bdCatCost(!alt&&Number.isFinite(v)&&v>=0?{...x,legacyRate:v}:x,alt)-bdCatCost(x,bdCatActive(x.slot));}
  const next=q.cost+delta,mat=q.material+delta;
- out.append(bdCatEl('b','موجودہ فروخت کی قیمت برقرار رکھنے پر تقابل'));const header=bdCatEl('div',undefined,'bd-cat-compare-row');header.append(bdCatEl('span','حساب'),bdCatEl('b','موجودہ'),bdCatEl('b','متبادل'));out.append(header);
+ const header=bdCatEl('div',undefined,'bd-cat-compare-row');header.append(bdCatEl('span','حساب'),bdCatEl('b','موجودہ'),bdCatEl('b','متبادل'));out.append(header);
  for(const [label,old,alt] of [['سامان کی لاگت',q.material,mat],['کل لاگت',q.cost,next],['لاگت فی م²',q.cost/q.area,next/q.area],['خالص فائدہ / نقصان',q.profit,q.base-next],['ٹیکس سمیت فروخت',q.total,q.total]]){
-  const c=bdCatEl('div',undefined,'bd-cat-compare-row');c.append(bdCatEl('span',label),bdCatEl('b',money(old)),bdCatEl('b',money(alt)));out.append(c);
+  const c=bdCatEl('div',undefined,'bd-cat-compare-row');c.append(bdCatEl('span',label),bdCatEl('b',money(old).replace(/\.00$/,'')),bdCatEl('b',money(alt).replace(/\.00$/,'')));out.append(c);
  }
- out.append(bdCatEl('div','تمام رقمیں ریال میں ہیں۔ پہلا خانہ موجودہ، دوسرا متبادل ہے۔ خودکار کوٹیشن میں انتخاب نافذ کرنے کے بعد اصل فارمولے کے مطابق قیمت اور ٹیکس دوبارہ نکلیں گے۔','note'));
+ out.append(bdCatEl('div','موجودہ فروخت کے ریٹ پر تقابل؛ خودکار کوٹیشن نافذ کرنے پر دوبارہ حساب ہوگا۔','note'));
 }
 function bdCatApply(){
  for(const slot of bdCatSlots(bdCatMode)){if(!bdCatDraft[slot]&&(String(bdCatManualDraft[slot]).trim()===''||!Number.isFinite(Number(bdCatManualDraft[slot]))||Number(bdCatManualDraft[slot])<0)){alert('مینول ریٹ درست درج کریں۔');return;}}
@@ -1664,9 +1667,9 @@ function bdHangerRender(kind,plan,manual,extraPct,jaserBase,jaserFinal,rodFinal,
    row('اضافی ویسٹج',p.without.waste,p.withJoin.waste)+
    row('کل خریداری',p.without.final,p.withJoin.final,'bd-hanger-compare-total')+
    row('قیمت (ریال)',fmt(p.without.cost),fmt(p.withJoin.cost))+
-   '<p class="bd-hanger-note">* جوڑ والا حساب صرف نظری کم از کم تخمینہ ہے؛ اوورلیپ، کٹنگ کا نقصان اور منظور شدہ جوڑ کی تفصیل سے اصل تعداد بڑھ سکتی ہے۔ '+(manual!==null?'مینول تعداد اوپر منتخب کل میں لاگو ہے، تقابل خودکار ہے۔':'اوپر منتخب طریقہ ہی کوٹیشن میں شامل ہے۔')+'</p></div>';
+   '<p class="bd-hanger-note">* منظور شدہ جوڑ کا کم از کم تخمینہ؛ اوورلیپ اور کٹنگ سے تعداد بڑھ سکتی ہے۔'+(manual!==null?' مینول تعداد صرف منتخب حساب میں۔':'')+'</p></div>';
  }
- summary.innerHTML=rows.map(r=>line(...r)).join('')+'<details class="bd-hanger-details"'+(wasOpen?' open':'')+'><summary>کٹنگ کی تفصیل</summary>'+details.map(r=>line(...r)).join('')+'</details>'+comparison+'<p class="bd-hanger-note">'+(rod?'کٹنگ اصل تعداد میں، اضافی ویسٹج الگ ہے۔':'عام اور لٹکانے کے جسر صرف ایک بار شمار ہیں۔ '+(plan.canReuse?'یہ صرف کم از کم تخمینہ ہے؛ منظور شدہ جوڑ، اوورلیپ اور اضافی کٹنگ الگ جانچیں۔':'بغیر منظور شدہ جوڑ مکمل کٹنگ الگ شمار ہوتی ہے۔'))+'</p>'+(warning?'<p class="bd-hanger-warning">'+warning+'</p>':'');
+ summary.innerHTML=rows.map(r=>line(...r)).join('')+'<details class="bd-hanger-details"'+(wasOpen?' open':'')+'><summary>کٹنگ کی تفصیل</summary>'+details.map(r=>line(...r)).join('')+'</details>'+comparison+(warning?'<p class="bd-hanger-warning">'+warning+'</p>':'');
 }
 // Presentation only: preserve original row names and catalogue records.
 function bdQuoteTableNumber(n){return fmt(n).replace(/\.00$/,'');}
@@ -3813,8 +3816,8 @@ function bdQSCopy(){
 <label for="bdCatPrice">فی عدد / پیس قیمت (ریال)</label><input id="bdCatPrice" type="number" min=".01" step=".01" inputmode="decimal" placeholder="اصل قیمت درج کریں">
 <button type="button" onclick="bdCatSave()" style="width:100%;margin-top:6px">ریٹ محفوظ کریں</button><div id="bdCatStatus" class="note" role="status"></div>
 </details>
-<button type="button" class="secondary" onclick="$('bdCatDialog').close();bdMarketHub()" style="width:100%">سامان اور مارکیٹ ریٹس کھولیں</button><p class="note">سامان کھولیں، اصل ریٹ منتخب کریں، پھر نیچے نافذ کریں۔ ضروری معیار اور موٹائی خود تصدیق کریں۔</p>
-<div id="bdCatChoices"></div><div id="bdCatCompare" class="summary" aria-live="polite"></div>
+<button type="button" class="secondary" onclick="$('bdCatDialog').close();bdMarketHub()" style="width:100%">سامان اور مارکیٹ ریٹس کھولیں</button><div class="bd-picker-tools"><label><input type="checkbox" id="bdCatShowFull" onchange="$('bdCatChoices').classList.toggle('bd-picker-full',this.checked)"> مکمل تفصیل</label><small>گیج اور معیار کی تصدیق کریں۔</small></div>
+<div id="bdCatChoices"></div><details class="bd-picker-compare"><summary>لاگت کا تقابل (ریال)</summary><div id="bdCatCompare" class="summary" aria-live="polite"></div></details>
 <button type="button" onclick="bdCatApply()" style="width:100%;margin-top:7px">منتخب سامان کوٹیشن میں نافذ کریں</button>
 </dialog>
 
@@ -4872,23 +4875,41 @@ function bdLinkedOption(item,onPick,selected){
  const b=bdCatEl('button',undefined,'bd-linked-option'+(bdLinkedLowest(item)?' bd-linked-low':''));b.type='button';b.setAttribute('aria-pressed',String(selected));
  b.append(bdCatEl('span',bdCatLabel(item)),bdCatEl('b',money(item.rate)+' ﷼'));b.onclick=onPick;return b;
 }
+// Compact picker labels only; retain all records, IDs, brands, vendors and specifications.
+function bdPickerSpec(item,items){
+ if(bdCatMetal(item.kind)){
+  const lengthNeeded=items.some(x=>x.length!==item.length);
+  const typeNeeded=items.some(x=>x.type!==item.type);
+  return [Number(item.gauge).toFixed(2),lengthNeeded?item.length+' م':'',typeNeeded?item.type:''].filter(Boolean).join(' / ');
+ }
+ return item.type||bdCatNames(item.kind);
+}
+function bdPickerRate(n){return money(n).replace(/\.00$/,'');}
 function bdCatRender(){
  const wrap=$('bdCatChoices');wrap.replaceChildren();
+ wrap.classList.toggle('bd-picker-full',!!$('bdCatShowFull')?.checked);
  for(const slot of bdCatSlots(bdCatMode)){
   const card=bdCatEl('details',undefined,'bd-cat-card');card.dataset.slot=slot;
-  const summary=bdCatEl('summary'),options=bdCatEl('div'),manual=bdCatEl('button','مینول ریٹ (پرانا حساب)','bd-linked-option');manual.type='button';
+  const summary=bdCatEl('summary'),options=bdCatEl('div',undefined,'bd-picker-options'),manual=bdCatEl('button','مینول ریٹ','bd-linked-option bd-picker-manual');manual.type='button';
   const items=bdLinkedOptions(bdCatKind(slot)),manualLabel=bdCatEl('label','مینول فی یونٹ ریٹ'),manualInput=bdCatEl('input');manualInput.type='number';manualInput.min='0';manualInput.step='any';manualInput.inputMode='decimal';manualInput.value=bdCatManualDraft[slot];manualLabel.append(manualInput);
   manualInput.oninput=()=>{bdCatManualDraft[slot]=manualInput.value;refresh();bdCatCompare();};
   function refresh(){
    const selected=bdCatFind(slot,bdCatDraft[slot]);
-   summary.textContent=bdCatNames(slot)+' — '+(selected?money(selected.rate)+' ﷼ · '+bdCatLabel(selected):'مینول '+money(Number(bdCatManualDraft[slot]))+' ﷼');
+   summary.textContent=bdCatNames(slot)+' — '+(selected?bdPickerSpec(selected,items)+' · '+bdPickerRate(selected.rate)+' ﷼':'مینول '+bdPickerRate(Number(bdCatManualDraft[slot]))+' ﷼');
+   summary.title=selected?bdCatLabel(selected):'مینول ریٹ';
    manualLabel.hidden=!!selected;manual.setAttribute('aria-pressed',String(!selected));
    for(const b of options.querySelectorAll('[data-record]'))b.setAttribute('aria-pressed',String(b.dataset.record===selected?.id));
   }
   manual.onclick=()=>{bdCatDraft[slot]='';refresh();bdCatCompare();};
   options.append(manual,manualLabel);
-  for(const item of items){const b=bdLinkedOption(item,()=>{bdCatDraft[slot]=item.id;refresh();bdCatCompare();},false);b.dataset.record=item.id;options.append(b);}
-  if(!items.length)options.append(bdCatEl('p','کیٹلاگ میں ابھی ریٹ نہیں؛ مینول حساب یا مارکیٹ میں اصل ریٹ درج کریں۔','note'));
+  if(items.length){const head=bdCatEl('div',undefined,'bd-picker-head');head.append(bdCatEl('span',bdCatMetal(bdCatKind(slot))?'گیج (mm)':'قسم'),bdCatEl('span','ریال'));options.append(head);}
+  for(const item of items){
+   const b=bdLinkedOption(item,()=>{bdCatDraft[slot]=item.id;refresh();bdCatCompare();},false);
+   b.dataset.record=item.id;b.classList.add('bd-picker-rate-row');b.title=bdCatLabel(item);b.setAttribute('aria-label',bdCatLabel(item)+' — '+bdPickerRate(item.rate)+' ریال');
+   const short=bdCatEl('span',bdPickerSpec(item,items),'bd-picker-short'),full=bdCatEl('small',bdCatLabel(item),'bd-picker-full-label'),rate=bdCatEl('b',bdPickerRate(item.rate));
+   const spec=bdCatEl('span',undefined,'bd-picker-spec');spec.append(short,full);b.replaceChildren(spec,rate);options.append(b);
+  }
+  if(!items.length)options.append(bdCatEl('p','محفوظ ریٹ موجود نہیں۔','note'));
   card.append(summary,options);wrap.append(card);refresh();
  }
  bdCatCompare();
@@ -4968,6 +4989,33 @@ for(const mode of ['ceiling','wall','combined'])bdCatQuickInstall(mode);
 .bd-quote-row-detail[open] summary::after{content:" ▴"}
 .bd-quote-full-name{margin-top:4px;font-size:10px;line-height:1.4;font-weight:normal;overflow-wrap:anywhere}
 @media(max-width:390px){:is(#ceilingMaterialsBlock,#drywallMaterialsBlock,#quotePage) table.bd-quote-compact :is(th,td){font-size:10px!important;padding:2px 1px!important}}
+</style>
+<style id="bd-picker-compact-20261223">
+#bdCatDialog .bd-picker-tools{display:flex;justify-content:space-between;gap:5px;align-items:center;margin:4px 0;font-size:10px;line-height:1.25}
+#bdCatDialog .bd-picker-tools label{display:flex;align-items:center;gap:4px;margin:0;font-size:11px;white-space:nowrap}
+#bdCatDialog .bd-picker-tools input{width:15px!important;height:15px!important;min-height:0!important;margin:0!important}
+#bdCatDialog .bd-picker-tools small{font-size:10px}
+#bdCatDialog .bd-cat-card{padding:4px!important;margin:3px 0!important;border-radius:6px!important}
+#bdCatDialog .bd-cat-card>summary{font-size:12px!important;line-height:1.35!important;padding:4px 2px!important}
+#bdCatDialog .bd-picker-options{margin:0!important;padding:0!important}
+#bdCatDialog .bd-picker-head,#bdCatDialog .bd-picker-rate-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(70px,36%);gap:0!important;text-align:center!important;align-items:center}
+#bdCatDialog .bd-picker-head{background:#07533e;color:white;font-size:10px;font-weight:700;padding:3px 2px;border-radius:4px 4px 0 0;margin-top:4px}
+#bdCatDialog .bd-picker-rate-row{min-height:26px!important;height:auto!important;margin:0!important;padding:3px 2px!important;border-radius:0!important;box-shadow:none!important;border-width:0 1px 1px!important;font-size:12px!important;line-height:1.2!important}
+#bdCatDialog .bd-picker-rate-row .bd-picker-spec{min-width:0!important;text-align:center!important}
+#bdCatDialog .bd-picker-rate-row b{border-right:1px solid #d0e1d5;line-height:1.3;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
+#bdCatDialog .bd-picker-rate-row .bd-picker-full-label{display:none;font-size:10px;line-height:1.3;font-weight:normal;overflow-wrap:anywhere}
+#bdCatDialog .bd-picker-full .bd-picker-full-label{display:block}
+#bdCatDialog .bd-picker-manual{padding:4px!important;min-height:28px!important;font-size:11px!important;margin:2px 0!important;box-shadow:none!important}
+#bdCatDialog .bd-picker-options label{font-size:10px!important;margin:3px 0!important}
+#bdCatDialog .bd-picker-options label input{font-size:12px!important;padding:3px 5px!important;min-height:28px!important;height:28px!important}
+#bdCatDialog .bd-picker-compare{margin:4px 0!important;font-size:11px!important}
+#bdCatDialog .bd-picker-compare>summary{font-weight:bold;color:#07533e;cursor:pointer;padding:3px 0}
+#bdCatDialog #bdCatCompare{padding:4px!important;margin:3px 0!important}
+#bdCatDialog .bd-cat-compare-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;padding:3px 0!important;font-size:10px!important}
+#bdCatDialog .bd-cat-compare-row b{white-space:nowrap!important;overflow-wrap:normal!important;font-variant-numeric:tabular-nums}
+.bd-labor-more{font-size:11px!important;margin-top:3px;text-align:right}
+.bd-labor-more>summary{font-weight:600;cursor:pointer}
+.bd-hanger-note{font-size:10px!important;line-height:1.35!important;margin:3px 0!important}
 </style>
 </body>
 </html>
