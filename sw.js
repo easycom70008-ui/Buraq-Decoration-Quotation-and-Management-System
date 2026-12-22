@@ -1,4 +1,4 @@
-const CACHE = "buraq-offline-v29-rate-ocr-review";
+const CACHE = "buraq-offline-v30-gauge-matrix";
 const HOME = new URL("./index.html", self.location).href;
 const ROOT = new URL("./", HOME).pathname;
 const HOME_PATH = new URL(HOME).pathname;
