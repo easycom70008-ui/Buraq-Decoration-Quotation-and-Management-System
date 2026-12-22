@@ -4474,6 +4474,8 @@ function bdMarketRender(){
 #bdMenuHub #bdHubBody .bd-rate-cell input.bd-rate-lowest{border-color:#08744b!important;color:#07533e!important;font-weight:bold}
 .bd-rate-vendor{background:#fff;border:1px solid #b6d6be;border-radius:6px;padding:2px;margin:4px 0}
 .bd-rate-vendor>button{width:100%;margin:3px 0}
+#bdMenuHub #bdHubBody .bd-rate-vendor>summary{position:relative;padding-left:42px!important;min-height:36px;box-sizing:border-box}
+#bdMenuHub #bdHubBody .bd-rate-vendor .bd-rate-delete{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;margin:0!important;border:1px solid #efb1b1!important;border-radius:5px;background:#fff1f1!important;color:#b91c1c!important;font-size:17px!important;line-height:1!important;display:grid;place-items:center;cursor:pointer}
 .bd-rate-edit{max-width:calc(100vw - 24px);width:340px;box-sizing:border-box;direction:rtl;padding:10px}
 .bd-rate-edit .bd-market-grid label[hidden]{display:none!important}
 #bdMenuHub #bdHubBody .bd-rate-hint{margin:4px 0!important;font-size:10px!important;line-height:1.4!important}
@@ -4690,12 +4692,37 @@ function bdImportRender(){
  }
  wrap.append(hint,matrix,detail);
 }
+function bdMarketDeleteCatalog(records,fields,box,scope){
+ const status=box.querySelector('.bd-rate-save-status');
+ const message=txt=>{if(status)status.textContent=txt;else alert(txt);};
+ if(fields.some(({record,price})=>price.value===''||Number(price.value)!==record.rate)){
+  alert('پہلے تبدیل شدہ ریٹس محفوظ کریں یا ان کی تبدیلی واپس کریں۔');return;
+ }
+ const old=bdCatData(),first=records[0],previous=db.business;
+ if(!first||bdMarketCurrent!==scope||records.some(r=>!old.includes(r))){
+  message('ریکارڈ بدل گیا ہے۔ دوبارہ کھول کر جانچیں۔');return;
+ }
+ const selected=new Set(records);
+ const label='کمپنی: '+first.brand+' | دوکاندار: '+(first.vendor||'درج نہیں');
+ const category=scope==='vendors'?'تمام کیٹیگریاں':bdMarketGroups[scope][0];
+ if(!confirm(label+'\n'+category+' — '+records.length+' محفوظ ریٹس حذف کریں؟\nپرانی محفوظ کوٹیشن اور دوسرے کیٹلاگ نہیں بدلیں گے۔ جاری کوٹیشن میں حذف شدہ ریٹ کی جگہ مینول ریٹ استعمال ہوگا۔'))return;
+ db.business={...previous,materialCatalogV1:old.filter(r=>!selected.has(r))};
+ try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){db.business=previous;message('حذف نہیں ہوا۔ فون کی اسٹوریج جانچیں۔');return;}
+ try{calc();saveCalcState();bdCatQuickRefresh();}catch(e){console.warn('Catalog refresh',e);}
+ bdMarketCategory(scope);
+ const result=$('bdMarketRecords'),notice=result.querySelector('.bd-rate-save-status')||bdMarketNode('p','','note bd-rate-save-status');
+ notice.textContent='✓ '+label+' — '+records.length+' ریٹس حذف ہوگئے۔';
+ notice.setAttribute('role','status');if(!notice.parentNode)result.append(notice);
+}
 function bdMarketMetalMatrix(box,rows){
  const vendors=new Map(),fields=[];
  for(const r of rows){const key=JSON.stringify([r.brand,r.vendor||'']);if(!vendors.has(key))vendors.set(key,[]);vendors.get(key).push(r);}
  for(const records of vendors.values()){
   const group=bdMarketNode('details',undefined,'bd-rate-vendor');group.open=vendors.size===1;
-  group.append(bdMarketNode('summary','کمپنی: '+records[0].brand+'  |  دوکاندار: '+(records[0].vendor||'درج نہیں')+' · '+records.length,'bd-rate-vendor-title'));
+  const summary=bdMarketNode('summary','کمپنی: '+records[0].brand+'  |  دوکاندار: '+(records[0].vendor||'درج نہیں')+' · '+records.length,'bd-rate-vendor-title');
+   const del=bdMarketNode('button','🗑︎','bd-rate-delete'),scope=bdMarketCurrent;del.type='button';del.title='کیٹلاگ حذف کریں';del.setAttribute('aria-label','کیٹلاگ حذف کریں: '+records[0].brand+' / '+(records[0].vendor||'درج نہیں'));
+   del.onclick=e=>{e.preventDefault();e.stopPropagation();bdMarketDeleteCatalog(records,fields,box,scope);};
+   summary.append(del);group.append(summary);
   group.append(bdRateMatrix(records,r=>{
    const {cell,price}=bdRatePrice(r,input=>input.classList.toggle('bd-rate-dirty',input.value===''||Number(input.value)!==r.rate));
    fields.push({record:r,price});const peers=rows.filter(x=>bdMarketSameSpec(x,r));const lowest=peers.length>1&&r.rate===Math.min(...peers.map(x=>x.rate));
