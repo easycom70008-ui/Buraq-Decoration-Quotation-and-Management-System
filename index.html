@@ -415,13 +415,13 @@ if ('serviceWorker' in navigator) {
 <div><label for="bdOmegaSpacing">اومیگا کا فاصلہ (سم)</label><input id="bdOmegaSpacing" min="1" step="any" type="number" inputmode="decimal" value="40"/></div>
 <div style="grid-column:1/-1">
 <label>سیخوں کا درمیانی فاصلہ (سینٹی میٹر)</label>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0" class="no-print">
-<button type="button" class="secondary" dir="ltr" onclick="bdRodSpacing(60)">60/60</button><button type="button" class="secondary" dir="ltr" onclick="bdRodSpacing(70)">70/70</button><button type="button" class="secondary" dir="ltr" onclick="bdRodSpacing(80)">80/80</button>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0" class="no-print">
+<button type="button" class="secondary" dir="ltr" style="padding:8px 2px!important;white-space:nowrap!important" onclick="bdRodSpacing(60,60)">60/60</button><button type="button" class="secondary" dir="ltr" style="padding:8px 2px!important;white-space:nowrap!important" onclick="bdRodSpacing(70,70)">70/70</button><button type="button" class="secondary" dir="ltr" style="padding:8px 2px!important;white-space:nowrap!important" onclick="bdRodSpacing(70,60)">70/60</button><button type="button" class="secondary" dir="ltr" style="padding:8px 2px!important;white-space:nowrap!important" onclick="bdRodSpacing(80,80)">80/80</button>
 </div>
 <div class="grid"><div><label for="x">لمبائی کی سمت (مینول)</label><input id="x" min="1" step="any" type="number" inputmode="decimal" value="60"/></div>
 <div><label for="y">چوڑائی کی سمت (مینول)</label><input id="y" min="1" step="any" type="number" inputmode="decimal" value="60"/></div></div>
 </div>
-<div><label for="drop">سیلنگ کی نیچائی</label><select id="drop"><option value="10">10 سینٹی میٹر</option><option selected="" value="20">20 سینٹی میٹر</option><option value="30">30 سینٹی میٹر</option><option value="40">40 سینٹی میٹر</option></select></div>
+<div><label for="drop">سیلنگ کی نیچائی (سم، مینول)</label><input id="drop" min="1" max="300" step="any" type="number" inputmode="decimal" value="20" onchange="this.value=bdCeilingDrop(this.value);calc();saveCalcState()"/></div>
 <div style="grid-column:1/-1"><section class="summary" style="margin:4px 0;text-align:right"><label for="bdCLMode">مزدوری کا طریقہ</label><select id="bdCLMode"><option value="area">فی مربع میٹر (مینول)</option><option value="daily">فی دن</option><option value="team">معلم اور عامل — روزانہ کام کے مطابق</option></select><div id="bdCLAreaFields" class="grid" style="margin-top:6px"><div><label for="labor">مزدوری فی مربع میٹر (ریال)</label><input id="labor" type="number" min="0" step=".01" value="25" inputmode="decimal"></div></div><div id="bdCLDailyFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdCLWorkers">مزدوروں کی تعداد</label><input id="bdCLWorkers" type="number" min="1" step="1" value="2" inputmode="numeric"></div><div><label for="bdCLDays">کام کے دن</label><input id="bdCLDays" type="number" min="0" step=".5" value="1" inputmode="decimal"></div><div><label for="bdCLDailyRate">فی مزدور یومیہ اجرت (ریال)</label><input id="bdCLDailyRate" type="number" min="0" step=".01" value="125" inputmode="decimal"></div></div><div id="bdCLTeamFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdCLProductivity">ایک معلم + ایک عامل کا روزانہ مکمل کام (م²)</label><input id="bdCLProductivity" type="number" min=".01" step=".01" value="20" inputmode="decimal"></div><div><label for="bdCLTeams">دو رکنی ٹیموں کی تعداد</label><input id="bdCLTeams" type="number" min="1" step="1" value="1" inputmode="numeric"></div><div><label for="bdCLMaster">معلم یومیہ اجرت (ریال)</label><input id="bdCLMaster" type="number" min="0" step=".01" value="150" inputmode="decimal"></div><div><label for="bdCLHelper">عامل یومیہ اجرت (ریال)</label><input id="bdCLHelper" type="number" min="0" step=".01" value="100" inputmode="decimal"></div></div><div id="bdCLSummary" role="status" aria-live="polite" style="margin-top:6px;font-size:13px"></div></section></div>
 </div>
 </section><section class="card ceiling-input-section">
@@ -1577,14 +1577,15 @@ function bdCatApply(){
  calc();saveCalcState();$('bdCatDialog').close();
 }
 
-function bdRodSpacing(n){$('x').value=n;$('y').value=n;calc();saveCalcState();}
+function bdRodSpacing(x,y=x){$('x').value=x;$('y').value=y;calc();saveCalcState();}
+function bdCeilingDrop(value){return Math.min(300,Math.max(1,Number(value)||20));}
 function calc(){
  const mode=window.APP_MODE||'combined';
  const roomData=[...document.querySelectorAll('.room-row')].map(row=>{const room=readCeilingRoom(row);row.querySelector('.room-area').textContent='رقبہ: '+fmt(roomArea(room))+' م²';return room;}).filter(r=>r.length>0&&r.width>0);
  const A=roomData.reduce((s,r)=>s+roomArea(r),0);
  const roomSummary=summarizeCeilingRooms(roomData);renderCeilingRoomSummary(mode==='wall'?[]:roomSummary);
  const P=roomData.reduce((s,r)=>s+2*(r.length+r.width)*r.count,0);
- const drop=Math.max(1,num('drop'));
+ const drop=bdCeilingDrop($('drop').value);
  const board=document.querySelector('input[name="board"]:checked').value;
  const rate=board==='hayat'?num('boardHayat'):board==='madi'?num('boardMadi'):num('boardGreen');
  const ceilingWastePct=Math.max(0,num('ceilingWaste')),wallWastePct=Math.max(0,num('wallWaste'));
