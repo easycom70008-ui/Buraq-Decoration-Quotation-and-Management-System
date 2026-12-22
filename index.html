@@ -4440,19 +4440,19 @@ function bdMarketRender(){
 </script>
 <style id="bd-rate-import-css">.bd-import>button,.bd-import>label{display:block;width:100%;box-sizing:border-box;margin:5px 0}.bd-import canvas{display:block;width:100%;max-height:400px;object-fit:contain;background:#fff;border:1px solid #b6d6be;border-radius:6px}.bd-import canvas[hidden]{display:none}.bd-import input:not([type=checkbox]){max-width:100%;min-width:0;box-sizing:border-box}.bd-import-head{display:flex;align-items:center;gap:6px}.bd-import-head input[type=checkbox],.bd-import-confirm input[type=checkbox]{width:18px;height:18px;flex:none}.bd-import-head b{flex:1}.bd-import-head button{width:auto;padding:4px 8px;margin:0}.bd-import-confirm{display:flex!important;align-items:center;gap:6px}.bd-import #bdImportStatus:not(:empty){display:block;padding:7px;border:1px solid #b6d6be;border-radius:6px;background:#edf7ee;color:#07533e;overflow-wrap:anywhere}.bd-import #bdImportStatus:empty{display:none}.bd-import pre{white-space:pre-wrap;overflow-wrap:anywhere}.bd-import .bd-market-grid button{width:100%;min-width:0;white-space:normal}.bd-import .bd-market-grid label{min-width:0}.bd-import .bd-market-grid input,.bd-import .bd-market-grid select{min-width:0;width:100%} .bd-import-table-scroll{max-width:100%;overflow:auto;max-height:65vh;overscroll-behavior:contain;border:1px solid #b6d6be;border-radius:6px}.bd-import-table{direction:rtl;border-collapse:collapse;width:max-content;min-width:100%;table-layout:auto}.bd-import-table th,.bd-import-table td{padding:3px!important;white-space:nowrap;font-size:12px!important;border:1px solid #d5e5da;vertical-align:middle;text-align:center}.bd-import-table th{position:sticky;top:0;z-index:1;background:#07533e;color:white}.bd-import-table input,.bd-import-table select{margin:0!important;padding:4px!important;font-size:12px!important;min-height:32px;width:94px!important;max-width:none!important;box-sizing:border-box}.bd-import-table input[type=number]{width:70px!important}.bd-import-table input[type=checkbox]{width:18px!important;height:18px;min-height:0}.bd-import-table button{width:32px!important;min-height:32px;margin:0!important;padding:0!important;font-size:18px!important}
 .bd-rate-matrices,.bd-rate-vendor{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
-.bd-rate-scroll{width:100%;max-width:100%;overflow-x:auto;border:1px solid #b6d6be;border-radius:6px;margin:5px 0;box-sizing:border-box}
-#bdMenuHub .bd-rate-matrix{width:100%!important;min-width:var(--bd-rate-width)!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0;direction:rtl;margin:0!important}
-#bdMenuHub .bd-rate-matrix th,#bdMenuHub .bd-rate-matrix td{box-sizing:border-box;padding:1px!important;border-left:1px solid #d5e5da;border-bottom:1px solid #d5e5da;text-align:center!important;vertical-align:middle!important;font-size:11px!important;line-height:1.3;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
+.bd-rate-scroll{width:100%;max-width:100%;min-width:0;overflow-x:auto;border:1px solid #b6d6be;border-radius:4px;margin:3px 0;box-sizing:border-box}
+#bdMenuHub #bdHubBody .bd-rate-matrix{width:100%!important;min-width:var(--bd-rate-width)!important;max-width:none!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0;direction:rtl;margin:0!important}
+#bdMenuHub #bdHubBody .bd-rate-matrix th,#bdMenuHub #bdHubBody .bd-rate-matrix td{box-sizing:border-box!important;padding:1px!important;height:23px!important;border-left:1px solid #d5e5da;border-bottom:1px solid #d5e5da;text-align:center!important;vertical-align:middle!important;font-size:10px!important;line-height:1.15!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
 #bdMenuHub .bd-rate-matrix thead th{background:#07533e;color:#fff;white-space:nowrap!important}
-#bdMenuHub .bd-rate-matrix tr>*:first-child{width:64px!important;min-width:64px!important;position:sticky;right:0;z-index:1}
-#bdMenuHub .bd-rate-matrix tbody th{background:#edf7ee;color:#07533e}
+#bdMenuHub #bdHubBody .bd-rate-matrix tr>*:first-child{width:56px!important;min-width:56px!important;max-width:56px!important;position:sticky;right:0;z-index:2}
+#bdMenuHub #bdHubBody .bd-rate-matrix tbody th{background:#e0efe6;color:#07533e!important;font-weight:700;white-space:normal!important;overflow-wrap:normal!important;box-shadow:-1px 0 #c5dacd}
 .bd-rate-name b,.bd-rate-name small{display:block}
 .bd-rate-name small,.bd-rate-compare,.bd-rate-duplicate{font-size:10px;line-height:1.3}
 .bd-rate-cell{display:grid;gap:1px;min-width:0;padding:0}
-#bdMenuHub .bd-rate-cell input[type=number]{width:100%!important;min-width:0!important;max-width:100%!important;height:23px!important;min-height:0!important;margin:0!important;padding:0!important;box-sizing:border-box!important;font-size:11px!important;line-height:1.1!important;text-align:center!important;direction:ltr;appearance:textfield;-moz-appearance:textfield}
+#bdMenuHub #bdHubBody .bd-rate-cell input[type=number]{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:19px!important;min-height:19px!important;max-height:19px!important;margin:0!important;padding:0 1px!important;box-sizing:border-box!important;font:500 10px/1 Arial,sans-serif!important;font-variant-numeric:tabular-nums;text-align:center!important;direction:ltr;border:1px solid #c8dacf!important;border-radius:3px!important;background:#fff;appearance:textfield;-moz-appearance:textfield}
 .bd-rate-cell input::-webkit-inner-spin-button,.bd-rate-cell input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #bdMenuHub .bd-rate-cell input:focus{outline:2px solid #08744b;outline-offset:-2px;background:#fff}
-#bdMenuHub .bd-rate-cell input.bd-rate-dirty{background:#e0f4df;border-color:#08744b}
+#bdMenuHub #bdHubBody .bd-rate-cell input.bd-rate-dirty{background:#e0f4df;border-color:#08744b}
 .bd-rate-detail-controls{display:flex;align-items:center;gap:4px;margin:4px 0}
 #bdMenuHub .bd-rate-detail-controls select{min-width:0;flex:1;width:auto!important;margin:0!important;font-size:11px!important;padding:3px!important}
 #bdMenuHub .bd-rate-detail-controls button{width:auto!important;flex:none;margin:0!important;font-size:11px!important;padding:4px!important}
@@ -4460,8 +4460,8 @@ function bdMarketRender(){
 .bd-rate-duplicate{color:#a33;display:block}
 .bd-rate-empty{color:#81938a;background:#f6faf7}
 #bdMenuHub .bd-rate-saved{width:100%!important;min-width:0!important;min-height:29px!important;margin:0!important;padding:3px 0!important;font-size:12px!important;white-space:nowrap!important}
-#bdMenuHub .bd-rate-lowest{border-color:#08744b!important;color:#07533e!important;font-weight:bold}
-.bd-rate-vendor{background:#fff;border:1px solid #b6d6be;border-radius:7px;padding:5px;margin:6px 0}
+#bdMenuHub #bdHubBody .bd-rate-cell input.bd-rate-lowest{border-color:#08744b!important;color:#07533e!important;font-weight:bold}
+.bd-rate-vendor{background:#fff;border:1px solid #b6d6be;border-radius:6px;padding:2px;margin:4px 0}
 .bd-rate-vendor>button{width:100%;margin:3px 0}
 .bd-rate-edit{max-width:calc(100vw - 24px);width:340px;box-sizing:border-box;direction:rtl;padding:10px}
 .bd-rate-edit .bd-market-grid label[hidden]{display:none!important}
@@ -4583,20 +4583,29 @@ function bdRateGroups(rows){
  }
  return [...groups.values()];
 }
+// Compact labels are presentation-only; full specs remain on original records.
+function bdRateCompactName(g){
+ const title=[bdCatNames(g.kind),g.type,g.length?g.length+' م':'',!g.length?g.unit:''].filter(Boolean).join(' · ');
+ const sized=String(g.type||'').trim().match(/^([0-9]+(?:\.[0-9]+)?)\s*(?:سم|cm|سینٹی\s*میٹر)$/i);
+ const type=sized?sized[1]:String(g.type||'').trim();
+ const length=g.length&&Number(g.length)!==3?g.length+'م':'';
+ const suffix=[type,length,!g.length&&g.unit!=='پیس'?g.unit:''].filter(Boolean).join(' ');
+ return {text:[bdCatNames(g.kind),suffix].filter(Boolean).join(' '),title};
+}
 function bdRateMatrix(rows,makeCell){
  const root=bdMarketNode('div',undefined,'bd-rate-matrices'),groups=bdRateGroups(rows);
  for(const gauged of [true,false]){
   const section=groups.filter(g=>g.gauged===gauged);if(!section.length)continue;
   const gauges=gauged?[...new Set(section.flatMap(g=>[...g.cells.keys()]))].sort((a,b)=>a-b):[null];
   const sc=bdMarketNode('div',undefined,'bd-rate-scroll'),table=bdMarketNode('table',undefined,'bd-rate-matrix');
-  table.style.setProperty('--bd-rate-width',Math.max(130,64+gauges.length*39)+'px');
+  const digits=Math.max(4,...section.flatMap(g=>[...g.cells.values()].flat().map(r=>String(r.rate??'').length)));
+  const colWidth=Math.max(31,digits*6+4);
+  table.style.setProperty('--bd-rate-width',Math.max(104,56+gauges.length*colWidth)+'px');
   const head=table.createTHead().insertRow(),label=bdMarketNode('th','سامان');label.scope='col';head.append(label);
   for(const gauge of gauges){const th=bdMarketNode('th',gauge===null?'ریٹ':gauge.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:8,useGrouping:false}));th.scope='col';head.append(th);}
   const body=table.createTBody();
   for(const g of section){
-   const tr=body.insertRow(),name=bdMarketNode('th',undefined,'bd-rate-name');name.scope='row';name.append(bdMarketNode('b',bdCatNames(g.kind)));
-   const spec=[g.type,g.length?g.length+' م':'',!g.length?g.unit:''].filter(Boolean).join(' · ');
-   if(spec)name.append(bdMarketNode('small',spec));tr.append(name);
+   const tr=body.insertRow(),compact=bdRateCompactName(g),name=bdMarketNode('th',compact.text,'bd-rate-name');name.scope='row';name.title=compact.title;name.setAttribute('aria-label',compact.title);tr.append(name);
    for(const gauge of gauges){const td=tr.insertCell(),records=g.cells.get(gauge)||[];
     if(!records.length){td.textContent='—';td.className='bd-rate-empty';}
     for(const r of records)td.append(makeCell(r));
@@ -4638,7 +4647,7 @@ function bdRatePrice(r,onEdit){
 function bdImportRender(){
  const wrap=$('bdImportRows');if(!wrap)return;wrap.replaceChildren();
  $('bdImportSave').disabled=!bdImportRows.length;if(!bdImportRows.length)return;
- const hint=bdMarketNode('p',bdImportRows.length+' ریٹس · گیج mm · قیمت ریال — قیمت پر چھو کر درست کریں۔','note');
+ const hint=bdMarketNode('p',bdImportRows.length+' ریٹس · گیج mm · ریال · عام لمبائی 3 م، سائز سم۔','note');
  const refreshers=[];
  const detail=bdMarketNode('div',undefined,'bd-rate-detail-controls'),pick=document.createElement('select'),edit=bdMarketNode('button','تفصیل درست کریں','secondary');
  pick.setAttribute('aria-label','گیج، سائز یا لمبائی کی تصحیح کے لیے سامان منتخب کریں');
