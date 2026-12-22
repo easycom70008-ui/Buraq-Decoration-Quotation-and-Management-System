@@ -1667,6 +1667,7 @@ function bdHangerRender(kind,plan,manual,extraPct,jaserBase,jaserFinal,rodFinal,
    row('اضافی ویسٹج',p.without.waste,p.withJoin.waste)+
    row('کل خریداری',p.without.final,p.withJoin.final,'bd-hanger-compare-total')+
    row('قیمت (ریال)',fmt(p.without.cost),fmt(p.withJoin.cost))+
+   line('رقم کی بچت','<span style="color:#047857">'+fmt(Math.max(0,p.without.cost-p.withJoin.cost))+' ریال</span>')+
    '<p class="bd-hanger-note">* منظور شدہ جوڑ کا کم از کم تخمینہ؛ اوورلیپ اور کٹنگ سے تعداد بڑھ سکتی ہے۔'+(manual!==null?' مینول تعداد صرف منتخب حساب میں۔':'')+'</p></div>';
  }
  summary.innerHTML=rows.map(r=>line(...r)).join('')+'<details class="bd-hanger-details"'+(wasOpen?' open':'')+'><summary>کٹنگ کی تفصیل</summary>'+details.map(r=>line(...r)).join('')+'</details>'+comparison+(warning?'<p class="bd-hanger-warning">'+warning+'</p>':'');
