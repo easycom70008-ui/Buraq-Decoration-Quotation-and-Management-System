@@ -409,11 +409,19 @@ if ('serviceWorker' in navigator) {
 <label class="radio"><input name="board" type="radio" value="madi"/> مدی کمپنی عام بورڈ — 25 ریال</label>
 <label class="radio"><input name="board" type="radio" value="green"/> سبز رطوبت والا بورڈ — 33 ریال</label>
 </section><section class="card ceiling-input-section">
-<h2>3۔ گرڈ اور مزدوری</h2>
+<h2>3۔ حدید، سیخ اور مزدوری</h2>
 <div class="grid">
-<div><label>گرڈ فاصلہ X (سینٹی میٹر)</label><input id="x" min="1" type="number" value="60"/></div>
-<div><label>گرڈ فاصلہ Y (سینٹی میٹر)</label><input id="y" min="1" type="number" value="60"/></div>
-<div><label>سیلنگ ڈراپ</label><select id="drop"><option value="10">10 سینٹی میٹر</option><option selected="" value="20">20 سینٹی میٹر</option><option value="30">30 سینٹی میٹر</option><option value="40">40 سینٹی میٹر</option></select></div>
+<div><label for="bdJaserSpacing">جسر کا فاصلہ (سم)</label><input id="bdJaserSpacing" min="1" step="any" type="number" inputmode="decimal" value="40"/></div>
+<div><label for="bdOmegaSpacing">اومیگا کا فاصلہ (سم)</label><input id="bdOmegaSpacing" min="1" step="any" type="number" inputmode="decimal" value="40"/></div>
+<div style="grid-column:1/-1">
+<label>سیخوں کا درمیانی فاصلہ (سینٹی میٹر)</label>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0" class="no-print">
+<button type="button" class="secondary" dir="ltr" onclick="bdRodSpacing(60)">60/60</button><button type="button" class="secondary" dir="ltr" onclick="bdRodSpacing(70)">70/70</button><button type="button" class="secondary" dir="ltr" onclick="bdRodSpacing(80)">80/80</button>
+</div>
+<div class="grid"><div><label for="x">لمبائی کی سمت (مینول)</label><input id="x" min="1" step="any" type="number" inputmode="decimal" value="60"/></div>
+<div><label for="y">چوڑائی کی سمت (مینول)</label><input id="y" min="1" step="any" type="number" inputmode="decimal" value="60"/></div></div>
+</div>
+<div><label for="drop">سیلنگ کی نیچائی</label><select id="drop"><option value="10">10 سینٹی میٹر</option><option selected="" value="20">20 سینٹی میٹر</option><option value="30">30 سینٹی میٹر</option><option value="40">40 سینٹی میٹر</option></select></div>
 <div style="grid-column:1/-1"><section class="summary" style="margin:4px 0;text-align:right"><label for="bdCLMode">مزدوری کا طریقہ</label><select id="bdCLMode"><option value="area">فی مربع میٹر (مینول)</option><option value="daily">فی دن</option><option value="team">معلم اور عامل — روزانہ کام کے مطابق</option></select><div id="bdCLAreaFields" class="grid" style="margin-top:6px"><div><label for="labor">مزدوری فی مربع میٹر (ریال)</label><input id="labor" type="number" min="0" step=".01" value="25" inputmode="decimal"></div></div><div id="bdCLDailyFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdCLWorkers">مزدوروں کی تعداد</label><input id="bdCLWorkers" type="number" min="1" step="1" value="2" inputmode="numeric"></div><div><label for="bdCLDays">کام کے دن</label><input id="bdCLDays" type="number" min="0" step=".5" value="1" inputmode="decimal"></div><div><label for="bdCLDailyRate">فی مزدور یومیہ اجرت (ریال)</label><input id="bdCLDailyRate" type="number" min="0" step=".01" value="125" inputmode="decimal"></div></div><div id="bdCLTeamFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdCLProductivity">ایک معلم + ایک عامل کا روزانہ مکمل کام (م²)</label><input id="bdCLProductivity" type="number" min=".01" step=".01" value="20" inputmode="decimal"></div><div><label for="bdCLTeams">دو رکنی ٹیموں کی تعداد</label><input id="bdCLTeams" type="number" min="1" step="1" value="1" inputmode="numeric"></div><div><label for="bdCLMaster">معلم یومیہ اجرت (ریال)</label><input id="bdCLMaster" type="number" min="0" step=".01" value="150" inputmode="decimal"></div><div><label for="bdCLHelper">عامل یومیہ اجرت (ریال)</label><input id="bdCLHelper" type="number" min="0" step=".01" value="100" inputmode="decimal"></div></div><div id="bdCLSummary" role="status" aria-live="polite" style="margin-top:6px;font-size:13px"></div></section></div>
 </div>
 </section><section class="card ceiling-input-section">
@@ -661,7 +669,7 @@ if ('serviceWorker' in navigator) {
 <button class="secondary" onclick="window.print()">پرنٹ / PDF بنائیں</button>
 <button class="secondary" onclick="resetAll()">ری سیٹ</button>
 </div>
-<p class="note">حساب کے مفروضے: بورڈ 1.2×2.4 میٹر (2.88 م²)، جسر/اومیگا/زاویہ 3 میٹر، مسمار 1000 عدد فی ڈبہ، پاسنر 100 عدد فی ڈبہ؛ دیوار کے مسمار 1000 عدد اور فاسنر 100 عدد فی ڈبہ، سیخ 3 میٹر۔ ابتدائی استعمال: جسر 2.5 میٹر/م²، اومیگا 2.5 میٹر/م²، مسمار 25 عدد/م²، پاسنر 2 عدد/م²۔ سیخ کی تعداد گرڈ پوائنٹس اور ڈراپ کے مطابق اندازاً نکالی گئی ہے۔</p>
+<p class="note">حساب کے مفروضے: بورڈ 1.2×2.4 میٹر (2.88 م²)، جسر/اومیگا/زاویہ 3 میٹر، مسمار 1000 عدد فی ڈبہ، پاسنر 100 عدد فی ڈبہ؛ دیوار کے مسمار 1000 عدد اور فاسنر 100 عدد فی ڈبہ، سیخ 3 میٹر۔ جسر اور اومیگا کی مقدار منتخب فاصلے سے اندازاً نکالی جاتی ہے (40 سم پر 2.5 میٹر/م²)۔ مسمار 25 عدد/م²، پاسنر 2 عدد/م²۔ سیخ کی تعداد دونوں سمتوں کے فاصلے اور نیچائی سے اندازاً نکالی جاتی ہے۔ یہ صرف کوٹیشن کا تخمینہ ہے؛ اصل تنصیب کا فاصلہ منظور شدہ ڈیزائن کے مطابق رکھیں۔</p>
 </section></div><div class="app-page" id="workersPage"><button type="button" class="bd-register-open" onclick="bdDailyOpen()">☑ آج کی اجتماعی حاضری</button><button type="button" class="bd-register-open" onclick="bdRegisterOpen()">📋 مشترکہ حاضری رجسٹر</button><section class="card" id="managementForms">
 <h2>مزدور اور سائٹ / مالک کا ریکارڈ</h2>
 <div class="grid" id="projectForm">
@@ -1569,6 +1577,7 @@ function bdCatApply(){
  calc();saveCalcState();$('bdCatDialog').close();
 }
 
+function bdRodSpacing(n){$('x').value=n;$('y').value=n;calc();saveCalcState();}
 function calc(){
  const mode=window.APP_MODE||'combined';
  const roomData=[...document.querySelectorAll('.room-row')].map(row=>{const room=readCeilingRoom(row);row.querySelector('.room-area').textContent='رقبہ: '+fmt(roomArea(room))+' م²';return room;}).filter(r=>r.length>0&&r.width>0);
@@ -1579,9 +1588,10 @@ function calc(){
  const board=document.querySelector('input[name="board"]:checked').value;
  const rate=board==='hayat'?num('boardHayat'):board==='madi'?num('boardMadi'):num('boardGreen');
  const ceilingWastePct=Math.max(0,num('ceilingWaste')),wallWastePct=Math.max(0,num('wallWaste'));
- const x=Math.max(1,num('x')),y=Math.max(1,num('y'));
+ const x=Math.max(1,num('x')||60),y=Math.max(1,num('y')||60);
  const boards=ceil(A/2.88);
- const jaser=ceil(A*2.5/3),omega=ceil(A*2.5/3),angle=ceil(P/3);
+ const jaserSpacing=Math.max(1,num('bdJaserSpacing')||40),omegaSpacing=Math.max(1,num('bdOmegaSpacing')||40);
+ const jaser=ceil(A*(100/jaserSpacing)/3),omega=ceil(A*(100/omegaSpacing)/3),angle=ceil(P/3);
  const ceilingScrewCount=ceil(A*25),ceilingFastCount=ceil(A*2);
  const masmar=ceil(ceilingScrewCount/1000),fastener=ceil(ceilingFastCount/100);
  const points=roomData.reduce((sum,r)=>sum+(ceil(r.length*100/x)+1)*(ceil(r.width*100/y)+1)*r.count,0);
