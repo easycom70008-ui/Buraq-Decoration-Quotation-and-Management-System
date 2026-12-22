@@ -4424,6 +4424,7 @@ function bdMarketRender(){
  const records=bdCatData().filter(bdCatValid),g=bdMarketGroups[bdMarketCurrent];
  const rows=bdMarketCurrent==='vendors'?records.slice().sort((a,b)=>(a.vendor||'').localeCompare(b.vendor||'')||a.rate-b.rate):bdMarketCurrent==='history'?records.slice().sort((a,b)=>String(b.updatedAt||'').localeCompare(a.updatedAt||'')):records.filter(x=>g[2].includes(x.kind));
  if(!rows.length){box.append(bdMarketNode('p','ابھی کوئی محفوظ ریٹ نہیں۔ اصل مارکیٹ ریٹ درج کریں۔','note'));return;}
+ if(bdMarketCurrent==='metal'){bdMarketMetalMatrix(box,rows);return;}
  for(const x of rows){
   const card=bdMarketNode('div',undefined,'bd-market-record');
   card.append(bdMarketNode('b',bdCatNames(x.kind)+' — '+bdCatLabel(x)),bdMarketNode('div',money(x.rate)+' ریال','bd-market-rate'),bdMarketNode('div','دوکاندار: '+(x.vendor||'درج نہیں')+' • '+bdMarketDate(x.updatedAt),'note'));
@@ -4437,7 +4438,33 @@ function bdMarketRender(){
  }
 }
 </script>
-<style id="bd-rate-import-css">.bd-import>button,.bd-import>label{display:block;width:100%;box-sizing:border-box;margin:5px 0}.bd-import canvas{display:block;width:100%;max-height:400px;object-fit:contain;background:#fff;border:1px solid #b6d6be;border-radius:6px}.bd-import canvas[hidden]{display:none}.bd-import input:not([type=checkbox]){max-width:100%;min-width:0;box-sizing:border-box}.bd-import-head{display:flex;align-items:center;gap:6px}.bd-import-head input[type=checkbox],.bd-import-confirm input[type=checkbox]{width:18px;height:18px;flex:none}.bd-import-head b{flex:1}.bd-import-head button{width:auto;padding:4px 8px;margin:0}.bd-import-confirm{display:flex!important;align-items:center;gap:6px}.bd-import #bdImportStatus:not(:empty){display:block;padding:7px;border:1px solid #b6d6be;border-radius:6px;background:#edf7ee;color:#07533e;overflow-wrap:anywhere}.bd-import #bdImportStatus:empty{display:none}.bd-import pre{white-space:pre-wrap;overflow-wrap:anywhere}.bd-import .bd-market-grid button{width:100%;min-width:0;white-space:normal}.bd-import .bd-market-grid label{min-width:0}.bd-import .bd-market-grid input,.bd-import .bd-market-grid select{min-width:0;width:100%} .bd-import-table-scroll{max-width:100%;overflow:auto;max-height:65vh;overscroll-behavior:contain;border:1px solid #b6d6be;border-radius:6px}.bd-import-table{direction:rtl;border-collapse:collapse;width:max-content;min-width:100%;table-layout:auto}.bd-import-table th,.bd-import-table td{padding:3px!important;white-space:nowrap;font-size:12px!important;border:1px solid #d5e5da;vertical-align:middle;text-align:center}.bd-import-table th{position:sticky;top:0;z-index:1;background:#07533e;color:white}.bd-import-table input,.bd-import-table select{margin:0!important;padding:4px!important;font-size:12px!important;min-height:32px;width:94px!important;max-width:none!important;box-sizing:border-box}.bd-import-table input[type=number]{width:70px!important}.bd-import-table input[type=checkbox]{width:18px!important;height:18px;min-height:0}.bd-import-table button{width:32px!important;min-height:32px;margin:0!important;padding:0!important;font-size:18px!important}</style>
+<style id="bd-rate-import-css">.bd-import>button,.bd-import>label{display:block;width:100%;box-sizing:border-box;margin:5px 0}.bd-import canvas{display:block;width:100%;max-height:400px;object-fit:contain;background:#fff;border:1px solid #b6d6be;border-radius:6px}.bd-import canvas[hidden]{display:none}.bd-import input:not([type=checkbox]){max-width:100%;min-width:0;box-sizing:border-box}.bd-import-head{display:flex;align-items:center;gap:6px}.bd-import-head input[type=checkbox],.bd-import-confirm input[type=checkbox]{width:18px;height:18px;flex:none}.bd-import-head b{flex:1}.bd-import-head button{width:auto;padding:4px 8px;margin:0}.bd-import-confirm{display:flex!important;align-items:center;gap:6px}.bd-import #bdImportStatus:not(:empty){display:block;padding:7px;border:1px solid #b6d6be;border-radius:6px;background:#edf7ee;color:#07533e;overflow-wrap:anywhere}.bd-import #bdImportStatus:empty{display:none}.bd-import pre{white-space:pre-wrap;overflow-wrap:anywhere}.bd-import .bd-market-grid button{width:100%;min-width:0;white-space:normal}.bd-import .bd-market-grid label{min-width:0}.bd-import .bd-market-grid input,.bd-import .bd-market-grid select{min-width:0;width:100%} .bd-import-table-scroll{max-width:100%;overflow:auto;max-height:65vh;overscroll-behavior:contain;border:1px solid #b6d6be;border-radius:6px}.bd-import-table{direction:rtl;border-collapse:collapse;width:max-content;min-width:100%;table-layout:auto}.bd-import-table th,.bd-import-table td{padding:3px!important;white-space:nowrap;font-size:12px!important;border:1px solid #d5e5da;vertical-align:middle;text-align:center}.bd-import-table th{position:sticky;top:0;z-index:1;background:#07533e;color:white}.bd-import-table input,.bd-import-table select{margin:0!important;padding:4px!important;font-size:12px!important;min-height:32px;width:94px!important;max-width:none!important;box-sizing:border-box}.bd-import-table input[type=number]{width:70px!important}.bd-import-table input[type=checkbox]{width:18px!important;height:18px;min-height:0}.bd-import-table button{width:32px!important;min-height:32px;margin:0!important;padding:0!important;font-size:18px!important}
+.bd-rate-matrices,.bd-rate-vendor{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.bd-rate-scroll{width:100%;max-width:100%;overflow-x:auto;border:1px solid #b6d6be;border-radius:6px;margin:5px 0;box-sizing:border-box}
+#bdMenuHub .bd-rate-matrix{width:100%!important;min-width:var(--bd-rate-width)!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0;direction:rtl;margin:0!important}
+#bdMenuHub .bd-rate-matrix th,#bdMenuHub .bd-rate-matrix td{box-sizing:border-box;padding:3px 1px!important;border-left:1px solid #d5e5da;border-bottom:1px solid #d5e5da;text-align:center!important;vertical-align:middle!important;font-size:11px!important;line-height:1.3;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
+#bdMenuHub .bd-rate-matrix thead th{background:#07533e;color:#fff;white-space:nowrap!important}
+#bdMenuHub .bd-rate-matrix tr>*:first-child{width:76px!important;min-width:76px!important;position:sticky;right:0;z-index:1}
+#bdMenuHub .bd-rate-matrix tbody th{background:#edf7ee;color:#07533e}
+.bd-rate-name b,.bd-rate-name small{display:block}
+.bd-rate-name small,.bd-rate-compare,.bd-rate-duplicate{font-size:10px;line-height:1.3}
+.bd-rate-cell{display:grid;gap:2px;min-width:0;padding:1px 0}
+#bdMenuHub .bd-rate-cell input[type=number]{width:100%!important;min-width:0!important;max-width:100%!important;height:27px!important;min-height:0!important;margin:0!important;padding:1px!important;box-sizing:border-box!important;font-size:12px!important;line-height:1.1!important;text-align:center!important;direction:ltr;appearance:textfield;-moz-appearance:textfield}
+.bd-rate-cell input::-webkit-inner-spin-button,.bd-rate-cell input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.bd-rate-cell-tools{display:flex;gap:1px;align-items:center;justify-content:center}
+#bdMenuHub .bd-rate-cell-tools input[type=checkbox]{appearance:auto!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:0!important;margin:0!important;padding:0!important;flex:none}
+#bdMenuHub .bd-rate-cell-tools button{width:19px!important;min-width:19px!important;height:19px!important;min-height:0!important;margin:0!important;padding:0!important;font-size:12px!important;line-height:1!important;box-shadow:none!important}
+.bd-rate-compare{color:#536960;white-space:nowrap;display:block}
+.bd-rate-compare[hidden]{display:none!important}
+.bd-rate-duplicate{color:#a33;display:block}
+.bd-rate-empty{color:#81938a;background:#f6faf7}
+#bdMenuHub .bd-rate-saved{width:100%!important;min-width:0!important;min-height:29px!important;margin:0!important;padding:3px 0!important;font-size:12px!important;white-space:nowrap!important}
+#bdMenuHub .bd-rate-lowest{border-color:#08744b!important;color:#07533e!important;font-weight:bold}
+.bd-rate-vendor{background:#fff;border:1px solid #b6d6be;border-radius:7px;padding:5px;margin:6px 0}
+.bd-rate-vendor>button{width:100%;margin:3px 0}
+.bd-rate-edit{max-width:calc(100vw - 24px);width:340px;box-sizing:border-box;direction:rtl;padding:10px}
+.bd-rate-edit .bd-market-grid label[hidden]{display:none!important}
+</style>
 <script>
 // Buraq rate import: staged edits, explicit confirmation, atomic catalog commit.
 const bdImportKinds=['jaser','omega','angle','dwStudPrice','dwRunnerPrice','rod','doubleAngle','shadow','tube','board','masmar','fastener','paint','putty','tape','other'];
@@ -4473,8 +4500,8 @@ function bdImportParse(tsv){
  }return out;
 }
 function bdImportOpen(){if(bdImportCancelScan)bdImportCancelScan();bdImportRows=[];bdImportImage=null;bdImportRotation=0;++bdImportJob;
- bdMenuHub('تصویر سے ریٹ کیٹلاگ','marketCategory',`<div class="bd-market bd-import"><button type="button" class="secondary" onclick="bdMarketHub()">تمام کیٹیگریاں</button><p class="note">تصویر سیدھی کریں، صرف ریٹ ٹیبل منتخب کریں۔ خودکار پڑھائی کے بعد ہر قیمت اصل لسٹ سے ملائیں۔</p><label>ریٹ لسٹ کی تصویر<input type="file" id="bdImportFile" accept="image/*"></label><canvas id="bdImportPreview" hidden></canvas><div class="bd-market-grid"><button type="button" id="bdImportRotate" class="secondary" disabled>تصویر گھمائیں</button><button type="button" id="bdImportScan" disabled>تصویر پڑھیں (آن لائن)</button></div><p class="note" id="bdImportStatus" role="status" aria-live="polite"></p><button type="button" id="bdImportPreset" class="secondary">فراہم کردہ اصل حدید لسٹ</button><div class="bd-market-grid"><label>تمام اندراجات کی کمپنی<input id="bdImportBrand" placeholder="کمپنی کا نام"></label><label>تمام اندراجات کا دوکاندار<input id="bdImportVendor" placeholder="دکان کا نام"></label></div><button type="button" id="bdImportApplyMeta" class="secondary">کمپنی اور دوکاندار تمام قطاروں میں لگائیں</button><button type="button" id="bdImportAdd" class="secondary">+ مینول ریٹ شامل کریں (آف لائن)</button><div id="bdImportRows"></div><label class="bd-import-confirm"><input type="checkbox" id="bdImportConfirm"> میں نے گیج، سائز، پیس لمبائی، کمپنی اور اصل قیمتیں جانچ لی ہیں</label><button type="button" id="bdImportSave">منتخب ریٹس ایک ساتھ محفوظ کریں</button></div>`);
- bdImportCanvas=$('bdImportPreview');$('bdImportFile').onchange=bdImportLoadImage;$('bdImportRotate').onclick=()=>{bdImportRotation=(bdImportRotation+90)%360;bdImportDraw();};$('bdImportScan').onclick=bdImportScan;$('bdImportPreset').onclick=()=>{if(bdImportRows.length&&!confirm('موجودہ غیر محفوظ مسودہ تبدیل کریں؟'))return;if(bdImportCancelScan)bdImportCancelScan();bdImportRows=bdImportPreset().map(r=>({...r,brand:$('bdImportBrand').value.trim(),vendor:$('bdImportVendor').value.trim()}));bdImportRender();$('bdImportStatus').textContent='اصل تصویر کے ریٹس: 4.5 کو 0.45 پڑھا گیا ہے؛ عام پیس 3 میٹر فرض کیا گیا ہے۔ کمپنی درج اور تمام اندراجات تصدیق کریں۔';};$('bdImportApplyMeta').onclick=()=>{for(const r of bdImportRows){r.brand=$('bdImportBrand').value.trim();r.vendor=$('bdImportVendor').value.trim();}bdImportRender();};$('bdImportAdd').onclick=()=>{bdImportRows.push({kind:'jaser',type:'',gauge:.6,length:3,rate:'',brand:$('bdImportBrand').value.trim(),vendor:$('bdImportVendor').value.trim(),unit:'پیس',selected:true});bdImportRender();};$('bdImportSave').onclick=bdImportSave;bdImportRender();
+ bdMenuHub('تصویر سے ریٹ کیٹلاگ','marketCategory',`<div class="bd-market bd-import"><button type="button" class="secondary" onclick="bdMarketHub()">تمام کیٹیگریاں</button><p class="note">تصویر سیدھی کریں، صرف ریٹ ٹیبل منتخب کریں۔ خودکار پڑھائی کے بعد ہر قیمت اصل لسٹ سے ملائیں۔</p><label>ریٹ لسٹ کی تصویر<input type="file" id="bdImportFile" accept="image/*"></label><canvas id="bdImportPreview" hidden></canvas><div class="bd-market-grid"><button type="button" id="bdImportRotate" class="secondary" disabled>تصویر گھمائیں</button><button type="button" id="bdImportScan" disabled>تصویر پڑھیں (آن لائن)</button></div><p class="note" id="bdImportStatus" role="status" aria-live="polite"></p><button type="button" id="bdImportPreset" class="secondary">فراہم کردہ اصل حدید لسٹ</button><div class="bd-market-grid"><label>کمپنی / شرکہ<input id="bdImportBrand" placeholder="کمپنی کا نام"></label><label>دوکاندار<input id="bdImportVendor" placeholder="دکان کا نام"></label></div><button type="button" id="bdImportAdd" class="secondary">+ مینول ریٹ شامل کریں (آف لائن)</button><div id="bdImportRows"></div><label class="bd-import-confirm"><input type="checkbox" id="bdImportConfirm"> میں نے گیج، سائز، پیس لمبائی، کمپنی اور اصل قیمتیں جانچ لی ہیں</label><button type="button" id="bdImportSave">منتخب ریٹس ایک ساتھ محفوظ کریں</button></div>`);
+ bdImportCanvas=$('bdImportPreview');$('bdImportFile').onchange=bdImportLoadImage;$('bdImportRotate').onclick=()=>{bdImportRotation=(bdImportRotation+90)%360;bdImportDraw();};$('bdImportScan').onclick=bdImportScan;$('bdImportPreset').onclick=()=>{if(bdImportRows.length&&!confirm('موجودہ غیر محفوظ مسودہ تبدیل کریں؟'))return;if(bdImportCancelScan)bdImportCancelScan();bdImportRows=bdImportPreset().map(r=>({...r,brand:$('bdImportBrand').value.trim(),vendor:$('bdImportVendor').value.trim()}));bdImportRender();$('bdImportStatus').textContent='اصل تصویر کے ریٹس: 4.5 کو 0.45 پڑھا گیا ہے؛ عام پیس 3 میٹر فرض کیا گیا ہے۔ کمپنی درج اور تمام اندراجات تصدیق کریں۔';};$('bdImportAdd').onclick=()=>{bdImportRows.push({kind:'jaser',type:'',gauge:.6,length:3,rate:'',brand:$('bdImportBrand').value.trim(),vendor:$('bdImportVendor').value.trim(),unit:'پیس',selected:true});bdImportRender();};$('bdImportSave').onclick=bdImportSave;bdImportRender();
 }
 function bdImportLoadImage(){const file=this.files?.[0];if(!file)return;const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);if(!$('bdImportPreview'))return;bdImportImage=img;bdImportRotation=0;bdImportDraw();$('bdImportRotate').disabled=$('bdImportScan').disabled=false;};img.onerror=()=>{URL.revokeObjectURL(url);if($('bdImportStatus'))$('bdImportStatus').textContent='تصویر نہیں کھلی۔ دوسری تصویر منتخب کریں۔';};img.src=url;}
 function bdImportDraw(){const c=bdImportCanvas,img=bdImportImage;if(!c||!img)return;const scale=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*scale),h=Math.round(img.naturalHeight*scale),swap=bdImportRotation%180!==0;c.width=swap?h:w;c.height=swap?w:h;const ctx=c.getContext('2d');ctx.translate(c.width/2,c.height/2);ctx.rotate(bdImportRotation*Math.PI/180);ctx.drawImage(img,-w/2,-h/2,w,h);c.hidden=false;}
@@ -4538,27 +4565,105 @@ function bdImportScan(){
  try{document.body.append(frame);}catch(err){finish();status.textContent='تصویر پڑھنے کا نظام شروع نہیں ہو سکا۔';}
 }
 function bdImportRecord(r){const metal=bdCatMetal(r.kind),board=r.kind==='board';return {kind:r.kind,brand:String(r.brand||'').trim(),vendor:String(r.vendor||'').trim(),type:String(r.type||'').trim(),gauge:metal?Number(r.gauge):null,length:metal?Number(r.length):null,...(!metal&&!board?{unit:bdMarketFixedUnits[r.kind]||r.unit}:{}),rate:r.rate===''?NaN:Number(r.rate),id:r.id||'draft'};}
+// Presentation only: each cell keeps the original record reference, never combines prices.
+function bdRateGauge(r){
+ if(bdCatMetal(r.kind)&&Number(r.gauge)>0)return Number(r.gauge);
+ if(r.kind==='rod'){const m=String(r.type||'').match(/^\s*(\d+(?:\.\d+)?)\s*mm\s*$/i);if(m&&Number(m[1])>0)return Number(m[1]);}
+ return null;
+}
+function bdRateGroups(rows){
+ const groups=new Map();
+ for(const r of rows){
+  const gauge=bdRateGauge(r),metal=bdCatMetal(r.kind),type=r.kind==='rod'&&gauge!==null?'':String(r.type||'').trim();
+  const length=metal?String(r.length??''):r.kind==='rod'?'3':'',unit=metal?'پیس':String(r.unit||'');
+  const key=JSON.stringify([r.kind,type,length,unit,gauge===null]);
+  if(!groups.has(key))groups.set(key,{kind:r.kind,type,length,unit,gauged:gauge!==null,cells:new Map()});
+  const group=groups.get(key);if(!group.cells.has(gauge))group.cells.set(gauge,[]);group.cells.get(gauge).push(r);
+ }
+ return [...groups.values()];
+}
+function bdRateMatrix(rows,makeCell){
+ const root=bdMarketNode('div',undefined,'bd-rate-matrices'),groups=bdRateGroups(rows);
+ for(const gauged of [true,false]){
+  const section=groups.filter(g=>g.gauged===gauged);if(!section.length)continue;
+  const gauges=gauged?[...new Set(section.flatMap(g=>[...g.cells.keys()]))].sort((a,b)=>a-b):[null];
+  const sc=bdMarketNode('div',undefined,'bd-rate-scroll'),table=bdMarketNode('table',undefined,'bd-rate-matrix');
+  table.style.setProperty('--bd-rate-width',Math.max(150,76+gauges.length*43)+'px');
+  const head=table.createTHead().insertRow(),label=bdMarketNode('th','سامان');label.scope='col';head.append(label);
+  for(const gauge of gauges){const th=bdMarketNode('th',gauge===null?'ریٹ':gauge.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:8,useGrouping:false}));th.scope='col';head.append(th);}
+  const body=table.createTBody();
+  for(const g of section){
+   const tr=body.insertRow(),name=bdMarketNode('th',undefined,'bd-rate-name');name.scope='row';name.append(bdMarketNode('b',bdCatNames(g.kind)));
+   const spec=[g.type,g.length?g.length+' م':'',!g.length?g.unit:''].filter(Boolean).join(' · ');
+   if(spec)name.append(bdMarketNode('small',spec));tr.append(name);
+   for(const gauge of gauges){const td=tr.insertCell(),records=g.cells.get(gauge)||[];
+    if(!records.length){td.textContent='—';td.className='bd-rate-empty';}
+    for(const r of records)td.append(makeCell(r));
+    if(records.length>1)td.append(bdMarketNode('small','متعدد ریٹس','bd-rate-duplicate'));
+   }
+  }
+  sc.append(table);root.append(sc);
+ }
+ return root;
+}
+function bdImportEditSpec(r){
+ const dialog=bdMarketNode('dialog',undefined,'bd-rate-edit');dialog.append(bdMarketNode('h3','ریٹ کی تفصیل'));
+ const fields=bdMarketNode('div',undefined,'bd-market-grid');dialog.append(fields);
+ const controls={};
+ function field(label,key,opts){const holder=bdMarketNode('label',label),el=document.createElement(opts?'select':'input');
+  if(opts)for(const [v,n] of opts)el.add(new Option(n,v));
+  else if(['gauge','length'].includes(key)){el.type='number';el.min='.01';el.step='any';el.inputMode='decimal';}
+  el.value=r[key]??'';controls[key]=el;holder.append(el);fields.append(holder);return holder;
+ }
+ field('سامان','kind',bdImportKinds.map(k=>[k,bdCatNames(k)]));field('قسم / سائز','type');
+ const gauge=field('گیج mm','gauge'),length=field('لمبائی (م)','length'),unit=field('یونٹ','unit');
+ function toggle(){const k=controls.kind.value;gauge.hidden=length.hidden=!bdCatMetal(k);unit.hidden=bdCatMetal(k)||k==='board';if(bdMarketFixedUnits[k]){controls.unit.value=bdMarketFixedUnits[k];controls.unit.readOnly=true;}else controls.unit.readOnly=false;}
+ controls.kind.onchange=toggle;toggle();
+ const actions=bdMarketNode('div',undefined,'bd-market-grid');dialog.append(actions);
+ function button(title,fn){const b=bdMarketNode('button',title,'secondary');b.type='button';b.onclick=fn;actions.append(b);}
+ button('درست کریں',()=>{for(const [key,el] of Object.entries(controls))r[key]=el.value;dialog.close();bdImportRender();});
+ button('حذف کریں',()=>{bdImportRows.splice(bdImportRows.indexOf(r),1);dialog.close();bdImportRender();});
+ button('منسوخ',()=>dialog.close());
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+}
 function bdImportRender(){
  const wrap=$('bdImportRows');if(!wrap)return;wrap.replaceChildren();$('bdImportConfirm').checked=false;
  $('bdImportSave').disabled=!bdImportRows.length;if(!bdImportRows.length)return;
- const hint=bdMarketNode('p',bdImportRows.length+' ریٹس — تمام کالم دیکھنے کے لیے ٹیبل کو دائیں بائیں کریں۔','note');const all=bdMarketNode('button','تمام منتخب کریں','secondary');all.type='button';all.onclick=()=>{const state=!bdImportRows.every(r=>r.selected);for(const r of bdImportRows)r.selected=state;bdImportRender();};all.textContent=bdImportRows.every(r=>r.selected)?'تمام غیر منتخب کریں':'تمام منتخب کریں';
- const sc=bdMarketNode('div',undefined,'bd-import-table-scroll'),table=bdMarketNode('table',undefined,'bd-import-table'),thead=table.createTHead(),hr=thead.insertRow();
- for(const label of ['منتخب','سامان','نیا ریٹ','گیج mm','قسم / سائز','لمبائی م','کمپنی','دوکاندار','پرانا / فرق','یونٹ','حذف']){const th=bdMarketNode('th',label);hr.append(th);}
- const tbody=table.createTBody();
- for(const [i,r] of bdImportRows.entries()){
-  const tr=tbody.insertRow(),check=document.createElement('input');check.type='checkbox';check.checked=r.selected;check.setAttribute('aria-label','ریٹ منتخب کریں '+(i+1));check.onchange=()=>{r.selected=check.checked;$('bdImportConfirm').checked=false;};tr.insertCell().append(check);
-  const compare=bdMarketNode('span','','note');
-  const refresh=()=>{const row=bdImportRecord(r),old=bdCatData().find(x=>bdCatValid(x)&&bdCatSame(x,row));compare.textContent=old?money(old.rate)+' / '+(Number.isFinite(row.rate)?money(row.rate-old.rate):'—'):'نیا';$('bdImportConfirm').checked=false;};
-  function field(label,key,enabled=true,opts){
-   const cell=tr.insertCell();if(!enabled){cell.textContent='—';return;}
-   const el=document.createElement(opts?'select':'input');if(opts)for(const [value,name] of opts)el.add(new Option(name,value));else if(['rate','gauge','length'].includes(key)){el.type='number';el.inputMode='decimal';el.step='any';el.min='.01';}
-   el.value=r[key]??'';el.setAttribute('aria-label',label+' '+(i+1));el.oninput=()=>{r[key]=el.value;refresh();};if(key==='kind')el.onchange=()=>{r.kind=el.value;r.unit=bdMarketFixedUnits[r.kind]||'پیس';bdImportRender();};cell.append(el);
-  }
-  field('سامان','kind',true,bdImportKinds.map(k=>[k,bdCatNames(k)]));field('ریٹ (ریال)','rate');field('گیج mm','gauge',bdCatMetal(r.kind));field('قسم / چوڑائی','type');field('پیس لمبائی م','length',bdCatMetal(r.kind));field('کمپنی','brand');field('دوکاندار','vendor');tr.insertCell().append(compare);
-  if(bdMarketFixedUnits[r.kind])tr.insertCell().textContent=bdMarketFixedUnits[r.kind];else field('یونٹ','unit',!bdCatMetal(r.kind)&&r.kind!=='board');
-  const del=bdMarketNode('button','×','secondary');del.type='button';del.setAttribute('aria-label','ریٹ حذف کریں '+(i+1));del.onclick=()=>{bdImportRows.splice(i,1);bdImportRender();};tr.insertCell().append(del);refresh();
+ const hint=bdMarketNode('p',bdImportRows.length+' ریٹس · گیج mm · قیمت ریال','note');
+ const all=bdMarketNode('button','تمام منتخب کریں','secondary');all.type='button';
+ const updateAll=()=>{all.textContent=bdImportRows.every(r=>r.selected)?'تمام غیر منتخب کریں':'تمام منتخب کریں';};
+ all.onclick=()=>{const state=!bdImportRows.every(r=>r.selected);for(const r of bdImportRows)r.selected=state;bdImportRender();};updateAll();
+ const refreshers=[];
+ const matrix=bdRateMatrix(bdImportRows,r=>{
+  const cell=bdMarketNode('div',undefined,'bd-rate-cell'),price=document.createElement('input'),tools=bdMarketNode('div',undefined,'bd-rate-cell-tools'),check=document.createElement('input'),edit=bdMarketNode('button','✎','secondary'),compare=bdMarketNode('small','','bd-rate-compare');
+  const desc=[bdCatNames(r.kind),r.type,bdRateGauge(r),r.length].filter(Boolean).join(' ');
+  price.type='number';price.inputMode='decimal';price.min='.01';price.step='any';price.value=r.rate??'';price.setAttribute('aria-label','نیا ریٹ '+desc);
+  check.type='checkbox';check.checked=!!r.selected;check.setAttribute('aria-label','منتخب '+desc);
+  edit.type='button';edit.setAttribute('aria-label','تفصیل درست کریں '+desc);edit.onclick=()=>bdImportEditSpec(r);
+  const refresh=()=>{const row=bdImportRecord(r),old=bdCatData().find(x=>bdCatValid(x)&&bdCatSame(x,row));compare.textContent=old?'پرانا '+money(old.rate):'';compare.title=old&&Number.isFinite(row.rate)?'فرق: '+money(row.rate-old.rate):'';compare.hidden=!old;};
+  refreshers.push(refresh);refresh();
+  check.onchange=()=>{r.selected=check.checked;updateAll();$('bdImportConfirm').checked=false;};
+  price.oninput=()=>{r.rate=price.value;refresh();$('bdImportConfirm').checked=false;};
+  tools.append(check,edit);cell.append(price,tools,compare);return cell;
+ });
+ // The two shared inputs are authoritative for the entire draft, including later edits.
+ for(const [id,key] of [['bdImportBrand','brand'],['bdImportVendor','vendor']]){
+  const el=$(id);el.oninput=el.onchange=()=>{for(const r of bdImportRows)r[key]=el.value.trim();for(const refresh of refreshers)refresh();$('bdImportConfirm').checked=false;};
  }
- sc.append(table);wrap.append(hint,all,sc);
+ wrap.append(hint,all,matrix);
+}
+function bdMarketMetalMatrix(box,rows){
+ const vendors=new Map();
+ for(const r of rows){const key=JSON.stringify([r.brand,r.vendor||'']);if(!vendors.has(key))vendors.set(key,[]);vendors.get(key).push(r);}
+ for(const records of vendors.values()){
+  const group=bdMarketNode('section',undefined,'bd-rate-vendor');
+  group.append(bdMarketNode('b','کمپنی: '+records[0].brand),bdMarketNode('div','دوکاندار: '+(records[0].vendor||'درج نہیں'),'note'));
+  group.append(bdRateMatrix(records,r=>{const b=bdMarketNode('button',money(r.rate),'secondary bd-rate-saved');b.type='button';b.setAttribute('aria-label','ریٹ تبدیل کریں '+bdCatLabel(r));const peers=rows.filter(x=>bdMarketSameSpec(x,r));const lowest=peers.length>1&&r.rate===Math.min(...peers.map(x=>x.rate));b.title=bdMarketDate(r.updatedAt)+(lowest?' · کم ترین محفوظ ریٹ':'');if(lowest)b.classList.add('bd-rate-lowest');b.onclick=()=>bdMarketEdit(r.id);return b;}));
+  const bulk=bdMarketNode('button','اجتماعی ترمیم','secondary');bulk.type='button';bulk.onclick=()=>{
+   bdImportOpen();$('bdImportBrand').value=records[0].brand;$('bdImportVendor').value=records[0].vendor||'';
+   bdImportRows=records.map(r=>({...r,selected:true}));bdImportRender();
+  };group.append(bulk);box.append(group);
+ }
 }
 function bdImportSave(){
  const status=$('bdImportStatus');status.scrollIntoView({block:'center',behavior:'smooth'});if(!$('bdImportConfirm').checked){status.textContent='پہلے تمام منتخب ریٹس کی تصدیق کریں۔';return;}
