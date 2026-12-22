@@ -1,4 +1,4 @@
-const CACHE = "buraq-offline-v31-compact-rate-table";
+const CACHE = "buraq-offline-v32-compact-metal-labels";
 const HOME = new URL("./index.html", self.location).href;
 const ROOT = new URL("./", HOME).pathname;
 const HOME_PATH = new URL(HOME).pathname;
