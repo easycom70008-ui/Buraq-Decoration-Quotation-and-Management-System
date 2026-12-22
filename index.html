@@ -904,7 +904,7 @@ function bdMenuProjectFacts(p){const box=$('bdMenuProjectFacts');if(!box||!p)ret
  const rows=bdAttendanceAudit(db.attendance,db.workers).included.filter(a=>String(a.projectId)===String(p.id)),total=rows.reduce((n,a)=>n+(Number(a.type)||0),0),ids=new Set([...(p.workers||[]).map(String),...rows.map(a=>String(a.workerId))]),people=[...ids].map(id=>[db.workers.find(w=>String(w.id)===id)?.name||'پرانا مزدور ریکارڈ',rows.filter(a=>String(a.workerId)===id).reduce((n,a)=>n+(Number(a.type)||0),0)]);
  let facts=bdMenuMetric('کل حاضری (تمام مدت)',String(total))+bdMenuMetric('متعلقہ مزدور',String(ids.size));
  if(typeof bdPTTotals==='function'&&typeof bdPTData==='function'&&typeof bdIncludedCost==='function'&&typeof getVehicleLogs==='function'){
- try{const v=bdPTTotals(p,bdPTData(),db.business?.entries||[],db.attendance,db.workers,getVehicleLogs(),getStockEntries(),db.projects);facts+=bdMenuMetric('حقیقی سامان کا خرچہ',money(v.material)+' ریال')+bdMenuMetric('مزدوری',money(v.earn+v.manual)+' ریال')+bdMenuMetric('حقیقی کل خرچ',money(v.cost)+' ریال')+bdMenuMetric('موجودہ تخمینی فائدہ / نقصان',money(v.profit)+' ریال');}catch(e){}
+ try{const v=bdPTTotals(p,bdPTData(),db.business?.entries||[],db.attendance,db.workers,getVehicleLogs(),getStockEntries(),db.projects);facts+=bdMenuMetric('حقیقی سامان کا خرچہ',money(v.material)+' ریال')+bdMenuMetric('روزانہ اخراجات',money(bdExpenseRows(p.id).reduce((n,x)=>n+(Number(x.amount)||0),0))+' ریال')+bdMenuMetric('مزدوری',money(v.earn+v.manual)+' ریال')+bdMenuMetric('حقیقی کل خرچ',money(v.cost)+' ریال')+bdMenuMetric('موجودہ تخمینی فائدہ / نقصان',money(v.profit)+' ریال');}catch(e){}
  }
  let itemRows=[],receiptRows=(p.receiptLog||[]).map(x=>[x.date,money(x.amount)+' ریال']);try{const t=bdPTData(),sources=bdPTMaterialSources(p,t,db.business?.entries||[],getStockEntries(),db.projects);itemRows=[...sources.purchases.map(x=>[x.date,x.item||'مینول بل',x.qty??'—',money(x.amount)]),...sources.legacy.map(x=>[x.date,x.item,x.qty,money(x.qty*x.rate)]),...t.lots.filter(x=>String(x.project)===String(p.id)).map(x=>[x.date,x.item||x.name||'سامان',String(x.qty)+' '+(x.unit||''),money(x.qty*x.rate)]),...t.moves.filter(x=>x.kind==='transfer'&&String(x.to)===String(p.id)).map(x=>{const lot=t.lots.find(l=>l.id===x.lot);return [x.date||'—','منتقل: '+(lot?.item||lot?.name||'سامان'),String(x.qty)+' '+(lot?.unit||''),'—'];})];}catch(e){}
  box.innerHTML='<div class="bd-menu-metrics">'+facts+'</div><details class="bd-org-panel"><summary>کس مزدور نے کتنی حاضری کی؟ (تمام مدت)</summary>'+bdMenuTable(['مزدور','حاضری'],people)+'</details><details class="bd-org-panel"><summary>سامان کی خریداری / آمد (تمام مدت)</summary>'+bdMenuTable(['تاریخ','سامان','مقدار','ریال'],itemRows)+'</details><details class="bd-org-panel"><summary>وصولی کی تاریخ وار تفصیل</summary>'+bdMenuTable(['تاریخ','رقم'],receiptRows)+'<p class="note">پرانی مجموعی وصولی اوپر موجود ہے؛ صرف محفوظ رسیدیں یہاں دکھائی گئی ہیں۔</p></details>';
@@ -4025,14 +4025,21 @@ function bdGSVoice(){
 </style>
 
 <style id="bd-daily-expense-style">
-#bdExpenseDialog{width:min(94vw,500px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #a9d8b7;border-radius:12px;background:#f4faf6;color:#153b2b;padding:10px;box-sizing:border-box}
+#bdExpenseDialog{width:min(94vw,500px);max-width:94vw;max-height:90vh;max-height:90dvh;inset:0;margin:auto;overflow:auto;overscroll-behavior:contain;border:1px solid #a9d8b7;border-radius:12px;background:#f4faf6;color:#153b2b;padding:8px;box-sizing:border-box;font-size:13px;line-height:1.4;scroll-padding-top:48px}
 #bdExpenseDialog::backdrop{background:#123c2d80}
 #bdExpenseDialog h2,#bdExpenseDialog h3{margin:0}
 #bdExpenseDialog .bd-exp-head,#bdExpenseDialog .bd-exp-total,#bdExpenseDialog .bd-exp-row-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
-#bdExpenseDialog .bd-exp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
-#bdExpenseDialog .bd-exp-grid label{color:#153b2b;margin:0}
-#bdExpenseDialog .bd-exp-grid input{margin-top:3px;text-align:center}
-#bdExpenseDialog .bd-exp-total{background:#e4f1e7;padding:8px;border-radius:7px;margin:8px 0}
+#bdExpenseDialog .bd-exp-head{position:sticky;top:-8px;z-index:2;background:#f4faf6;padding:4px 0;border-bottom:1px solid #cce6d4}
+#bdExpenseDialog .bd-exp-head h2{font-size:15px;line-height:1.4}
+#bdExpenseDialog #bdExpenseClose{width:32px;min-width:32px;height:32px;min-height:0!important;padding:0!important;flex:none}
+#bdExpenseDialog .bd-exp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0}
+#bdExpenseDialog .bd-exp-grid label{color:#153b2b;margin:0;font-size:12px;line-height:1.35;min-width:0}
+#bdExpenseDialog .bd-exp-grid input,#bdExpenseDialog .bd-exp-grid select,#bdExpenseDialog #bdExpenseNote{margin-top:2px;min-height:34px!important;padding:4px 5px!important;font-size:16px!important;box-sizing:border-box}
+#bdExpenseDialog .bd-exp-grid input{text-align:center}
+#bdExpenseDialog .bd-exp-grid input[type=date]{text-align:start;min-width:0}
+#bdExpenseDialog #bdExpenseSave{min-height:40px!important;margin:0!important}
+#bdExpenseDialog .bd-exp-total{background:#e4f1e7;padding:6px;border-radius:7px;margin:5px 0;font-size:12px}
+#bdExpenseDialog .bd-exp-total strong,#bdExpenseDialog .bd-exp-row-head strong{white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
 #bdExpenseDialog .bd-exp-record{background:white;border:1px solid #cce6d4;border-radius:7px;padding:7px;margin:5px 0;overflow-wrap:anywhere}
 #bdExpenseDialog .bd-exp-record small{display:block;color:#526078;margin:4px 0}
 #bdExpenseDialog .bd-exp-actions{display:flex;gap:6px}
@@ -4040,17 +4047,17 @@ function bdGSVoice(){
 #bdExpenseDialog #bdExpenseStatus{margin:4px 0;font-size:12px}
 </style>
 <dialog id="bdExpenseDialog" dir="rtl" aria-labelledby="bdExpenseHeading">
-<div class="bd-exp-head"><h2 id="bdExpenseHeading">روزانہ متفرق اخراجات</h2><button type="button" class="secondary" onclick="$('bdExpenseDialog').close()" aria-label="بند کریں">✕</button></div>
-<form id="bdExpenseForm" onsubmit="event.preventDefault();bdExpenseSave()">
+<div class="bd-exp-head"><h2 id="bdExpenseHeading">روزانہ متفرق اخراجات</h2><button id="bdExpenseClose" type="button" class="secondary" autofocus aria-label="بند کریں">✕</button></div>
+<form id="bdExpenseForm">
 <div class="bd-exp-grid">
-<label>پروجیکٹ<select id="bdExpenseProject" required onchange="bdExpenseLoad()"></select></label>
-<label>تاریخ<input id="bdExpenseDate" type="date" required onchange="bdExpenseLoad()"></label>
-<label>ناشتہ (ریال)<input id="bdExpense_breakfast" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0" oninput="bdExpenseTotal()"></label>
-<label>دوپہر کا کھانا (ریال)<input id="bdExpense_lunch" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0" oninput="bdExpenseTotal()"></label>
-<label>رات کا کھانا (ریال)<input id="bdExpense_dinner" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0" oninput="bdExpenseTotal()"></label>
-<label>پینے کا پانی (ریال)<input id="bdExpense_water" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0" oninput="bdExpenseTotal()"></label>
-<label>چائے (ریال)<input id="bdExpense_tea" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0" oninput="bdExpenseTotal()"></label>
-<label>دیگر اخراجات (ریال)<input id="bdExpense_other" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0" oninput="bdExpenseTotal()"></label>
+<label>پروجیکٹ<select id="bdExpenseProject" required></select></label>
+<label>تاریخ<input id="bdExpenseDate" type="date" required></label>
+<label>ناشتہ (ریال)<input id="bdExpense_breakfast" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0"></label>
+<label>دوپہر کا کھانا (ریال)<input id="bdExpense_lunch" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0"></label>
+<label>رات کا کھانا (ریال)<input id="bdExpense_dinner" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0"></label>
+<label>پینے کا پانی (ریال)<input id="bdExpense_water" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0"></label>
+<label>چائے (ریال)<input id="bdExpense_tea" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0"></label>
+<label>دیگر اخراجات (ریال)<input id="bdExpense_other" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0"></label>
 </div>
 <label for="bdExpenseNote">تفصیل (اختیاری)</label><input id="bdExpenseNote" type="text" maxlength="250" placeholder="مثلاً اضافی خریداری">
 <div class="bd-exp-total"><b>آج/منتخب تاریخ کا کل خرچ</b><strong id="bdExpenseTotal">0.00 ریال</strong></div>
@@ -4071,7 +4078,7 @@ function bdExpenseBreakdown(){
  return Object.fromEntries(bdExpenseCategories.map(([key])=>[key,Math.round((Number($('bdExpense_'+key).value)||0)*100)/100]));
 }
 function bdExpenseSum(values){return Object.values(values).reduce((sum,v)=>sum+Math.round(Number(v||0)*100),0)/100;}
-function bdExpenseTotal(){$('bdExpenseTotal').textContent=money(bdExpenseSum(bdExpenseBreakdown()))+' ریال';}
+function bdExpenseUpdateTotal(){$('bdExpenseTotal').textContent=money(bdExpenseSum(bdExpenseBreakdown()))+' ریال';}
 function bdExpenseDescription(values){return bdExpenseCategories.filter(([k])=>Number(values?.[k])>0).map(([k,label])=>label+' '+money(values[k])).join('، ');}
 function bdExpenseOpen(pid){
  const project=$('bdExpenseProject');project.replaceChildren(new Option('پروجیکٹ منتخب کریں',''));
@@ -4079,7 +4086,7 @@ function bdExpenseOpen(pid){
  if(pid!=null)project.value=String(pid);else if(db.projects.length===1)project.value=String(db.projects[0].id);
  $('bdExpenseDate').value=todaySaudi();bdExpenseLoad();
  if(!$('bdExpenseDialog').open)$('bdExpenseDialog').showModal();
- $('bdExpenseDialog').scrollTop=0;
+ $('bdExpenseClose').focus({preventScroll:true});$('bdExpenseDialog').scrollTop=0;
 }
 function bdExpenseLoad(){
  const pid=$('bdExpenseProject').value,date=$('bdExpenseDate').value;
@@ -4090,7 +4097,7 @@ function bdExpenseLoad(){
  $('bdExpenseSave').textContent=row?'درستگی محفوظ کریں':'محفوظ کریں';
  $('bdExpenseSave').disabled=!pid||!date||matches.length>1;
  $('bdExpenseStatus').textContent=matches.length>1?'اس تاریخ کے ایک سے زیادہ ریکارڈ ہیں؛ پہلے جانچ کریں۔':!pid?'پروجیکٹ منتخب کریں۔':row?'پہلے سے محفوظ خرچ۔ نئی رقم اسی ریکارڈ کی جگہ محفوظ ہوگی۔':'اسی تاریخ کا خرچ ایک بار درج کریں۔';
- bdExpenseTotal();bdExpenseRender();
+ bdExpenseUpdateTotal();bdExpenseRender();
 }
 function bdExpenseRender(){
  const pid=$('bdExpenseProject').value,rows=pid?bdExpenseRows(pid).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))):[];
@@ -4110,19 +4117,19 @@ function bdExpenseRender(){
  $('bdExpenseHistoryTotal').textContent=money(rows.reduce((sum,x)=>sum+(Number(x.amount)||0),0))+' ریال';
 }
 function bdExpenseCommit(entries){
- const prev=db.business;db.business={...(prev||{quotes:[]}),entries};
+ const prev=db.business;db.business={quotes:[],...(prev||{}),entries};
  try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){db.business=prev;alert('خرچ محفوظ نہیں ہوا؛ فون کی جگہ جانچیں۔');return false;}
  for(const update of [renderManager,bizRender,bdAccountRender,bdLiveRender,bdPTRender]){try{update();}catch(e){console.warn('expense report refresh',e);}}
  if(window.bdMenuSelectedProject){const p=db.projects.find(x=>String(x.id)===String(window.bdMenuSelectedProject));if(p)try{bdMenuProjectFacts(p);}catch(e){console.warn(e);}}
  return true;
 }
 function bdExpenseSave(){
- const form=$('bdExpenseForm'),pid=$('bdExpenseProject').value,date=$('bdExpenseDate').value;
- if(!form.reportValidity()||!db.projects.some(p=>String(p.id)===pid)||!date)return;
+ const form=$('bdExpenseForm'),pid=$('bdExpenseProject').value,date=$('bdExpenseDate').value,project=db.projects.find(p=>String(p.id)===pid);
+ if(!form.reportValidity()||!project||!date){$('bdExpenseStatus').textContent='پروجیکٹ، تاریخ اور خرچ کی رقم درست درج کریں۔';return;}
  const breakdown=bdExpenseBreakdown(),amount=bdExpenseSum(breakdown),matches=bdExpenseRows(pid).filter(x=>x.date===date),old=matches[0];
  if(matches.length>1||(old?JSON.stringify(old):null)!==bdExpenseLoaded){alert('ریکارڈ تبدیل ہوا ہے؛ دوبارہ جانچ کر محفوظ کریں۔');bdExpenseLoad();return;}
  if(!Number.isFinite(amount)||amount<=0){alert('کم از کم ایک خرچ درج کریں؛ تمام خرچ ختم کرنے کے لیے حذف استعمال کریں۔');return;}
- const expenseNote=$('bdExpenseNote').value.trim(),row={...old,id:old?.id||id(),project:pid,date,kind:'expense',name:'روزانہ متفرق اخراجات',note:bdExpenseDescription(breakdown)+(expenseNote?' | '+expenseNote:''),amount,breakdown,expenseNote,dailyExpenseV1:true};
+ const expenseNote=$('bdExpenseNote').value.trim(),row={...old,id:old?.id||id(),project:project.id,date,kind:'expense',name:'روزانہ متفرق اخراجات',note:bdExpenseDescription(breakdown)+(expenseNote?' | '+expenseNote:''),amount,breakdown,expenseNote,dailyExpenseV1:true};
  const entries=db.business?.entries||[];
  if(bdExpenseCommit(old?entries.map(x=>x===old?row:x):[...entries,row])){bdExpenseLoad();$('bdExpenseStatus').textContent='✓ خرچ محفوظ ہوگیا۔';}
 }
@@ -4131,6 +4138,12 @@ function bdExpenseDelete(uid){
  if(matches.length!==1||!confirm(matches[0].date+' کا '+money(matches[0].amount)+' ریال کا روزانہ خرچ حذف کریں؟'))return;
  if(bdExpenseCommit(entries.filter(x=>x!==matches[0]))){bdExpenseLoad();$('bdExpenseStatus').textContent='خرچ حذف ہوگیا۔';}
 }
+// Bind events directly: form controls with matching IDs can shadow inline handler names.
+$('bdExpenseForm').addEventListener('submit',event=>{event.preventDefault();bdExpenseSave();});
+$('bdExpenseProject').addEventListener('change',bdExpenseLoad);
+$('bdExpenseDate').addEventListener('change',bdExpenseLoad);
+for(const [key] of bdExpenseCategories)$('bdExpense_'+key).addEventListener('input',bdExpenseUpdateTotal);
+$('bdExpenseClose').addEventListener('click',()=>$('bdExpenseDialog').close());
 </script>
 </body>
 </html>
