@@ -1,4 +1,4 @@
-const CACHE = "buraq-offline-v22-ceiling-hanger-options";
+const CACHE = "buraq-offline-v23-ceiling-hanger-cutting";
 const HOME = new URL("./index.html", self.location).href;
 const ROOT = new URL("./", HOME).pathname;
 const HOME_PATH = new URL(HOME).pathname;
