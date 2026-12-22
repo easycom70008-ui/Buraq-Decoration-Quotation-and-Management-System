@@ -4474,8 +4474,8 @@ function bdMarketRender(){
 #bdMenuHub #bdHubBody .bd-rate-cell input.bd-rate-lowest{border-color:#08744b!important;color:#07533e!important;font-weight:bold}
 .bd-rate-vendor{background:#fff;border:1px solid #b6d6be;border-radius:6px;padding:2px;margin:4px 0}
 .bd-rate-vendor>button{width:100%;margin:3px 0}
-#bdMenuHub #bdHubBody .bd-rate-vendor>summary{position:relative;padding-left:42px!important;min-height:36px;box-sizing:border-box}
-#bdMenuHub #bdHubBody .bd-rate-vendor .bd-rate-delete{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;margin:0!important;border:1px solid #efb1b1!important;border-radius:5px;background:#fff1f1!important;color:#b91c1c!important;font-size:17px!important;line-height:1!important;display:grid;place-items:center;cursor:pointer}
+#bdMenuHub #bdHubBody .bd-rate-vendor>summary{position:relative;padding-left:34px!important;min-height:32px;box-sizing:border-box}
+#bdMenuHub #bdHubBody .bd-rate-vendor .bd-rate-delete{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;padding:0!important;margin:0!important;border:1px solid #dc2626!important;border-radius:5px;background:#b91c1c!important;color:#fff!important;font-size:11px!important;line-height:1!important;display:grid;place-items:center;cursor:pointer}
 .bd-rate-edit{max-width:calc(100vw - 24px);width:340px;box-sizing:border-box;direction:rtl;padding:10px}
 .bd-rate-edit .bd-market-grid label[hidden]{display:none!important}
 #bdMenuHub #bdHubBody .bd-rate-hint{margin:4px 0!important;font-size:10px!important;line-height:1.4!important}
@@ -4720,13 +4720,16 @@ function bdMarketMetalMatrix(box,rows){
  for(const records of vendors.values()){
   const group=bdMarketNode('details',undefined,'bd-rate-vendor');group.open=vendors.size===1;
   const summary=bdMarketNode('summary','کمپنی: '+records[0].brand+'  |  دوکاندار: '+(records[0].vendor||'درج نہیں')+' · '+records.length,'bd-rate-vendor-title');
-   const del=bdMarketNode('button','🗑︎','bd-rate-delete'),scope=bdMarketCurrent;del.type='button';del.title='کیٹلاگ حذف کریں';del.setAttribute('aria-label','کیٹلاگ حذف کریں: '+records[0].brand+' / '+(records[0].vendor||'درج نہیں'));
+  const dates=records.map(r=>r.updatedAt?Date.parse(r.updatedAt):NaN).filter(Number.isFinite);
+  const latest=dates.length?new Date(Math.max(...dates)).toISOString():null;
+  summary.append(bdMarketNode('small','آخری اپڈیٹ: '+bdMarketDate(latest),'bd-rate-catalog-date'));
+   const del=bdMarketNode('button','حذف','bd-rate-delete'),scope=bdMarketCurrent;del.type='button';del.title='کیٹلاگ حذف کریں';del.setAttribute('aria-label','کیٹلاگ حذف کریں: '+records[0].brand+' / '+(records[0].vendor||'درج نہیں'));
    del.onclick=e=>{e.preventDefault();e.stopPropagation();bdMarketDeleteCatalog(records,fields,box,scope);};
    summary.append(del);group.append(summary);
   group.append(bdRateMatrix(records,r=>{
    const {cell,price}=bdRatePrice(r,input=>input.classList.toggle('bd-rate-dirty',input.value===''||Number(input.value)!==r.rate));
    fields.push({record:r,price});const peers=rows.filter(x=>bdMarketSameSpec(x,r));const lowest=peers.length>1&&r.rate===Math.min(...peers.map(x=>x.rate));
-   price.title='محفوظ '+money(r.rate)+' ریال · '+bdMarketDate(r.updatedAt)+(lowest?' · کم ترین محفوظ ریٹ':'');if(lowest)price.classList.add('bd-rate-lowest');cell.append(bdMarketNode('small',r.updatedAt?bdMarketDate(r.updatedAt).replace(/(\d{2})\/(\d{2})\/\d{2}(\d{2})/,'$1/$2/$3'):'—','bd-rate-updated'));return cell;
+   price.title='محفوظ '+money(r.rate)+' ریال · '+bdMarketDate(r.updatedAt)+(lowest?' · کم ترین محفوظ ریٹ':'');if(lowest)price.classList.add('bd-rate-lowest');return cell;
   }));box.append(group);
  }
  const status=bdMarketNode('p','','note bd-rate-save-status'),save=bdMarketNode('button','تمام ریٹس محفوظ کریں','bd-rate-save-all');save.type='button';save.style.width='100%';status.setAttribute('role','status');
@@ -4775,7 +4778,9 @@ function bdImportSave(){
 .bd-linked-option b{white-space:nowrap;direction:ltr}
 #bdCatDialog .bd-linked-option.bd-linked-low,#bdExtraDialog .bd-linked-option.bd-linked-low{background:#e2f6e7;color:#075c31;border-color:#15954e}
 .bd-linked-option[aria-pressed="true"]{outline:2px solid #07533e;outline-offset:-2px}
-.bd-rate-updated{display:block;font:8px/1.1 Arial,sans-serif;direction:ltr;color:#536b5b;white-space:nowrap}
+.bd-rate-catalog-date{display:block;font-size:10px;line-height:1.25;color:#536b5b;font-weight:normal;white-space:normal}
+#bdMenuHub #bdHubBody .bd-rate-vendor .bd-rate-matrix th,#bdMenuHub #bdHubBody .bd-rate-vendor .bd-rate-matrix td{height:20px!important;padding:1px!important;line-height:1.1!important}
+#bdMenuHub #bdHubBody .bd-rate-vendor .bd-rate-cell input[type=number]{height:17px!important;min-height:17px!important;max-height:17px!important}
 #bdMenuHub #bdHubBody .bd-rate-cell input.bd-rate-lowest{background:#dff5e4!important}
 #bdExtraDialog{width:min(480px,calc(100% - 20px));max-height:90dvh;overflow:auto;box-sizing:border-box;border:1px solid #83b99a;border-radius:10px;padding:10px;background:#f4fbf6;direction:rtl;color:#163c25}
 #bdExtraDialog input,#bdExtraDialog select{width:100%;min-width:0;box-sizing:border-box}
