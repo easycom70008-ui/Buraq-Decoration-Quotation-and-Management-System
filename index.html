@@ -4814,14 +4814,15 @@ function bdImportSave(){
 <style id="bd-cat-linked-css">
 .bd-cat-quick.bd-cat-quick{padding:4px!important;margin:4px 0!important;min-width:0;box-sizing:border-box}
 .bd-cat-quick .bd-linked-table{border:1px solid #b5d1bf;border-radius:6px;overflow:hidden;min-width:0}
-.bd-cat-quick .bd-linked-row,.bd-cat-quick .bd-linked-head{display:grid;grid-template-columns: minmax(59px,25%) minmax(0,1fr);align-items:stretch;gap:0;margin:0!important;border-bottom:1px solid #d3e4d8;min-width:0}
+.bd-cat-quick .bd-linked-row,.bd-cat-quick .bd-linked-head{display:grid;grid-template-columns: minmax(86px,36%) minmax(0,1fr);align-items:stretch;gap:0;margin:0!important;border-bottom:1px solid #d3e4d8;min-width:0}
 .bd-cat-quick .bd-linked-head{background:#07533e;color:#fff;font-size:10px;font-weight:700}
-.bd-cat-quick .bd-linked-head span{padding:4px 3px}
+.bd-cat-quick .bd-linked-head span{padding:3px 4px;white-space:nowrap}
+.bd-cat-quick .bd-linked-head-pair span{text-align:center}
 .bd-cat-quick .bd-linked-row:last-child{border-bottom:0}
 .bd-cat-quick .bd-linked-name{font-size:11px!important;line-height:1.15;display:flex;align-items:center;padding:3px;background:#e9f4ec;min-width:0;overflow-wrap:normal}
-.bd-cat-quick .bd-linked-head-pair,.bd-cat-quick .bd-linked-row .bd-linked-pick{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(47px,25%);align-items:center;gap:3px;min-width:0}
-.bd-cat-quick .bd-linked-row .bd-linked-pick{margin:0!important;padding:3px 3px!important;min-height:28px!important;height:auto!important;width:100%!important;max-width:100%!important;text-align:right;white-space:normal!important;background:#fff!important;color:#07533e!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:11px!important;line-height:1.15!important;box-sizing:border-box}
-.bd-cat-quick .bd-linked-spec{min-width:0;overflow-wrap:anywhere;font-weight:500;line-height:1.2;text-align:right}
+.bd-cat-quick .bd-linked-head-pair,.bd-cat-quick .bd-linked-row .bd-linked-pick{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(57px,45%);align-items:center;gap:3px;min-width:0}
+.bd-cat-quick .bd-linked-row .bd-linked-pick{margin:0!important;padding:3px 3px!important;min-height:25px!important;height:25px!important;width:100%!important;max-width:100%!important;text-align:center;white-space:nowrap!important;background:#fff!important;color:#07533e!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:11px!important;line-height:1.15!important;box-sizing:border-box}
+.bd-cat-quick .bd-linked-spec{min-width:0;white-space:nowrap;font-weight:500;line-height:1.2;text-align:center}
 .bd-cat-quick .bd-linked-rate{white-space:nowrap;direction:ltr;text-align:center;font-size:11px!important;font-variant-numeric:tabular-nums;font-weight:bold;min-width:0}
 .bd-cat-quick .bd-linked-pick:focus-visible{outline:2px solid #07533e;outline-offset:-2px}
 .bd-cat-quick .bd-linked-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;margin-top:4px}
@@ -4892,21 +4893,24 @@ function bdCatRender(){
  }
  bdCatCompare();
 }
+// Display only the gauge here; full catalog details remain in the picker.
 function bdCatCompactSpec(item){
- const company=String(item.brand||'').trim(),vendor=String(item.vendor||'').trim();
- const spec=item.kind==='board'?item.type:bdCatMetal(item.kind)?[Number(item.gauge).toFixed(2),item.type,item.length+' م'].filter(Boolean).join(' / '):item.type;
- return [company,spec,vendor&&vendor!==company?vendor:''].filter(Boolean).join(' · ');
+ return bdCatMetal(item.kind)?Number(item.gauge).toFixed(2):'—';
+}
+function bdCatQuickName(slot,mode){
+ if(mode!=='combined')return ({cBoard:'بورڈ',wBoard:'بورڈ',masmar:'مسمار',fastener:'فاسنر',dwScrewPrice:'مسمار',dwFastPrice:'فاسنر'})[slot]||bdCatNames(slot);
+ return bdCatNames(slot);
 }
 function bdCatQuickInstall(mode){
  const root=$('bdCatQuick_'+mode);if(!root)return;root.replaceChildren();
  const table=bdCatEl('div',undefined,'bd-linked-table'),head=bdCatEl('div',undefined,'bd-linked-head'),pair=bdCatEl('div',undefined,'bd-linked-head-pair');
- pair.append(bdCatEl('span','کمپنی / گیج'),bdCatEl('span','ریال'));head.append(bdCatEl('span','سامان'),pair);table.append(head);
+ pair.append(bdCatEl('span','گیج'),bdCatEl('span','ریال'));head.append(bdCatEl('span','سامان'),pair);table.append(head);
  const actions=bdCatEl('div',undefined,'bd-linked-actions');
  function action(label,fn,cls){const b=bdCatEl('button',label,cls);b.type='button';b.onclick=fn;actions.append(b);}
  for(const slot of bdCatSlots(mode)){
-  const item=bdCatActive(slot),row=bdCatEl('div',undefined,'bd-linked-row'),label=bdCatEl('b',bdCatNames(slot),'bd-linked-name');
+  const item=bdCatActive(slot),row=bdCatEl('div',undefined,'bd-linked-row'),label=bdCatEl('b',bdCatQuickName(slot,mode),'bd-linked-name');
   const b=bdCatEl('button',undefined,'bd-linked-pick');b.type='button';b.title=item?bdCatLabel(item):'کیٹلاگ / مینول ریٹ منتخب کریں';b.setAttribute('aria-label',bdCatNames(slot)+': '+b.title+(item?' '+money(item.rate)+' ریال':''));
-  b.append(bdCatEl('span',item?bdCatCompactSpec(item):'منتخب کریں ▾','bd-linked-spec'),bdCatEl('b',item?money(item.rate):'—','bd-linked-rate'));
+  b.append(bdCatEl('span',item?bdCatCompactSpec(item)+' ▾':'منتخب کریں ▾','bd-linked-spec'),bdCatEl('b',item?money(item.rate).replace(/\.00$/,''):'—','bd-linked-rate'));
   b.onclick=()=>bdCatOpen(mode,slot);row.append(label,b);table.append(row);
  }
  root.append(table);
