@@ -1741,7 +1741,7 @@ function bdHangerRender(kind,plan,manual,extraPct,jaserBase,jaserFinal,rodFinal,
  summary.innerHTML=rows.map(r=>line(...r)).join('')+'<details class="bd-hanger-details"'+(wasOpen?' open':'')+'><summary>کٹنگ کی تفصیل</summary>'+details.map(r=>line(...r)).join('')+'</details>'+comparison+(warning?'<p class="bd-hanger-warning">'+warning+'</p>':'');
 }
 // Presentation only: preserve original row names and catalogue records.
-function bdPackCell(p){return '<span class="bd-pack-cell"><span>'+p.boxes+' ڈبے</span>'+(p.remainder?'<span>'+p.remainder+' پیس</span>':'')+'</span>';}
+function bdPackCell(p){return '<span class="bd-pack-cell"><span>'+p.boxes+' ڈبے</span>'+(p.remainder?'<span>'+p.remainder+'</span>':'')+'</span>';}
 function bdQuoteTableNumber(n){return fmt(n).replace(/\.00$/,'');}
 function bdQuoteTableName(r,combined){
  const item=r.catalog, rate=r.rateId;
