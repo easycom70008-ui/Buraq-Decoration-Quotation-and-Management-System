@@ -1,4 +1,4 @@
-const CACHE = "buraq-offline-v38-jaser-cutting-comparison";
+const CACHE = "buraq-offline-v39-vehicle-trip-totals";
 const HOME = new URL("./index.html", self.location).href;
 const ROOT = new URL("./", HOME).pathname;
 const HOME_PATH = new URL(HOME).pathname;
