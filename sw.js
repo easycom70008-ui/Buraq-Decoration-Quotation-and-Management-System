@@ -1,4 +1,4 @@
-const CACHE = "buraq-offline-v42-ceiling-fastener-points";
+const CACHE = "buraq-offline-v43-material-settings";
 const HOME = new URL("./index.html", self.location).href;
 const ROOT = new URL("./", HOME).pathname;
 const HOME_PATH = new URL(HOME).pathname;
