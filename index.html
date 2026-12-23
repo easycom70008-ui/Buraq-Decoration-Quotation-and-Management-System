@@ -471,8 +471,8 @@ if ('serviceWorker' in navigator) {
 
 </div><details class="bd-cat-manual"><summary>مینول ریٹس (پرانا حساب)</summary><div class="grid"><div><label>جپسم بورڈ فی عدد (ریال)</label><input id="dwGypsumPrice" step=".01" type="number" value="25"/></div>
 <div><label>سیمنٹ بورڈ فی عدد (ریال)</label><input id="dwCementPrice" step=".01" type="number" value="0"/></div>
-<div><label>مسمار فی 1000 پیس ڈبہ (ریال)</label><input id="dwScrewPrice" min="0" step=".01" type="number" value="25"/></div>
-<div><label>فاسنر فی 100 پیس ڈبہ (ریال)</label><input id="dwFastPrice" min="0" step=".01" type="number" value="35"/></div>
+<div><label>مسمار فی ڈبہ (ریال)</label><input id="dwScrewPrice" min="0" step=".01" type="number" value="25"/></div>
+<div><label>فاسنر فی ڈبہ (ریال)</label><input id="dwFastPrice" min="0" step=".01" type="number" value="35"/></div>
 <div><label>اسٹڈ فی 3 میٹر پیس (ریال)</label><input id="dwStudPrice" min="0" step=".01" type="number" value="4"/></div>
 <div><label>رنر فی 3 میٹر پیس (ریال)</label><input id="dwRunnerPrice" min="0" step=".01" type="number" value="4"/></div></div></details>
 <div id="wallList"></div>
@@ -678,7 +678,7 @@ if ('serviceWorker' in navigator) {
 <button class="secondary" onclick="window.print()">پرنٹ / PDF بنائیں</button>
 <button class="secondary" onclick="resetAll()">ری سیٹ</button>
 </div>
-<p class="note">حساب کے مفروضے: بورڈ 1.2×2.4 میٹر (2.88 م²)، جسر/اومیگا/زاویہ 3 میٹر، مسمار 1000 عدد فی ڈبہ، پاسنر 100 عدد فی ڈبہ؛ دیوار کے مسمار 1000 عدد اور فاسنر 100 عدد فی ڈبہ، سیخ 3 میٹر۔ جسر اور اومیگا کی مقدار منتخب فاصلے سے اندازاً نکالی جاتی ہے (40 سم پر 2.5 میٹر/م²)۔ مسمار 25 عدد/م²، سیلنگ فاسنر فی لٹکانے کا پوائنٹ (مینول تعداد، پہلے سے 1)؛ ویسٹج اصل عدد پر ایک بار، پھر 100 عدد فی ڈبہ۔ سیلنگ کے پوائنٹس ہر سمت میں لمبائی ÷ فاصلہ کو اوپر کی طرف مکمل عدد کرکے نکلتے ہیں؛ گرڈ درمیان میں ہوتا ہے اور دیوار پر الگ پوائنٹ شامل نہیں ہوتا۔ سیخ کی تعداد مکمل کٹنگوں سے اور جسر کی مقدار بھی مکمل کٹنگ سے نکلتی ہے؛ صرف منظور شدہ جوڑ منتخب کرنے پر بچے ہوئے ٹکڑوں سمیت کل لمبائی کا کم از کم تخمینہ دکھایا جاتا ہے۔ یہ صرف کوٹیشن کا تخمینہ ہے؛ اصل تنصیب کا فاصلہ منظور شدہ ڈیزائن کے مطابق رکھیں۔</p>
+<p class="note">حساب کے مفروضے: بورڈ کے سائز، حدید کی لمبائی اور فی ڈبہ تعداد سامان کی سیٹنگز یا منتخب مارکیٹ ریٹ سے آتی ہے۔ جسر اور اومیگا کی مقدار منتخب فاصلے سے اندازاً نکالی جاتی ہے (40 سم پر 2.5 میٹر/م²)۔ مسمار 25 عدد/م²، سیلنگ فاسنر فی لٹکانے کا پوائنٹ (مینول تعداد، پہلے سے 1)؛ ویسٹج اصل عدد پر ایک بار، پھر محفوظ تعداد کے مطابق ڈبے۔ سیلنگ کے پوائنٹس ہر سمت میں لمبائی ÷ فاصلہ کو اوپر کی طرف مکمل عدد کرکے نکلتے ہیں؛ گرڈ درمیان میں ہوتا ہے اور دیوار پر الگ پوائنٹ شامل نہیں ہوتا۔ سیخ کی تعداد مکمل کٹنگوں سے اور جسر کی مقدار بھی مکمل کٹنگ سے نکلتی ہے؛ صرف منظور شدہ جوڑ منتخب کرنے پر بچے ہوئے ٹکڑوں سمیت کل لمبائی کا کم از کم تخمینہ دکھایا جاتا ہے۔ یہ صرف کوٹیشن کا تخمینہ ہے؛ اصل تنصیب کا فاصلہ منظور شدہ ڈیزائن کے مطابق رکھیں۔</p>
 </section></div><div class="app-page" id="workersPage"><button type="button" class="bd-register-open" onclick="bdDailyOpen()">☑ آج کی اجتماعی حاضری</button><button type="button" class="bd-register-open" onclick="bdRegisterOpen()">📋 مشترکہ حاضری رجسٹر</button><section class="card" id="managementForms">
 <h2>مزدور اور سائٹ / مالک کا ریکارڈ</h2>
 <div class="grid" id="projectForm">
@@ -1526,9 +1526,10 @@ function bdQuoteBreakdown(prefix,q,source){
 function bdCatExtraRead(mode){
  try{const xs=JSON.parse($('bdCatExtra_'+mode)?.value||'[]');return Array.isArray(xs)?xs.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&Number.isFinite(x.qty)&&x.qty>0&&Number.isFinite(x.rate)&&x.rate>=0):[];}catch(e){return [];}
 }
+function bdExtraPurchaseQty(x,item){return Number.isFinite(x.pieces)&&x.pieces>0?Math.ceil(x.pieces/bdMatPack(item,x.packSize||1)):x.qty;}
 function bdCatExtraRows(mode,area){
  if(!(area>0))return [];
- return bdCatExtraRead(mode).map(x=>{const item=bdCatData().find(r=>r.id===x.catalogId&&bdCatValid(r)&&bdCatExtraKind(r.kind));const unit=item?item.rate:x.rate;return {name:'اضافی: '+(item?bdCatLabel(item):x.name),baseQty:x.qty,finalQty:x.qty,wasteQty:0,unit,total:x.qty*unit,rateId:'extra_'+x.id,catalog:null,extra:true};});
+ return bdCatExtraRead(mode).map(x=>{const item=bdCatData().find(r=>r.id===x.catalogId&&bdCatValid(r)&&bdCatExtraKind(r.kind));const unit=item?item.rate:x.rate,qty=bdExtraPurchaseQty(x,item);return {name:'اضافی: '+(item?bdCatLabel(item):x.name),baseQty:qty,finalQty:qty,wasteQty:0,unit,total:qty*unit,rateId:'extra_'+x.id,catalog:null,extra:true};});
 }
 function bdCatExtraKind(kind){return ['tube','doubleAngle','shadow','paint','putty','tape','other'].includes(kind);}
 function bdCatSlots(mode){const c=['cBoard','jaser','omega','angle','masmar','fastener','rod'],w=['wBoard','dwStudPrice','dwRunnerPrice','dwScrewPrice','dwFastPrice'];return mode==='ceiling'?c:mode==='wall'?w:[...c,...w];}
@@ -1536,24 +1537,36 @@ function bdCatKind(slot){return ['cBoard','wBoard'].includes(slot)?'board':slot=
 function bdCatNames(kind){return {board:'بورڈ',cBoard:'سیلنگ بورڈ',wBoard:'دیوار بورڈ',jaser:'جسر',omega:'اومیگا',angle:'زاویہ',dwStudPrice:'اسٹڈ',dwRunnerPrice:'رنر',masmar:'سیلنگ مسمار',fastener:'سیلنگ پاسنر',rod:'سیخ',dwScrewPrice:'دیوار مسمار',dwFastPrice:'دیوار پاسنر',tube:'ٹیوب',doubleAngle:'ڈبل زاویہ',shadow:'شیڈو',paint:'طلاءات / پینٹ',putty:'معجون',tape:'ٹیپ',other:'دیگر سامان'}[kind]||kind;}
 function bdCatData(){const x=db.business?.materialCatalogV1;return Array.isArray(x)?x:[];}
 function bdCatMetal(kind){return ['jaser','omega','angle','dwStudPrice','dwRunnerPrice','tube','doubleAngle','shadow'].includes(kind);}
+// Manual material specifications are business defaults; existing catalogue records retain their own sizes.
+function bdMatDefaults(){
+ const defaults={fastener:100,masmar:1000,jaser:3,omega:3,angle:3,rod:3,boardLength:2.4,boardWidth:1.2,stud:3,runner:3},saved=db.business?.materialSpecsV1||{};
+ for(const key of Object.keys(defaults)){const n=Number(saved[key]);if(Number.isFinite(n)&&n>0&&(!['fastener','masmar'].includes(key)||Number.isSafeInteger(n)))defaults[key]=n;}
+ return defaults;
+}
+function bdMatPack(item,fallback){const n=Number(item?.packSize??String(item?.unit||'').match(/^(\d+)\s*عدد\s*\/\s*ڈبہ$/)?.[1]);return Number.isSafeInteger(n)&&n>0?n:fallback;}
+function bdMatRodLength(item,fallback=3){const n=Number(item?.length??String(item?.unit||'').match(/^([\d.]+)\s*میٹر\s*\/\s*پیس$/)?.[1]);return Number.isFinite(n)&&n>0?n:fallback;}
+function bdMatBoardSize(item){return {length:item?.boardLength??2.4,width:item?.boardWidth??1.2};}
+function bdMatBoardArea(item){const s=bdMatBoardSize(item);return s.length*s.width;}
+function bdMatUnit(item){return ['masmar','fastener'].includes(item.kind)?bdMatPack(item,item.kind==='masmar'?1000:100)+' عدد / ڈبہ':item.kind==='rod'?bdMatRodLength(item)+' میٹر / پیس':item.unit||'پیس';}
 function bdCatValid(x){
  if(!x||typeof x.id!=='string'||typeof x.brand!=='string'||!x.brand.trim()||!Number.isFinite(x.rate)||x.rate<=0)return false;
  if(bdCatMetal(x.kind))return Number.isFinite(x.gauge)&&x.gauge>=.01&&Number.isFinite(x.length)&&x.length>=.1;
- if(x.kind==='board')return typeof x.type==='string'&&!!x.type.trim();
- if(['masmar','fastener','rod','paint','putty','tape','other'].includes(x.kind))return typeof x.type==='string'&&!!x.type.trim()&&typeof x.unit==='string'&&!!x.unit.trim()&&(!['masmar','fastener','rod'].includes(x.kind)||x.unit===({masmar:'1000 عدد / ڈبہ',fastener:'100 عدد / ڈبہ',rod:'3 میٹر / پیس'}[x.kind]));
+ if(x.kind==='board')return typeof x.type==='string'&&!!x.type.trim()&&[bdMatBoardSize(x).length,bdMatBoardSize(x).width].every(n=>Number.isFinite(n)&&n>0);
+ if(['masmar','fastener','rod','paint','putty','tape','other'].includes(x.kind))return typeof x.type==='string'&&!!x.type.trim()&&typeof x.unit==='string'&&!!x.unit.trim()&&(!['masmar','fastener'].includes(x.kind)||bdMatPack(x,0)>0)&&(x.kind!=='rod'||bdMatRodLength(x,0)>0);
  return false;
 }
 function bdCatFind(slot,key){return bdCatData().find(x=>bdCatValid(x)&&x.kind===bdCatKind(slot)&&x.id===key)||null;}
 function bdCatActive(slot){return bdCatFind(slot,$('bdCatSel_'+slot)?.value);}
-function bdCatLabel(x){return x.brand+' — '+(x.kind==='board'?x.type+' (1.2×2.4 م)':bdCatMetal(x.kind)?bdCatNames(x.kind)+' '+Number(x.gauge).toFixed(2)+' mm / '+x.length+' m'+(x.type?' / '+x.type:''):x.type+' ('+x.unit+')')+(x.vendor?' — '+x.vendor:'');}
+function bdCatLabel(x){return x.brand+' — '+(x.kind==='board'?x.type+' ('+bdMatBoardSize(x).width+'×'+bdMatBoardSize(x).length+' م)':bdCatMetal(x.kind)?bdCatNames(x.kind)+' '+Number(x.gauge).toFixed(2)+' mm / '+x.length+' m'+(x.type?' / '+x.type:'')+(bdCatExtraKind(x.kind)&&Number(x.packSize)>1?' / '+x.packSize+' عدد فی '+bdMatUnit(x):''):x.type+' ('+bdMatUnit(x)+(bdCatExtraKind(x.kind)&&Number(x.packSize)>1?' / '+x.packSize+' عدد':'')+')')+(x.vendor?' — '+x.vendor:'');}
 function bdCatRow(raw,item){
  const r=raw.row;if(!item)return r.slice();
- const qty=(raw.meters===null?r[1]:Math.ceil(Math.max(0,raw.meters)/item.length))+(raw.hanger?bdHangerPlan(raw.hanger.points,raw.hanger.drop,'jaser',item.length,raw.hanger.manual,raw.hanger.reuse).qty:0);
- return [(['masmar','fastener','rod','dwScrewPrice','dwFastPrice'].includes(raw.slot)?r[0]:bdCatNames(raw.slot))+' — '+bdCatLabel(item)+(raw.hanger?' (عام + لٹکانے)':''),qty,qty*item.rate,r[3],item,raw.slot];
+ const qty=raw.pieces!==undefined?Math.ceil(raw.pieces/bdMatPack(item,raw.pack)):raw.area!==undefined?Math.ceil(raw.area/bdMatBoardArea(item)):raw.rod?bdHangerPlan(raw.rod.points,raw.rod.drop,'rod',bdMatRodLength(item),raw.rod.manual).qty:(raw.meters===null?r[1]:Math.ceil(Math.max(0,raw.meters)/item.length))+(raw.hanger?bdHangerPlan(raw.hanger.points,raw.hanger.drop,'jaser',item.length,raw.hanger.manual,raw.hanger.reuse).qty:0);
+ return [(raw.pieces!==undefined?bdCatNames(raw.slot)+' '+raw.pieces+' اصل، '+bdCeilingFastenerPiecesWithWaste(raw.pieces,raw.waste)+' ویسٹج سمیت ('+bdMatPack(item,raw.pack)+' فی ڈبہ)':bdCatNames(raw.slot))+' — '+bdCatLabel(item)+(raw.hanger?' (عام + لٹکانے)':''),qty,qty*item.rate,r[3],item,raw.slot];
 }
-function bdCatCost(raw,item){const r=bdCatRow(raw,item);return (raw.pieces!==undefined?Math.ceil((raw.slot==='fastener'?bdCeilingFastenerPiecesWithWaste(raw.pieces,raw.waste):raw.pieces*(1+raw.waste/100))/raw.pack):Math.ceil(Math.max(0,r[1])*(1+raw.waste/100)))*(item?item.rate:raw.legacyRate);}
+function bdMatFinalQty(raw,item,baseQty){return raw.pieces!==undefined?Math.ceil(bdCeilingFastenerPiecesWithWaste(raw.pieces,raw.waste)/bdMatPack(item,raw.pack)):Math.ceil(Math.max(0,baseQty)*(1+raw.waste/100));}
+function bdCatCost(raw,item){const r=bdCatRow(raw,item);return bdMatFinalQty(raw,item,r[1])*(item?item.rate:raw.legacyRate);}
 function bdCatMake(row,slot,meters,waste){return {row:row.slice(),slot,meters,waste,legacyRate:num(row[3])};}
-function bdCatSame(a,b){const norm=x=>String(x??'').normalize('NFKC').trim().toLowerCase();return a.kind===b.kind&&norm(a.brand)===norm(b.brand)&&norm(a.vendor)===norm(b.vendor)&&(bdCatMetal(a.kind)?a.gauge===b.gauge&&a.length===b.length&&norm(a.type)===norm(b.type):norm(a.type)===norm(b.type)&&norm(a.unit)===norm(b.unit));}
+function bdCatSame(a,b){const norm=x=>String(x??'').normalize('NFKC').trim().toLowerCase();return a.kind===b.kind&&norm(a.brand)===norm(b.brand)&&norm(a.vendor)===norm(b.vendor)&&(bdCatMetal(a.kind)?a.gauge===b.gauge&&a.length===b.length&&norm(a.type)===norm(b.type)&&(!bdCatExtraKind(a.kind)||((a.packSize||1)===(b.packSize||1)&&bdMatUnit(a)===bdMatUnit(b))):norm(a.type)===norm(b.type)&&norm(bdMatUnit(a))===norm(bdMatUnit(b))&&(a.kind!=='board'||(bdMatBoardSize(a).length===bdMatBoardSize(b).length&&bdMatBoardSize(a).width===bdMatBoardSize(b).width))&&(!bdCatExtraKind(a.kind)||(a.packSize||1)===(b.packSize||1)));}
 let bdCatMode='combined',bdCatDraft=Object.create(null),bdCatManualDraft=Object.create(null);
 function bdCatOpen(mode,focusSlot){
  bdCatMode=mode;bdCatDraft=Object.create(null);bdCatManualDraft=Object.create(null);calc();
@@ -1623,7 +1636,7 @@ function bdCeilingFastenerPiecesWithWaste(pieces,wastePct){
 function bdCeilingFastenerPlan(points,rawPerPoint,wastePct){
  const n=Number(rawPerPoint),perPoint=String(rawPerPoint).trim()!==''&&Number.isSafeInteger(n)&&n>=0?n:1;
  const pieces=points*perPoint,finalPieces=bdCeilingFastenerPiecesWithWaste(pieces,wastePct);
- return {perPoint,pieces,finalPieces,baseBoxes:Math.ceil(pieces/100),finalBoxes:Math.ceil(finalPieces/100)};
+ return {perPoint,pieces,finalPieces};
 }
 function bdCeilingDrop(value){return Math.min(300,Math.max(1,Number(value)||20));}
 // Quotation estimate only. Full drops use cutting, never automatic splicing.
@@ -1723,58 +1736,59 @@ function calc(){
  const rate=board==='hayat'?num('boardHayat'):board==='madi'?num('boardMadi'):num('boardGreen');
  const ceilingWastePct=Math.max(0,num('ceilingWaste')),wallWastePct=Math.max(0,num('wallWaste'));
  const x=Math.max(1,num('x')||60),y=Math.max(1,num('y')||60);
- const boards=ceil(A/2.88);
+ const specs=bdMatDefaults(),boardArea=specs.boardLength*specs.boardWidth;
+ const boards=ceil(A/boardArea);
  const jaserSpacing=Math.max(1,num('bdJaserSpacing')||40),omegaSpacing=Math.max(1,num('bdOmegaSpacing')||40);
- const jaser=ceil(A*(100/jaserSpacing)/3),omega=ceil(A*(100/omegaSpacing)/3),angle=ceil(P/3);
- const ceilingScrewCount=ceil(A*25),masmar=ceil(ceilingScrewCount/1000);
+ const jaser=ceil(A*(100/jaserSpacing)/specs.jaser),omega=ceil(A*(100/omegaSpacing)/specs.omega),angle=ceil(P/specs.angle);
+ const ceilingScrewCount=ceil(A*25),masmar=ceil(ceilingScrewCount/specs.masmar);
  const hangerGrid=bdHangerGrid(roomData,x,y);
  const points=hangerGrid.reduce((sum,g)=>sum+g.length.count*g.width.count*g.count,0);
  const fastenerPlan=bdCeilingFastenerPlan(points,$('bdFastenersPerPoint').value,ceilingWastePct);
- const ceilingFastCount=fastenerPlan.pieces,fastener=fastenerPlan.baseBoxes;
+ const ceilingFastCount=fastenerPlan.pieces,fastener=ceil(ceilingFastCount/specs.fastener);
  const hangerKind=$('bdHangerKind').value==='jaser'?'jaser':'rod';
  const hangerManual=bdHangerManual(hangerKind==='jaser'?'bdHangerJaserManual':'bdHangerRodManual');
  const hangerReuse=hangerKind==='jaser'&&$('bdHangerReuse').value==='approved';
- const hanger=bdHangerPlan(points,drop,hangerKind,hangerKind==='jaser'?(bdCatActive('jaser')?.length??3):3,hangerManual,hangerReuse);
+ const hanger=bdHangerPlan(points,drop,hangerKind,hangerKind==='jaser'?(bdCatActive('jaser')?.length??specs.jaser):bdMatRodLength(bdCatActive('rod'),specs.rod),hangerManual,hangerReuse);
  const jaserHanger=hangerKind==='jaser'?{points,drop,manual:hangerManual,reuse:hangerReuse}:null;
- const jaserQty=jaser+(jaserHanger?bdHangerPlan(points,drop,'jaser',3,hangerManual,hangerReuse).qty:0);
+ const jaserQty=jaser+(jaserHanger?bdHangerPlan(points,drop,'jaser',specs.jaser,hangerManual,hangerReuse).qty:0);
  const ceilingRows=[
   ['سیلنگ بورڈ',boards,boards*rate,board==='hayat'?'boardHayat':board==='madi'?'boardMadi':'boardGreen'],
-  ['جسر 3 میٹر'+(jaserHanger?' (عام + لٹکانے)':''),jaserQty,jaserQty*num('jaser'),'jaser'],
-  ['اومیگا 3 میٹر',omega,omega*num('omega'),'omega'],
-  ['زاویہ 3 میٹر',angle,angle*num('angle'),'angle'],
-  ['سیلنگ مسمار '+ceilingScrewCount+' عدد (1000 فی ڈبہ)',masmar,masmar*num('masmar'),'masmar'],
-  ['سیلنگ فاسنر '+ceilingFastCount+' اصل، '+fastenerPlan.finalPieces+' ویسٹج سمیت (100 فی ڈبہ)',fastener,fastener*num('fastener'),'fastener'],
-  ...(hangerKind==='rod'?[['سیخ 3 میٹر',hanger.qty,hanger.qty*num('rod'),'rod']]:[])
+  ['جسر '+specs.jaser+' میٹر'+(jaserHanger?' (عام + لٹکانے)':''),jaserQty,jaserQty*num('jaser'),'jaser'],
+  ['اومیگا '+specs.omega+' میٹر',omega,omega*num('omega'),'omega'],
+  ['زاویہ '+specs.angle+' میٹر',angle,angle*num('angle'),'angle'],
+  ['سیلنگ مسمار '+ceilingScrewCount+' عدد ('+specs.masmar+' فی ڈبہ)',masmar,masmar*num('masmar'),'masmar'],
+  ['سیلنگ فاسنر '+ceilingFastCount+' اصل، '+fastenerPlan.finalPieces+' ویسٹج سمیت ('+specs.fastener+' فی ڈبہ)',fastener,fastener*num('fastener'),'fastener'],
+  ...(hangerKind==='rod'?[['سیخ '+specs.rod+' میٹر',bdHangerPlan(points,drop,'rod',specs.rod,hangerManual).qty,bdHangerPlan(points,drop,'rod',specs.rod,hangerManual).qty*num('rod'),'rod']]:[])
  ];
  // Drywall / partition estimate
  const walls=[...document.querySelectorAll('.wall-row')].map(r=>({L:Math.max(0,Number(r.querySelector('.wall-length').value)||0),H:Math.max(0,Number(r.querySelector('.wall-height').value)||0)})).filter(w=>w.L>0&&w.H>0);
  const gross=walls.reduce((s,w)=>s+w.L*w.H,0);
  const netArea=gross, sides=num('dwSides');
- const dwBoards=ceil(netArea*sides/2.88), spacing=Math.max(1,num('dwSpacing'))/100;
+ const dwBoards=ceil(netArea*sides/boardArea), spacing=Math.max(1,num('dwSpacing'))/100;
  const studPositions=walls.reduce((s,w)=>s+(w.L>0?Math.ceil(w.L/spacing)+1:0),0);
  const studMeters=walls.reduce((s,w)=>s+(w.L>0?Math.ceil(w.L/spacing)+1:0)*w.H,0);
  const studPieces=ceil(studMeters/Math.max(.1,num('dwStudLength')));
  const runnerMeters=walls.reduce((s,w)=>s+2*w.L,0);
  const runnerPieces=ceil(runnerMeters/Math.max(.1,num('dwRunnerLength')));
- const dwScrewCount=ceil(netArea*sides*num('dwScrewsPerM2')), dwScrewBoxes=ceil(dwScrewCount/1000);
- const dwFastCount=ceil(runnerMeters*num('dwFastPerM2')), dwFastBoxes=ceil(dwFastCount/100);
+ const dwScrewCount=ceil(netArea*sides*num('dwScrewsPerM2')), dwScrewBoxes=ceil(dwScrewCount/specs.masmar);
+ const dwFastCount=ceil(runnerMeters*num('dwFastPerM2')), dwFastBoxes=ceil(dwFastCount/specs.fastener);
  const dwBoardRate=$('dwBoard').value==='cement'?num('dwCementPrice'):num('dwGypsumPrice');
- const drywallRows=[['دیوار '+($('dwBoard').value==='cement'?'سیمنٹ بورڈ':'جپسم بورڈ')+' (1.2×2.4)',dwBoards,dwBoards*dwBoardRate,$('dwBoard').value==='cement'?'dwCementPrice':'dwGypsumPrice'],
+ const drywallRows=[['دیوار '+($('dwBoard').value==='cement'?'سیمنٹ بورڈ':'جپسم بورڈ')+' ('+specs.boardWidth+'×'+specs.boardLength+')',dwBoards,dwBoards*dwBoardRate,$('dwBoard').value==='cement'?'dwCementPrice':'dwGypsumPrice'],
  ['اسٹڈ کی کل لمبائی '+fmt(studMeters)+' میٹر (عمودی اسٹڈ '+studPositions+' عدد)',studPieces,studPieces*num('dwStudPrice'),'dwStudPrice'],
  ['رنر کی کل لمبائی '+fmt(runnerMeters)+' میٹر (اوپر/نیچے)',runnerPieces,runnerPieces*num('dwRunnerPrice'),'dwRunnerPrice'],
- ['دیوار کے مسمار '+dwScrewCount+' عدد (1000 عدد فی ڈبہ؛ ڈبے)',dwScrewBoxes,dwScrewBoxes*num('dwScrewPrice'),'dwScrewPrice'],
- ['دیوار کے فاسٹنر '+dwFastCount+' عدد (100 عدد فی ڈبہ؛ ڈبے)',dwFastBoxes,dwFastBoxes*num('dwFastPrice'),'dwFastPrice']];
- window.bdCatRaw=[bdCatMake(ceilingRows[0],'cBoard',null,ceilingWastePct),{...bdCatMake(ceilingRows[1],'jaser',A*(100/jaserSpacing),ceilingWastePct),hanger:jaserHanger},bdCatMake(ceilingRows[2],'omega',A*(100/omegaSpacing),ceilingWastePct),bdCatMake(ceilingRows[3],'angle',P,ceilingWastePct),bdCatMake(drywallRows[0],'wBoard',null,wallWastePct),bdCatMake(drywallRows[1],'dwStudPrice',studMeters,wallWastePct),bdCatMake(drywallRows[2],'dwRunnerPrice',runnerMeters,wallWastePct)];
+ ['دیوار کے مسمار '+dwScrewCount+' عدد ('+specs.masmar+' عدد فی ڈبہ؛ ڈبے)',dwScrewBoxes,dwScrewBoxes*num('dwScrewPrice'),'dwScrewPrice'],
+ ['دیوار کے فاسٹنر '+dwFastCount+' عدد ('+specs.fastener+' عدد فی ڈبہ؛ ڈبے)',dwFastBoxes,dwFastBoxes*num('dwFastPrice'),'dwFastPrice']];
+ window.bdCatRaw=[{...bdCatMake(ceilingRows[0],'cBoard',null,ceilingWastePct),area:A},{...bdCatMake(ceilingRows[1],'jaser',A*(100/jaserSpacing),ceilingWastePct),hanger:jaserHanger},bdCatMake(ceilingRows[2],'omega',A*(100/omegaSpacing),ceilingWastePct),bdCatMake(ceilingRows[3],'angle',P,ceilingWastePct),{...bdCatMake(drywallRows[0],'wBoard',null,wallWastePct),area:netArea*sides},bdCatMake(drywallRows[1],'dwStudPrice',studMeters,wallWastePct),bdCatMake(drywallRows[2],'dwRunnerPrice',runnerMeters,wallWastePct)];
  for(let i=0;i<4;i++)ceilingRows[i]=bdCatRow(window.bdCatRaw[i],bdCatActive(window.bdCatRaw[i].slot));
  for(let i=0;i<3;i++)drywallRows[i]=bdCatRow(window.bdCatRaw[4+i],bdCatActive(window.bdCatRaw[4+i].slot));
- for(const [list,i,slot,waste,pieces,pack] of [[ceilingRows,4,'masmar',ceilingWastePct,ceilingScrewCount,1000],[ceilingRows,5,'fastener',ceilingWastePct,ceilingFastCount,100],[drywallRows,3,'dwScrewPrice',wallWastePct,dwScrewCount,1000],[drywallRows,4,'dwFastPrice',wallWastePct,dwFastCount,100],...(hangerKind==='rod'?[[ceilingRows,6,'rod',ceilingWastePct]]:[])]){
-  const raw={...bdCatMake(list[i],slot,null,waste),...(pieces===undefined?{}:{pieces,pack})};window.bdCatRaw.push(raw);list[i]=bdCatRow(raw,bdCatActive(slot));
+ for(const [list,i,slot,waste,pieces,pack] of [[ceilingRows,4,'masmar',ceilingWastePct,ceilingScrewCount,specs.masmar],[ceilingRows,5,'fastener',ceilingWastePct,ceilingFastCount,specs.fastener],[drywallRows,3,'dwScrewPrice',wallWastePct,dwScrewCount,specs.masmar],[drywallRows,4,'dwFastPrice',wallWastePct,dwFastCount,specs.fastener],...(hangerKind==='rod'?[[ceilingRows,6,'rod',ceilingWastePct]]:[])]){
+  const raw={...bdCatMake(list[i],slot,null,waste),...(pieces===undefined?{}:{pieces,pack}),...(slot==='rod'?{rod:{points,drop,manual:hangerManual}}:{})};window.bdCatRaw.push(raw);list[i]=bdCatRow(raw,bdCatActive(slot));
  }
 
- if($('dwQtyExplain')) $('dwQtyExplain').textContent=`کل رقبہ ${fmt(gross)} م²۔ `+walls.map((w,i)=>`دیوار ${i+1}: ${fmt(w.L)} میٹر × ${fmt(w.H)} میٹر`).join(' | ') + `۔ اسٹڈ فاصلہ ${fmt(spacing*100)} سینٹی میٹر؛ کل اسٹڈ ${studPositions} عدد / ${fmt(studMeters)} میٹر (${drywallRows[1][1]} پیس)، رنر ${fmt(runnerMeters)} میٹر (${drywallRows[2][1]} پیس)، مسمار ${dwScrewCount} عدد (${dwScrewBoxes} ڈبے)، فاسٹنر ${dwFastCount} عدد (${dwFastBoxes} ڈبے)۔`;
+ if($('dwQtyExplain')) $('dwQtyExplain').textContent=`کل رقبہ ${fmt(gross)} م²۔ `+walls.map((w,i)=>`دیوار ${i+1}: ${fmt(w.L)} میٹر × ${fmt(w.H)} میٹر`).join(' | ') + `۔ اسٹڈ فاصلہ ${fmt(spacing*100)} سینٹی میٹر؛ کل اسٹڈ ${studPositions} عدد / ${fmt(studMeters)} میٹر (${drywallRows[1][1]} پیس)، رنر ${fmt(runnerMeters)} میٹر (${drywallRows[2][1]} پیس)، مسمار ${dwScrewCount} عدد (${drywallRows[3][1]} ڈبے)، فاسٹنر ${dwFastCount} عدد (${drywallRows[4][1]} ڈبے)۔`;
  const rows=mode==='ceiling'?ceilingRows:mode==='wall'?drywallRows:[...ceilingRows,...drywallRows];
  const taxPct=Math.max(0,num('taxRate'));
- const applyWaste=(list,pct)=>list.map(r=>{const baseQty=Math.max(0,r[1]),unit=r[4]?r[4].rate:r[3]?num(r[3]):(baseQty?r[2]/baseQty:0),finalQty=r[3]==='masmar'?Math.ceil(ceilingScrewCount*(1+pct/100)/1000):r[3]==='fastener'?fastenerPlan.finalBoxes:r[3]==='dwFastPrice'?Math.ceil(dwFastCount*(1+pct/100)/100):r[3]==='dwScrewPrice'?Math.ceil(dwScrewCount*(1+pct/100)/1000):Math.ceil(baseQty*(1+pct/100)),wasteQty=finalQty-baseQty;return {name:r[0],baseQty,wasteQty,finalQty,unit,total:finalQty*unit,rateId:r[3]||'',catalog:r[4]||null};});
+ const applyWaste=(list,pct)=>list.map(r=>{const baseQty=Math.max(0,r[1]),unit=r[4]?r[4].rate:r[3]?num(r[3]):(baseQty?r[2]/baseQty:0),finalQty=bdMatFinalQty(window.bdCatRaw.find(x=>x.row[3]===r[3]),r[4],baseQty),wasteQty=finalQty-baseQty;return {name:r[0],baseQty,wasteQty,finalQty,unit,total:finalQty*unit,rateId:r[3]||'',catalog:r[4]||null,packSize:({masmar:specs.masmar,fastener:specs.fastener,dwScrewPrice:specs.masmar,dwFastPrice:specs.fastener})[r[3]],size:({jaser:specs.jaser,omega:specs.omega,angle:specs.angle,rod:specs.rod,dwStudPrice:num('dwStudLength'),dwRunnerPrice:num('dwRunnerLength')})[r[3]],boardSize:window.bdCatRaw.find(x=>x.row[3]===r[3])?.area!==undefined?{length:specs.boardLength,width:specs.boardWidth}:undefined};});
  const cExtra=bdCatExtraRows("ceiling",A),wExtra=bdCatExtraRows("wall",netArea);
  const cRows=[...applyWaste(ceilingRows,ceilingWastePct),...cExtra],wRows=[...applyWaste(drywallRows,wallWastePct),...wExtra];
  bdHangerRender(hangerKind,hanger,hangerManual,ceilingWastePct,cRows[1].baseQty,cRows[1].finalQty,cRows.find(r=>r.rateId==='rod')?.finalQty??0,hangerKind==='rod'?(cRows.find(r=>r.rateId==='rod')?.unit??num('rod')):cRows[1].unit,hangerGrid);
@@ -1865,6 +1879,7 @@ document.querySelectorAll('#dwSides,#dwBoard').forEach(el=>el.addEventListener('
 function saveCalcState(){try{localStorage.setItem('quotation_calc_state_v1',JSON.stringify({fields:[...document.querySelectorAll('#ceilingPage input[id],#ceilingPage select[id],#ceilingPage input[name=board],#wallPage input[id],#wallPage select[id],#ceilingMaterialsPage input[id],#ceilingMaterialsPage select[id],#wallMaterialsPage input[id],#wallMaterialsPage select[id],#quotePage input[id]')].map(e=>({id:e.id,name:e.name,value:e.value,checked:e.checked})),rooms:[...document.querySelectorAll('.room-row')].map(r=>{const v=readCeilingRoom(r);return [r.querySelector('.room-length').value,r.querySelector('.room-width').value,v.type,v.count,v.floor,v.rate??'',v.customName];}),walls:[...document.querySelectorAll('.wall-row')].map(r=>[r.querySelector('.wall-length').value,r.querySelector('.wall-height').value])}))}catch(e){}}
 function restoreCalcState(){try{const d=JSON.parse(localStorage.getItem('quotation_calc_state_v1')||'null');if(!d)return;bdRestoreQuoteModes(d.fields||[]);for(const f of d.fields||[]){const e=f.name==='board'?document.querySelector(`input[name="board"][value="${f.value}"]`):$(f.id);if(e){if(e.type==='radio'){if(f.checked)e.checked=true}else if(f.value!==undefined)e.value=f.value}}if(Array.isArray(d.rooms)){$('roomList').innerHTML='';roomCounter=0;d.rooms.forEach(v=>{if(Array.isArray(v))addRoom(v[0],v[1],v[2],v[3],v[4],v[5],v[6]);})}if(Array.isArray(d.walls)){$('wallList').innerHTML='';wallCounter=0;d.walls.forEach(v=>addWall(v[0],v[1]))}}catch(e){}}
 try{const savedTax=localStorage.getItem('buraq_tax_rate_v1');if(savedTax!==null&&$('taxRate'))$('taxRate').value=savedTax;if($('taxRate'))$('taxRate').addEventListener('input',()=>localStorage.setItem('buraq_tax_rate_v1',$('taxRate').value))}catch(e){}
+if(db.business?.materialSpecsV1){$('dwStudLength').value=bdMatDefaults().stud;$('dwRunnerLength').value=bdMatDefaults().runner;}
 restoreCalcState();document.querySelectorAll('#ceilingPage input[id],#ceilingPage select[id],#ceilingPage input[name=board],#wallPage input[id],#wallPage select[id],#ceilingMaterialsPage input[id],#ceilingMaterialsPage select[id],#wallMaterialsPage input[id],#wallMaterialsPage select[id],#quotePage input[id]').forEach(el=>{el.addEventListener('input',saveCalcState);el.addEventListener('change',saveCalcState)});
 const oldCalc=calc;calc=function(){oldCalc();saveCalcState()};
 if(!$('roomList').children.length)addRoom();if(!$('wallList').children.length)addWall();calc();
@@ -3751,6 +3766,8 @@ function bdQSSpec(row){
  dwFastPrice:['دیوار فاسٹنر (100 عدد فی ڈبہ)','box',['دیوار فاسٹنر 100','دیوار کے فاسٹنر 100','دیوار فاسٹنر 100 فی ڈبہ']]
  };
  const v=specs[row.rateId];if(!v)return null;
+ // Nonstandard packs and sizes must not auto-match old standard-size stock.
+ if((row.packSize&&row.packSize!==(['masmar','dwScrewPrice'].includes(row.rateId)?1000:100))||(row.size&&row.size!==3&&['jaser','omega','angle','rod'].includes(row.rateId))||(row.boardSize&&(row.boardSize.length!==2.4||row.boardSize.width!==1.2))){const label=row.name+(row.boardSize?' '+row.boardSize.width+'×'+row.boardSize.length+' م':'');return {key:row.rateId,label,unit:v[1],aliases:[bdQSNorm(label)],need:Math.max(0,Math.ceil(Number(row.finalQty)||0)),price:Math.max(0,Number(row.unit)||0)};}
  return {key:row.rateId,label:v[0],unit:v[1],aliases:[v[0],...v[2]].map(bdQSNorm),need:Math.max(0,Math.ceil(Number(row.finalQty)||0)),price:Math.max(0,Number(row.unit)||0)};
 }
 function bdQSPlan(req,stock,overrides={}){
@@ -4438,7 +4455,60 @@ const bdMarketUnits=['پیس','ڈبہ','کلو','لیٹر','رول','میٹر','
 let bdMarketCurrent='',bdMarketEditId='';
 function bdMarketHub(){
  const tiles=Object.entries(bdMarketGroups).map(([key,[label,icon,kinds]])=>bdMenuTile(label,icon,"bdMarketCategory('"+key+"')",kinds.length?bdCatData().filter(x=>bdCatValid(x)&&kinds.includes(x.kind)).length+' محفوظ ریٹس':''));
- tiles.unshift(bdMenuTile('تصویر سے ریٹ شامل کریں','📷','bdImportOpen()','اصل لسٹ / خودکار پڑھائی'));bdMenuHub('سامان اور مارکیٹ ریٹس','marketHome','<div class="bd-menu-grid">'+tiles.join('')+'</div>');
+ tiles.unshift(bdMenuTile('سامان کی سیٹنگز','⚙','bdMatSettingsOpen()','تمام سامان / سائز اور ڈبے'));tiles.unshift(bdMenuTile('تصویر سے ریٹ شامل کریں','📷','bdImportOpen()','اصل لسٹ / خودکار پڑھائی'));bdMenuHub('سامان اور مارکیٹ ریٹس','marketHome','<div class="bd-menu-grid">'+tiles.join('')+'</div>');
+}
+// One editor for unlimited catalogue records. Existing records are not migrated or removed.
+function bdMatSettingsOpen(){
+ bdMenuHub('سامان کی سیٹنگز','marketCategory','<button type="button" class="secondary" style="width:100%" onclick="bdMarketHub()">سامان اور مارکیٹ ریٹس</button><section class="bd-market"><h3>مینول حساب کی مستقل سیٹنگز</h3><p class="note">یہ پیمائش مینول ریٹ پر استعمال ہوگی۔ منتخب کمپنی کے ریٹ کی اپنی پیکنگ اور سائز برقرار رہیں گے۔</p><div class="bd-market-grid" id="bdMatDefaults"></div><button type="button" style="width:100%" id="bdMatSaveDefaults">سیٹنگز محفوظ کریں</button><p class="note" id="bdMatDefaultStatus" role="status"></p><h3>تمام سامان کا ریکارڈ</h3><button type="button" style="width:100%" id="bdMatNew">+ نیا سامان شامل کریں</button><label>سامان تلاش کریں<input id="bdMatSearch" placeholder="نام / کمپنی / قسم / دکاندار"></label><div id="bdMatList"></div></section>');
+ const defs=bdMatDefaults(),box=$('bdMatDefaults'),controls={};if(!db.business?.materialSpecsV1){defs.stud=num('dwStudLength')||3;defs.runner=num('dwRunnerLength')||3;}
+ const labels={fastener:'فاسنر فی ڈبہ',masmar:'مسمار فی ڈبہ',jaser:'جسر (میٹر)',omega:'اومیگا (میٹر)',angle:'زاویہ (میٹر)',rod:'سیخ (میٹر)',boardLength:'بورڈ لمبائی (میٹر)',boardWidth:'بورڈ چوڑائی (میٹر)',stud:'اسٹڈ (میٹر)',runner:'رنر (میٹر)'};
+ for(const [key,label] of Object.entries(labels)){
+  const wrap=bdMarketNode('label',label),input=bdMarketNode('input');input.type='number';input.min=['fastener','masmar'].includes(key)?'1':'.01';input.step=['fastener','masmar'].includes(key)?'1':'any';input.inputMode=input.step==='1'?'numeric':'decimal';input.value=defs[key];controls[key]=input;wrap.append(input);box.append(wrap);
+ }
+ $('bdMatSaveDefaults').onclick=()=>{
+  const next={};for(const [key,input] of Object.entries(controls)){const n=Number(input.value);if(!input.value||!input.checkValidity()||!Number.isFinite(n)||n<=0||(['fastener','masmar'].includes(key)&&!Number.isSafeInteger(n))){$('bdMatDefaultStatus').textContent='تمام تعداد اور سائز درست درج کریں۔';return;}next[key]=n;}
+  const prev=db.business;db.business={...(prev||{entries:[],quotes:[]}),materialSpecsV1:next};try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){db.business=prev;$('bdMatDefaultStatus').textContent='سیٹنگز محفوظ نہیں ہوئیں۔';return;}
+  $('dwStudLength').value=next.stud;$('dwRunnerLength').value=next.runner;calc();saveCalcState();bdCatQuickRefresh();$('bdMatDefaultStatus').textContent='✓ سیٹنگز محفوظ ہوگئیں۔';
+ };
+ $('bdMatNew').onclick=()=>bdMatRecordEdit(null);
+ $('bdMatSearch').oninput=bdMatSettingsList;bdMatSettingsList();
+}
+function bdMatSettingsList(){
+ const box=$('bdMatList');if(!box)return;const query=$('bdMatSearch').value.trim().toLowerCase();box.replaceChildren();
+ const records=bdCatData().filter(bdCatValid).filter(x=>[bdCatNames(x.kind),bdCatLabel(x)].join(' ').toLowerCase().includes(query));
+ if(!records.length){box.append(bdMarketNode('p','کوئی سامان نہیں ملا۔ نیا سامان شامل کریں۔','note'));return;}
+ for(const x of records){
+  const row=bdMarketNode('div',undefined,'bd-market-record'),edit=bdMarketNode('button','تفصیل / پیکنگ / ریٹ تبدیل کریں','secondary');edit.type='button';edit.onclick=()=>bdMatRecordEdit(x.id);
+  row.append(bdMarketNode('b',bdCatNames(x.kind)+' — '+bdCatLabel(x)),bdMarketNode('div',money(x.rate)+' ریال','bd-market-rate'),edit);box.append(row);
+ }
+}
+function bdMatRecordEdit(uid){
+ const x=uid?bdCatData().find(r=>r.id===uid&&bdCatValid(r)):null;if(uid&&!x)return;
+ const dlg=document.createElement('dialog');dlg.className='bd-rate-edit';dlg.innerHTML='<h3>سامان کا اندراج</h3><div class="bd-market-grid"></div><p class="note" role="status"></p><button type="button" style="width:100%">محفوظ کریں</button><button type="button" class="secondary" style="width:100%">بند</button>';document.body.append(dlg);
+ const grid=dlg.querySelector('.bd-market-grid'),status=dlg.querySelector('p'),[save,close]=dlg.querySelectorAll('button'),f={},w={},defaults=bdMatDefaults();
+ function field(key,label,type,value,opts){const wrap=bdMarketNode('label',label),el=bdMarketNode(opts?'select':'input');if(opts)for(const [v,t] of opts)el.add(new Option(t,v));else{el.type=type;if(type==='number'){el.min=key==='pack'?'1':'.01';el.step=key==='pack'?'1':'any';el.inputMode=key==='pack'?'numeric':'decimal';}}el.value=value??'';wrap.append(el);grid.append(wrap);f[key]=el;w[key]=wrap;}
+ field('kind','کیٹیگری','text',x?.kind||'board',Object.entries(bdMarketGroups).flatMap(([_,g])=>g[2].map(k=>[k,bdCatNames(k)])));
+ field('type','نام / قسم / سائز','text',x?.type||'');field('brand','کمپنی','text',x?.brand||'');field('vendor','دکاندار (اختیاری)','text',x?.vendor||'');
+ field('gauge','گیج (mm)','number',x?.gauge??.6);field('length','پیس لمبائی (میٹر)','number',x?.kind==='rod'?bdMatRodLength(x):x?.length??3);
+ field('boardLength','بورڈ لمبائی (میٹر)','number',x?.kind==='board'?bdMatBoardSize(x).length:defaults.boardLength);field('boardWidth','بورڈ چوڑائی (میٹر)','number',x?.kind==='board'?bdMatBoardSize(x).width:defaults.boardWidth);
+ field('unit','یونٹ','text',x?.unit||'پیس');field('pack','فی ڈبہ عدد','number',x?bdMatPack(x,1):1);field('rate','فی یونٹ / ڈبہ قیمت (ریال)','number',x?.rate??'');
+ function toggle(reset=false){const k=f.kind.value,metal=bdCatMetal(k),board=k==='board',rod=k==='rod',pack=['masmar','fastener'].includes(k),extra=bdCatExtraKind(k);
+  w.gauge.hidden=!metal;w.length.hidden=!(metal||rod);w.boardLength.hidden=w.boardWidth.hidden=!board;w.unit.hidden=!extra;w.pack.hidden=!(pack||extra);
+  if(reset){if(pack)f.pack.value=defaults[k];else if(extra)f.pack.value=1;if(rod)f.length.value=defaults.rod;else if(metal)f.length.value=defaults[({dwStudPrice:'stud',dwRunnerPrice:'runner'})[k]||k]||3;}
+ }
+ f.kind.onchange=()=>toggle(true);if(x)f.kind.disabled=true;toggle(!x);
+ save.onclick=()=>{
+  const val=k=>f[k].value.trim(),n=k=>Number(val(k)),kind=val('kind'),metal=bdCatMetal(kind),board=kind==='board',rod=kind==='rod',pack=['fastener','masmar'].includes(kind),extra=bdCatExtraKind(kind);
+  const record={id:x?.id||id(),kind,brand:val('brand'),vendor:val('vendor'),type:val('type'),rate:n('rate'),gauge:metal?n('gauge'):null,length:metal||rod?n('length'):null,...(board?{boardLength:n('boardLength'),boardWidth:n('boardWidth')}:{}),...(pack?{packSize:n('pack'),unit:n('pack')+' عدد / ڈبہ'}:rod?{unit:n('length')+' میٹر / پیس'}:extra?{unit:val('unit'),packSize:n('pack')}: {})};
+  if(!record.brand||!record.type&&!metal||!bdCatValid(record)||Object.keys(f).some(k=>!w[k].hidden&&!f[k].disabled&&!f[k].checkValidity())||((pack||extra)&&(!Number.isSafeInteger(record.packSize)||record.packSize<=0))){status.textContent='نام، کمپنی، درست سائز، تعداد اور اصل ریٹ درج کریں۔';return;}
+  if(bdCatData().some(y=>y.id!==record.id&&bdCatValid(y)&&bdCatSame(y,record))){status.textContent='اسی کمپنی، قسم، سائز اور پیکنگ کا ریکارڈ پہلے موجود ہے۔';return;}
+  if(x&&!confirm('اس ریکارڈ کی تفصیل تبدیل کریں؟ جاری اور نئی کوٹیشن پر نیا حساب ہوگا؛ پرانی محفوظ کوٹیشن تبدیل نہیں ہوگی۔'))return;
+  const changedSpec=x&&!bdCatSame(x,record);
+  if(changedSpec)record.specHistory=[...(Array.isArray(x.specHistory)?x.specHistory:[]),{type:x.type,unit:x.unit,packSize:x.packSize,length:x.length,gauge:x.gauge,boardLength:x.boardLength,boardWidth:x.boardWidth,rate:x.rate,changedAt:new Date().toISOString()}];
+  const next=bdMarketUpdate(record,x,new Date().toISOString());if(!next){status.textContent='محفوظ نہیں ہوا۔';return;}
+  calc();saveCalcState();bdCatQuickRefresh();bdMatSettingsList();dlg.close();
+ };
+ close.onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.showModal();
 }
 function bdMarketNode(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;}
 function bdMarketCategory(group){
@@ -4683,7 +4753,7 @@ function bdRateGroups(rows){
  const groups=new Map();
  for(const r of rows){
   const gauge=bdRateGauge(r),metal=bdCatMetal(r.kind),type=r.kind==='rod'&&gauge!==null?'':String(r.type||'').trim();
-  const length=metal?String(r.length??''):r.kind==='rod'?'3':'',unit=metal?'پیس':String(r.unit||'');
+  const length=metal?String(r.length??''):r.kind==='rod'?String(bdMatRodLength(r)):'',unit=metal?'پیس':r.kind==='board'?bdMatBoardSize(r).width+'×'+bdMatBoardSize(r).length+' م':bdMatUnit(r);
   const key=JSON.stringify([r.kind,type,length,unit,gauge===null]);
   if(!groups.has(key))groups.set(key,{kind:r.kind,type,length,unit,gauged:gauge!==null,cells:new Map()});
   const group=groups.get(key);if(!group.cells.has(gauge))group.cells.set(gauge,[]);group.cells.get(gauge).push(r);
@@ -4915,7 +4985,7 @@ function bdPickerSpec(item,items){
   const typeNeeded=items.some(x=>x.type!==item.type);
   return [Number(item.gauge).toFixed(2),lengthNeeded?item.length+' م':'',typeNeeded?item.type:''].filter(Boolean).join(' / ');
  }
- return item.type||bdCatNames(item.kind);
+ return [item.type||bdCatNames(item.kind),['masmar','fastener'].includes(item.kind)?bdMatPack(item,item.kind==='masmar'?1000:100)+' / ڈبہ':item.kind==='board'?bdMatBoardSize(item).width+'×'+bdMatBoardSize(item).length:item.kind==='rod'?bdMatRodLength(item)+' م':''].filter(Boolean).join(' · ');
 }
 function bdPickerRate(n){return money(n).replace(/\.00$/,'');}
 function bdCatRender(){
@@ -4949,7 +5019,7 @@ function bdCatRender(){
 }
 // Display only the gauge here; full catalog details remain in the picker.
 function bdCatCompactSpec(item){
- return bdCatMetal(item.kind)?Number(item.gauge).toFixed(2):'—';
+ return bdCatMetal(item.kind)?Number(item.gauge).toFixed(2):['fastener','masmar'].includes(item.kind)?String(bdMatPack(item,item.kind==='masmar'?1000:100)):item.kind==='board'?bdMatBoardSize(item).width+'×'+bdMatBoardSize(item).length:item.kind==='rod'?String(bdMatRodLength(item))+'م':'—';
 }
 function bdCatQuickName(slot,mode){
  if(mode!=='combined')return ({cBoard:'بورڈ',wBoard:'بورڈ',masmar:'مسمار',fastener:'فاسنر',dwScrewPrice:'مسمار',dwFastPrice:'فاسنر'})[slot]||bdCatNames(slot);
@@ -4969,7 +5039,7 @@ function bdCatQuickInstall(mode){
  }
  root.append(table);
  action('تمام سامان منتخب کریں',()=>bdCatOpen(mode));action('اضافی سامان +',()=>bdExtraOpen(mode),'secondary');
- action('مارکیٹ ریٹس',()=>bdMarketHub(),'secondary');
+ action('مارکیٹ ریٹس',()=>bdMarketHub(),'secondary');action('سامان کی سیٹنگز',()=>bdMatSettingsOpen(),'secondary');
  action('مینول قیمتیں',()=>{
   const m=mode==='combined'?'ceiling':mode;showPage(m==='wall'?'wallPage':'ceilingPage');
   const box=$('bdCatQuick_'+m),detail=document.querySelector('#'+(m==='wall'?'wallPage':'ceilingPage')+' .bd-cat-manual');
@@ -4977,28 +5047,29 @@ function bdCatQuickInstall(mode){
  },'secondary');
  root.append(actions);
  const modes=mode==='combined'?['ceiling','wall']:[mode];
- for(const m of modes){const xs=bdCatExtraRead(m);if(xs.length)root.append(bdCatEl('div',(m==='ceiling'?'سیلنگ':'دیوار')+' اضافی سامان: '+xs.length+' · '+money(xs.reduce((sum,x)=>sum+x.qty*(bdCatData().find(y=>y.id===x.catalogId&&bdCatValid(y))?.rate??x.rate),0))+' ﷼','note'));}
+ for(const m of modes){const xs=bdCatExtraRead(m);if(xs.length)root.append(bdCatEl('div',(m==='ceiling'?'سیلنگ':'دیوار')+' اضافی سامان: '+xs.length+' · '+money(xs.reduce((sum,x)=>sum+bdExtraPurchaseQty(x,bdCatData().find(y=>y.id===x.catalogId&&bdCatValid(y)))*(bdCatData().find(y=>y.id===x.catalogId&&bdCatValid(y))?.rate??x.rate),0))+' ﷼','note'));}
 }
 function bdExtraOpen(mode){
- const dialog=document.createElement('dialog');dialog.id='bdExtraDialog';dialog.innerHTML='<div class="bd-cat-head"><h3>اضافی سامان</h3></div><label>حساب<select data-f="mode"><option value="ceiling">سیلنگ</option><option value="wall">دیوار</option></select></label><div class="bd-extra-existing"></div><label>کیٹیگری<select data-f="kind"></select></label><div class="bd-extra-list"></div><label>نام / یونٹ<input data-f="name" placeholder="سامان کا نام اور یونٹ"></label><div class="grid"><label>مقدار<input data-f="qty" type="number" min=".01" step="any" inputmode="decimal"></label><label>فی یونٹ ریٹ<input data-f="rate" type="number" min="0" step="any" inputmode="decimal"></label></div><p data-f="total" class="note"></p><button type="button" data-f="add" style="width:100%">سامان شامل کریں</button><button type="button" class="secondary" data-f="close" style="width:100%">بند</button>';document.body.append(dialog);
+ const dialog=document.createElement('dialog');dialog.id='bdExtraDialog';dialog.innerHTML='<div class="bd-cat-head"><h3>اضافی سامان</h3></div><label>حساب<select data-f="mode"><option value="ceiling">سیلنگ</option><option value="wall">دیوار</option></select></label><div class="bd-extra-existing"></div><label>کیٹیگری<select data-f="kind"></select></label><div class="bd-extra-list"></div><label>نام / یونٹ<input data-f="name" placeholder="سامان کا نام اور یونٹ"></label><div class="grid"><label>مقدار<input data-f="qty" type="number" min=".01" step="any" inputmode="decimal"><select data-f="qtyMode" hidden><option value="units">خریداری یونٹ / ڈبے</option><option value="pieces">اصل عدد سے ڈبے</option></select></label><label>فی یونٹ ریٹ<input data-f="rate" type="number" min="0" step="any" inputmode="decimal"></label></div><p data-f="total" class="note"></p><button type="button" data-f="add" style="width:100%">سامان شامل کریں</button><button type="button" class="secondary" data-f="close" style="width:100%">بند</button>';document.body.append(dialog);
  const f=k=>dialog.querySelector('[data-f="'+k+'"]'),list=dialog.querySelector('.bd-extra-list'),existing=dialog.querySelector('.bd-extra-existing');let picked=null;
  f('mode').value=mode==='wall'?'wall':'ceiling';f('mode').disabled=mode!=='combined';
  for(const k of ['tube','doubleAngle','shadow','paint','putty','tape','other'])f('kind').add(new Option(bdCatNames(k),k));
- function total(){f('total').textContent='کل: '+money((Number(f('qty').value)||0)*(Number(f('rate').value)||0))+' ریال';}
+ function purchaseQty(){const n=Number(f('qty').value);return picked&&f('qtyMode').value==='pieces'&&!f('qtyMode').hidden?Math.ceil(n/bdMatPack(picked,1)):n;}
+ function total(){f('qtyMode').hidden=!(picked&&bdMatPack(picked,1)>1&&/ڈبہ|ڈبا|باکس|box/i.test(picked.unit||''));if(f('qtyMode').hidden)f('qtyMode').value='units';f('total').textContent=(f('qtyMode').value==='pieces'?purchaseQty()+' ڈبے — ':'')+'کل: '+money((purchaseQty()||0)*(Number(f('rate').value)||0))+' ریال';}
  function renderOptions(){
   list.replaceChildren();const manual=bdCatEl('button','مینول سامان / ریٹ','bd-linked-option');manual.type='button';manual.onclick=()=>{picked=null;f('name').value='';f('rate').value='';f('name').readOnly=false;f('rate').readOnly=false;total();};list.append(manual);
   for(const item of bdLinkedOptions(f('kind').value))list.append(bdLinkedOption(item,()=>{picked=item;f('name').value=bdCatLabel(item);f('rate').value=item.rate;f('name').readOnly=true;f('rate').readOnly=false;for(const b of list.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent.includes(bdCatLabel(item))));total();},false));
  }
  function renderExisting(){
-  existing.replaceChildren();for(const x of bdCatExtraRead(f('mode').value)){const row=bdCatEl('div',undefined,'bd-extra-entry'),item=bdCatData().find(y=>y.id===x.catalogId&&bdCatValid(y));row.append(bdCatEl('span',x.name+' × '+x.qty+' = '+money(x.qty*(item?.rate??x.rate))+' ﷼'));const del=bdCatEl('button','حذف','secondary');del.type='button';del.onclick=()=>{if(!confirm('یہ اضافی سامان کوٹیشن سے ہٹائیں؟'))return;const m=f('mode').value;$('bdCatExtra_'+m).value=JSON.stringify(bdCatExtraRead(m).filter(y=>y.id!==x.id));calc();bdCatQuickRefresh();renderExisting();};row.append(del);existing.append(row);}
+  existing.replaceChildren();for(const x of bdCatExtraRead(f('mode').value)){const row=bdCatEl('div',undefined,'bd-extra-entry'),item=bdCatData().find(y=>y.id===x.catalogId&&bdCatValid(y));row.append(bdCatEl('span',x.name+' × '+bdExtraPurchaseQty(x,item)+' = '+money(bdExtraPurchaseQty(x,item)*(item?.rate??x.rate))+' ﷼'));const del=bdCatEl('button','حذف','secondary');del.type='button';del.onclick=()=>{if(!confirm('یہ اضافی سامان کوٹیشن سے ہٹائیں؟'))return;const m=f('mode').value;$('bdCatExtra_'+m).value=JSON.stringify(bdCatExtraRead(m).filter(y=>y.id!==x.id));calc();bdCatQuickRefresh();renderExisting();};row.append(del);existing.append(row);}
  }
  f('kind').onchange=()=>{picked=null;f('name').value='';f('rate').value='';f('name').readOnly=false;renderOptions();total();};f('mode').onchange=renderExisting;
- f('qty').oninput=f('rate').oninput=total;
+ f('qty').oninput=f('rate').oninput=total;f('qtyMode').onchange=total;
  f('add').onclick=()=>{
-  const qty=Number(f('qty').value),rate=Number(f('rate').value),name=f('name').value.trim(),m=f('mode').value;
+  const qty=purchaseQty(),rate=Number(f('rate').value),name=f('name').value.trim(),m=f('mode').value;
   if(!name||!f('qty').value||!f('rate').value||!Number.isFinite(qty)||qty<=0||!Number.isFinite(rate)||rate<0){alert('سامان، مثبت مقدار اور درست ریٹ درج کریں۔');return;}
   const xs=bdCatExtraRead(m);
-  xs.push({id:id(),name,qty,rate,catalogId:picked&&picked.rate===rate?picked.id:''});$('bdCatExtra_'+m).value=JSON.stringify(xs);calc();bdCatQuickRefresh();renderExisting();f('qty').value='';total();
+  xs.push({id:id(),name,qty,rate,...(f('qtyMode').value==='pieces'?{pieces:Number(f('qty').value),packSize:bdMatPack(picked,1)}:{}),catalogId:picked&&picked.rate===rate?picked.id:''});$('bdCatExtra_'+m).value=JSON.stringify(xs);calc();bdCatQuickRefresh();renderExisting();f('qty').value='';total();
  };
  f('close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});renderOptions();renderExisting();total();dialog.showModal();
 }
