@@ -1,4 +1,4 @@
-const CACHE = "buraq-offline-v40-compact-vehicle-log";
+const CACHE = "buraq-offline-v41-ceiling-hanger-grid";
 const HOME = new URL("./index.html", self.location).href;
 const ROOT = new URL("./", HOME).pathname;
 const HOME_PATH = new URL(HOME).pathname;
