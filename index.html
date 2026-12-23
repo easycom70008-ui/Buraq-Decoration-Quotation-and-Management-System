@@ -418,7 +418,7 @@ if ('serviceWorker' in navigator) {
 <select id="bdHangerKind" onchange="calc()"><option value="rod">سیخ — باقی کٹنگ ویسٹج</option><option value="jaser">جسر</option></select>
 <label style="margin-top:8px">لٹکانے کے پوائنٹس کا فاصلہ (سینٹی میٹر)</label>
 <div class="grid"><div><label for="x">لمبائی کی سمت (مینول)</label><input id="x" min="1" step="any" type="number" inputmode="decimal" value="60"/></div>
-<div><label for="y">چوڑائی کی سمت (مینول)</label><input id="y" min="1" step="any" type="number" inputmode="decimal" value="60"/></div></div>
+<div><label for="y">چوڑائی کی سمت (مینول)</label><input id="y" min="1" step="any" type="number" inputmode="decimal" value="60"/></div></div><p class="note" style="margin:2px 0">درمیانی گرڈ کا تخمینہ، دیوار پر اضافی پوائنٹ نہیں۔ اصل تنصیب منظور شدہ ڈیزائن کے مطابق کریں۔</p>
 </div>
 <div><label for="drop">سیلنگ کی نیچائی (سم، مینول)</label><input id="drop" min="1" max="300" step="any" type="number" inputmode="decimal" value="20" onchange="this.value=bdCeilingDrop(this.value);calc();saveCalcState()"/></div>
 <div id="bdHangerRodBox"><label for="bdHangerRodManual">سیخ کی اصل تعداد (اختیاری)</label><input id="bdHangerRodManual" type="number" min="0" step="1" inputmode="numeric" placeholder="خالی = خودکار"/></div>
@@ -677,7 +677,7 @@ if ('serviceWorker' in navigator) {
 <button class="secondary" onclick="window.print()">پرنٹ / PDF بنائیں</button>
 <button class="secondary" onclick="resetAll()">ری سیٹ</button>
 </div>
-<p class="note">حساب کے مفروضے: بورڈ 1.2×2.4 میٹر (2.88 م²)، جسر/اومیگا/زاویہ 3 میٹر، مسمار 1000 عدد فی ڈبہ، پاسنر 100 عدد فی ڈبہ؛ دیوار کے مسمار 1000 عدد اور فاسنر 100 عدد فی ڈبہ، سیخ 3 میٹر۔ جسر اور اومیگا کی مقدار منتخب فاصلے سے اندازاً نکالی جاتی ہے (40 سم پر 2.5 میٹر/م²)۔ مسمار 25 عدد/م²، پاسنر 2 عدد/م²۔ سیلنگ کے پوائنٹس دونوں سمتوں کے فاصلے سے نکلتے ہیں۔ سیخ کی تعداد مکمل کٹنگوں سے اور جسر کی مقدار بھی مکمل کٹنگ سے نکلتی ہے؛ صرف منظور شدہ جوڑ منتخب کرنے پر بچے ہوئے ٹکڑوں سمیت کل لمبائی کا کم از کم تخمینہ دکھایا جاتا ہے۔ یہ صرف کوٹیشن کا تخمینہ ہے؛ اصل تنصیب کا فاصلہ منظور شدہ ڈیزائن کے مطابق رکھیں۔</p>
+<p class="note">حساب کے مفروضے: بورڈ 1.2×2.4 میٹر (2.88 م²)، جسر/اومیگا/زاویہ 3 میٹر، مسمار 1000 عدد فی ڈبہ، پاسنر 100 عدد فی ڈبہ؛ دیوار کے مسمار 1000 عدد اور فاسنر 100 عدد فی ڈبہ، سیخ 3 میٹر۔ جسر اور اومیگا کی مقدار منتخب فاصلے سے اندازاً نکالی جاتی ہے (40 سم پر 2.5 میٹر/م²)۔ مسمار 25 عدد/م²، پاسنر 2 عدد/م²۔ سیلنگ کے پوائنٹس ہر سمت میں لمبائی ÷ فاصلہ کو اوپر کی طرف مکمل عدد کرکے نکلتے ہیں؛ گرڈ درمیان میں ہوتا ہے اور دیوار پر الگ پوائنٹ شامل نہیں ہوتا۔ سیخ کی تعداد مکمل کٹنگوں سے اور جسر کی مقدار بھی مکمل کٹنگ سے نکلتی ہے؛ صرف منظور شدہ جوڑ منتخب کرنے پر بچے ہوئے ٹکڑوں سمیت کل لمبائی کا کم از کم تخمینہ دکھایا جاتا ہے۔ یہ صرف کوٹیشن کا تخمینہ ہے؛ اصل تنصیب کا فاصلہ منظور شدہ ڈیزائن کے مطابق رکھیں۔</p>
 </section></div><div class="app-page" id="workersPage"><button type="button" class="bd-register-open" onclick="bdDailyOpen()">☑ آج کی اجتماعی حاضری</button><button type="button" class="bd-register-open" onclick="bdRegisterOpen()">📋 مشترکہ حاضری رجسٹر</button><section class="card" id="managementForms">
 <h2>مزدور اور سائٹ / مالک کا ریکارڈ</h2>
 <div class="grid" id="projectForm">
@@ -1607,6 +1607,14 @@ function bdCatApply(){
 }
 
 function bdRodSpacing(x,y=x){$('x').value=x;$('y').value=y;calc();saveCalcState();}
+// Centred internal hanger grid: spacing is point-to-point, not a wall anchor.
+function bdHangerGridAxis(length,spacing){
+ const count=Math.max(1,Math.ceil(length*100/spacing-1e-9));
+ return {count,edge:Math.max(0,(length*100-(count-1)*spacing)/2)};
+}
+function bdHangerGrid(rooms,x,y){
+ return rooms.map(r=>({length:bdHangerGridAxis(r.length,x),width:bdHangerGridAxis(r.width,y),count:r.count}));
+}
 function bdCeilingDrop(value){return Math.min(300,Math.max(1,Number(value)||20));}
 // Quotation estimate only. Full drops use cutting, never automatic splicing.
 function bdHangerPlan(points,drop,kind,stockLength=3,manual=null,reuse=false){
@@ -1629,7 +1637,7 @@ function bdHangerManual(id){
  const el=$(id),raw=el.value.trim();
  return raw!==''&&el.checkValidity()&&Number.isSafeInteger(Number(raw))?Number(raw):null;
 }
-function bdHangerRender(kind,plan,manual,extraPct,jaserBase,jaserFinal,rodFinal,unit){
+function bdHangerRender(kind,plan,manual,extraPct,jaserBase,jaserFinal,rodFinal,unit,grid){
  $('bdHangerRodBox').style.display=kind==='rod'?'':'none';
  $('bdHangerJaserBox').style.display=kind==='jaser'?'':'none';
  $('bdHangerReuseBox').style.display=kind==='jaser'?'':'none';
@@ -1645,6 +1653,8 @@ function bdHangerRender(kind,plan,manual,extraPct,jaserBase,jaserFinal,rodFinal,
   [rod?'خریدنے کی کل سیخ':'خریدنے کے کل جسر',rod?rodFinal:jaserFinal,'bd-hanger-total']
  ];
  const details=[
+  ...grid.map((g,i)=>['گرڈ '+(i+1)+' (لمبائی × چوڑائی)',`${g.length.count} × ${g.width.count}${g.count>1?' × '+g.count:''}`]),
+  ...grid.map((g,i)=>['گرڈ '+(i+1)+' کنارے (سم، ل × چ)',`${fmt(g.length.edge)} × ${fmt(g.width.edge)}`]),
   ['پیس لمبائی (م)',fmt(plan.stockLength)],
   ['فی پیس مکمل کٹنگ',plan.cuts],
   ['بغیر جوڑ تعداد',plan.fullQty],
@@ -1708,7 +1718,8 @@ function calc(){
  const jaser=ceil(A*(100/jaserSpacing)/3),omega=ceil(A*(100/omegaSpacing)/3),angle=ceil(P/3);
  const ceilingScrewCount=ceil(A*25),ceilingFastCount=ceil(A*2);
  const masmar=ceil(ceilingScrewCount/1000),fastener=ceil(ceilingFastCount/100);
- const points=roomData.reduce((sum,r)=>sum+(ceil(r.length*100/x)+1)*(ceil(r.width*100/y)+1)*r.count,0);
+ const hangerGrid=bdHangerGrid(roomData,x,y);
+ const points=hangerGrid.reduce((sum,g)=>sum+g.length.count*g.width.count*g.count,0);
  const hangerKind=$('bdHangerKind').value==='jaser'?'jaser':'rod';
  const hangerManual=bdHangerManual(hangerKind==='jaser'?'bdHangerJaserManual':'bdHangerRodManual');
  const hangerReuse=hangerKind==='jaser'&&$('bdHangerReuse').value==='approved';
@@ -1755,7 +1766,7 @@ function calc(){
  const applyWaste=(list,pct)=>list.map(r=>{const baseQty=Math.max(0,r[1]),unit=r[4]?r[4].rate:r[3]?num(r[3]):(baseQty?r[2]/baseQty:0),finalQty=r[3]==='masmar'?Math.ceil(ceilingScrewCount*(1+pct/100)/1000):r[3]==='fastener'?Math.ceil(ceilingFastCount*(1+pct/100)/100):r[3]==='dwFastPrice'?Math.ceil(dwFastCount*(1+pct/100)/100):r[3]==='dwScrewPrice'?Math.ceil(dwScrewCount*(1+pct/100)/1000):Math.ceil(baseQty*(1+pct/100)),wasteQty=finalQty-baseQty;return {name:r[0],baseQty,wasteQty,finalQty,unit,total:finalQty*unit,rateId:r[3]||'',catalog:r[4]||null};});
  const cExtra=bdCatExtraRows("ceiling",A),wExtra=bdCatExtraRows("wall",netArea);
  const cRows=[...applyWaste(ceilingRows,ceilingWastePct),...cExtra],wRows=[...applyWaste(drywallRows,wallWastePct),...wExtra];
- bdHangerRender(hangerKind,hanger,hangerManual,ceilingWastePct,cRows[1].baseQty,cRows[1].finalQty,cRows.find(r=>r.rateId==='rod')?.finalQty??0,hangerKind==='rod'?(cRows.find(r=>r.rateId==='rod')?.unit??num('rod')):cRows[1].unit);
+ bdHangerRender(hangerKind,hanger,hangerManual,ceilingWastePct,cRows[1].baseQty,cRows[1].finalQty,cRows.find(r=>r.rateId==='rod')?.finalQty??0,hangerKind==='rod'?(cRows.find(r=>r.rateId==='rod')?.unit??num('rod')):cRows[1].unit,hangerGrid);
  window.bdQSRequirements={ceiling:cRows.map(r=>({...r})),wall:wRows.map(r=>({...r,size:r.catalog?.length??(r.rateId==='dwStudPrice'?num('dwStudLength'):r.rateId==='dwRunnerPrice'?num('dwRunnerLength'):undefined)}))};
  const cMat=cRows.reduce((s,r)=>s+r.total,0),wMat=wRows.reduce((s,r)=>s+r.total,0);
  const cBaseMat=ceilingRows.reduce((s,r)=>s+r[2],0)+cExtra.reduce((s,r)=>s+r.total,0),wBaseMat=drywallRows.reduce((s,r)=>s+r[2],0)+wExtra.reduce((s,r)=>s+r.total,0);
