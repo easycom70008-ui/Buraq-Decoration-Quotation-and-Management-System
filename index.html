@@ -4307,7 +4307,15 @@ function bdGSVoice(){
 #bdExpenseDialog .bd-exp-grid label{color:#153b2b;margin:0;font-size:12px;line-height:1.35;min-width:0}
 #bdExpenseDialog .bd-exp-grid input,#bdExpenseDialog .bd-exp-grid select,#bdExpenseDialog #bdExpenseNote{margin-top:2px;min-height:34px!important;padding:4px 5px!important;font-size:16px!important;box-sizing:border-box}
 #bdExpenseDialog .bd-exp-grid input{text-align:center}
-#bdExpenseDialog .bd-exp-grid input[type=date]{text-align:start;min-width:0}
+/* Keep the native date value/picker; the visible date is locale-independent. */
+#bdExpenseDialog .bd-exp-date{display:block;position:relative;width:100%;min-width:0;margin-top:2px}
+#bdExpenseDialog .bd-exp-date-display{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:34px;padding:4px 6px;border:1px solid #b7d8c1;border-radius:7px;background:#fbfffc;color:#153b2b;direction:ltr;font:14px/1.25 Arial,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+#bdExpenseDialog .bd-exp-date-icon{position:relative;display:block;flex:0 0 13px;width:13px;height:12px;border:1px solid currentColor;border-radius:2px}
+#bdExpenseDialog .bd-exp-date-icon::before{content:"";position:absolute;inset:3px 0 auto;border-top:1px solid currentColor}
+#bdExpenseDialog .bd-exp-date-icon::after{content:"";position:absolute;top:-3px;left:3px;right:3px;height:4px;border-left:1px solid currentColor;border-right:1px solid currentColor}
+#bdExpenseDialog #bdExpenseDate{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;direction:ltr}
+#bdExpenseDialog #bdExpenseDate::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+#bdExpenseDialog .bd-exp-date:focus-within .bd-exp-date-display{outline:2px solid #62b77b;border-color:#25834a}
 #bdExpenseDialog #bdExpenseSave{min-height:40px!important;margin:0!important}
 #bdExpenseDialog .bd-exp-total{background:#e4f1e7;padding:6px;border-radius:7px;margin:5px 0;font-size:12px}
 #bdExpenseDialog .bd-exp-total strong,#bdExpenseDialog .bd-exp-row-head strong{white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
@@ -4322,7 +4330,7 @@ function bdGSVoice(){
 <form id="bdExpenseForm">
 <div class="bd-exp-grid">
 <label>پروجیکٹ<select id="bdExpenseProject" required></select></label>
-<label>تاریخ<input id="bdExpenseDate" type="date" required></label>
+<label>تاریخ<span class="bd-exp-date"><span class="bd-exp-date-display" aria-hidden="true"><span id="bdExpenseDateText">DD/MM/YYYY</span><span class="bd-exp-date-icon"></span></span><input id="bdExpenseDate" type="date" required></span></label>
 <label>ناشتہ (ریال)<input id="bdExpense_breakfast" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0"></label>
 <label>دوپہر کا کھانا (ریال)<input id="bdExpense_lunch" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0"></label>
 <label>رات کا کھانا (ریال)<input id="bdExpense_dinner" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0"></label>
@@ -4359,7 +4367,12 @@ function bdExpenseOpen(pid){
  if(!$('bdExpenseDialog').open)$('bdExpenseDialog').showModal();
  $('bdExpenseClose').focus({preventScroll:true});$('bdExpenseDialog').scrollTop=0;
 }
+function bdExpenseSyncDate(){
+ const value=$('bdExpenseDate').value;
+ $('bdExpenseDateText').textContent=value?value.split('-').reverse().join('/'):'DD/MM/YYYY';
+}
 function bdExpenseLoad(){
+ bdExpenseSyncDate();
  const pid=$('bdExpenseProject').value,date=$('bdExpenseDate').value;
  const matches=pid&&date?bdExpenseRows(pid).filter(x=>x.date===date):[],row=matches.length===1?matches[0]:null;
  bdExpenseLoaded=row?JSON.stringify(row):null;
@@ -4447,7 +4460,9 @@ function bdExpenseDelete(uid){
 // Bind events directly: form controls with matching IDs can shadow inline handler names.
 $('bdExpenseForm').addEventListener('submit',event=>{event.preventDefault();bdExpenseSave();});
 $('bdExpenseProject').addEventListener('change',bdExpenseLoad);
+$('bdExpenseDate').addEventListener('input',bdExpenseSyncDate);
 $('bdExpenseDate').addEventListener('change',bdExpenseLoad);
+$('bdExpenseDate').addEventListener('click',event=>{try{if(typeof event.currentTarget.showPicker==='function')event.currentTarget.showPicker();}catch(_){} });
 for(const [key] of bdExpenseCategories)$('bdExpense_'+key).addEventListener('input',bdExpenseUpdateTotal);
 $('bdExpenseClose').addEventListener('click',()=>$('bdExpenseDialog').close());
 </script>
