@@ -726,6 +726,19 @@ if ('serviceWorker' in navigator) {
 #bdProjectInfoDialog [hidden],#sitePage [hidden]{display:none!important}
 #bdProjectInfoDialog .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#bdProjectInfoDialog input,#bdProjectInfoDialog select,#bdProjectInfoDialog textarea{width:100%;min-width:0;box-sizing:border-box}
 @media(max-width:370px){#bdProjectInfoDialog .grid{grid-template-columns:1fr}.bd-org-stats b{font-size:12px}}
+
+.bd-exp-audit .bd-exp-audit-table{width:100%;table-layout:fixed;border-collapse:collapse;margin:4px 0;font-size:12px}
+.bd-exp-audit .bd-exp-audit-table th,.bd-exp-audit .bd-exp-audit-table td{border-bottom:1px solid #cce6d4;padding:4px 2px;vertical-align:middle;text-align:center;line-height:1.35;font-size:12px}
+.bd-exp-audit .bd-exp-audit-table th:nth-child(1){width:76px}
+.bd-exp-audit .bd-exp-audit-table th:nth-child(3){width:62px}
+.bd-exp-audit .bd-exp-audit-table th:nth-child(4){width:57px}
+.bd-exp-audit .bd-exp-audit-table td:nth-child(2){text-align:right;overflow-wrap:anywhere}
+.bd-exp-audit .bd-exp-audit-num{direction:ltr;white-space:nowrap;word-break:normal;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+.bd-exp-audit .bd-exp-audit-table small{display:block;font-size:11px;line-height:1.35;color:#526078}
+.bd-exp-audit .bd-exp-audit-table .bd-exp-audit-excluded{color:#9a3412}
+.bd-exp-audit .bd-exp-audit-table tbody+tbody{border-top:2px solid #a3cfb3}
+.bd-exp-audit .bd-exp-audit-table tfoot td{font-weight:bold;background:#edf7f0;color:#07533e}
+.bd-exp-audit .bd-exp-audit-action{width:auto;min-width:0;max-width:100%;padding:3px 4px!important;margin:0;font-size:11px!important;line-height:1.4;white-space:nowrap;border-radius:5px}
 </style><dialog id="bdProjectInfoDialog" dir="rtl"><div style="background:#07533e;color:white;padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:space-between"><b>پروجیکٹ کی معلومات</b><button type="button" class="secondary" onclick="this.closest('dialog').close()">بند کریں</button></div><div id="bdPIView"></div><form id="bdPIEdit" hidden onsubmit="event.preventDefault();bdPISave()"><h3>معلومات تبدیل کریں</h3><div class="grid"><label>پروجیکٹ کا نام<input id="bdPIsite" type="text" required></label><label>مالک کا نام<input id="bdPIowner" type="text" ></label><label>موبائل نمبر<input id="bdPIphone" type="tel" ><button type="button" class="secondary" onclick="pickPhone('bdPIphone')">فون کانٹیکٹس</button></label><label>مقام / پتہ<input id="bdPIlocation" type="text" ></label><label>عمارت / یونٹ نمبر<input id="bdPIbuilding" type="text" ></label><label>بلڈنگ کی قسم<input id="bdPIbuildingType" type="text" ></label><label>منزلوں کی تعداد<input id="bdPIfloors" type="number" min="0" step="1"></label><label>کام کی قسم<input id="bdPIworkType" type="text" ></label><label>شروع ہونے کی تاریخ<input id="bdPIstart" type="date" ></label><label>متوقع تکمیل<input id="bdPIexpectedEnd" type="date" ></label><label>ٹھیکے کی قسم<select id="bdPIcontractType"><option value="">منتخب کریں</option><option>سامان سمیت</option><option>بغیر سامان</option><option>دیگر</option></select></label><label>مالک کی تصویر<input id="bdPIownerPhoto" type="file" accept="image/*"></label><label>بلڈنگ کی تصویر<input id="bdPIphoto" type="file" accept="image/*"></label></div><label>خصوصی ہدایات / نوٹ<textarea id="bdPInotes" rows="3"></textarea></label><div class="bd-org-grid"><button type="submit" id="bdPISaveButton">محفوظ کریں</button><button type="button" onclick="bdPIShow()">منسوخ</button></div></form></dialog></div><script>
 window.APP_MODE=window.APP_MODE||'combined';
 const $=id=>document.getElementById(id);
@@ -4402,24 +4415,48 @@ function bdExpenseRender(){
 }
 // Review suspected double entries without deleting original records. Equal values alone do not establish a duplicate.
 function bdProjectExpenseAudit(box,p,v){
- const panel=document.createElement('details');panel.className='bd-org-panel';
+ const panel=document.createElement('details');panel.className='bd-org-panel bd-exp-audit';
  const summary=document.createElement('summary');summary.textContent='گاڑی / اخراجات کے اصل اندراجات اور دوہرا حساب';panel.append(summary);
  const note=document.createElement('p');note.className='note';note.textContent='ایک خرچ صرف ایک جگہ درج کریں۔ اگر اصل ریکارڈ کی تصدیق سے کوئی اندراج دوہرا یا غلط ہو تو اسے خرچ سے الگ کریں؛ اصل محفوظ رہے گا۔';panel.append(note);
  const entries=(db.business?.entries||[]).filter(x=>String(x.project)===String(p.id)&&['expense','overtime'].includes(x.kind));
  const vehicle=getVehicleLogs().filter(x=>bdVehicleProjectMatch(x,p,db.projects));
+ const table=document.createElement('table');table.className='bd-exp-audit-table';
+ const header=table.createTHead().insertRow();
+ for(const label of ['تاریخ','تفصیل','ریال','عمل']){const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th);}
+ const format=bdVehicleDisplayMoney;
  for(const [source,rows] of [['business',entries],['vehicle',vehicle]]){
   const unique=bdCostDistinct(rows);
   if(unique.length<rows.length){const n=document.createElement('p');n.className='note';n.textContent=(rows.length-unique.length)+' بالکل یکساں نقل (وہی ID) کل خرچ میں دوبارہ شامل نہیں۔';panel.append(n);}
+  if(!unique.length)continue;
+  const body=table.createTBody();
   for(const x of unique.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))){
-   const d=document.createElement('div');d.className='bd-exp-record';d.style.cssText='border-bottom:1px solid #cce6d4;padding:6px 0;overflow-wrap:anywhere';
-   const label=source==='vehicle'?'گاڑی — '+(x.driver||''):x.dailyExpenseV1===true?'روزانہ اخراجات':x.kind==='overtime'?'اوور ٹائم':'دیگر خرچ';
-   const l=document.createElement('div');l.textContent=[x.date,label,x.note||'',money(source==='vehicle'?bdVehicleAmount(x):x.amount)+' ریال',bdIncludedCost(x)?'':'خرچ سے الگ'].filter(Boolean).join(' — ');d.append(l);
-   const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=bdIncludedCost(x)?'خرچ سے الگ کریں':'دوبارہ خرچ میں شامل کریں';b.style.cssText='width:100%;margin:4px 0';
+   const tr=body.insertRow();
+   const date=tr.insertCell();date.className='bd-exp-audit-num';const raw=String(x.date??'');const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);date.textContent=match?match[3]+'/'+match[2]+'/'+match[1]:raw;
+   const detail=tr.insertCell();
+   const label=source==='vehicle'?['گاڑی',x.driver].filter(Boolean).join(' — '):x.dailyExpenseV1===true?'روزانہ اخراجات':x.kind==='overtime'?'اوور ٹائم':'دیگر خرچ';
+   const title=document.createElement('b');title.textContent=label;detail.append(title);
+   // Compact only the generated category amounts; retain free-text notes unchanged.
+   let description=x.note||'';
+   if(source==='business'&&x.dailyExpenseV1===true&&x.breakdown){
+    const original=bdExpenseDescription(x.breakdown);
+    const compact=bdExpenseCategories.filter(([k])=>Number(x.breakdown[k])>0).map(([k,l])=>l+' '+format(x.breakdown[k])).join('، ');
+    if(original&&description.startsWith(original))description=compact+description.slice(original.length);
+    else if(!description)description=[compact,x.expenseNote].filter(Boolean).join(' | ');
+   }
+   if(description){const small=document.createElement('small');small.textContent=description;detail.append(small);}
+   const amount=tr.insertCell();amount.className='bd-exp-audit-num';amount.textContent=format(source==='vehicle'?bdVehicleAmount(x):Number(x.amount)||0);
+   const action=tr.insertCell();
+   const b=document.createElement('button');b.type='button';b.className='secondary bd-exp-audit-action';
+   const included=bdIncludedCost(x);b.textContent=included?'الگ کریں':'شامل کریں';b.title=included?'خرچ سے الگ کریں':'دوبارہ خرچ میں شامل کریں';b.setAttribute('aria-label',b.title);
+   if(!included){const status=document.createElement('small');status.className='bd-exp-audit-excluded';status.textContent='خرچ سے الگ';detail.append(status);}
    b.disabled=x.id==null||x.id===''||unique.filter(y=>String(y.id)===String(x.id)).length!==1;
-   b.onclick=()=>bdProjectSetExpenseCost(p,source,x);d.append(b);panel.append(d);
+   b.onclick=()=>bdProjectSetExpenseCost(p,source,x);action.append(b);
   }
  }
  if(!entries.length&&!vehicle.length){const empty=document.createElement('p');empty.className='note';empty.textContent='کوئی اندراج نہیں۔';panel.append(empty);}
+ else{
+  const foot=table.createTFoot().insertRow();const label=foot.insertCell();label.colSpan=2;label.textContent='کل شامل خرچ';const total=foot.insertCell();total.colSpan=2;total.className='bd-exp-audit-num';total.textContent=format(bdPTRound(v.trips+v.other))+' ریال';panel.append(table);
+ }
  box.append(panel);
 }
 function bdProjectSetExpenseCost(p,source,record){
