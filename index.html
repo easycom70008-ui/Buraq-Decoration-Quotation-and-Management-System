@@ -5647,5 +5647,13 @@ $('bdLiveDashboard').addEventListener('close',()=>{delete $('bdLiveDashboard').d
 
 @media screen and (max-width:600px){#vehiclePage .bd-vehicle-log-scroll{overflow-x:auto!important}#vehiclePage table.bd-vehicle-log{display:table!important;min-width:0!important;width:100%!important;max-width:100%!important;table-layout:fixed!important}#vehiclePage .bd-vehicle-log :is(th,td){min-width:0!important;max-width:none!important;padding:1px 0!important;font-size:9px!important}#vehiclePage .bd-vehicle-log .bd-vdate{width:15%!important}#vehiclePage .bd-vehicle-log .bd-vproject{width:34%!important}#vehiclePage .bd-vehicle-log .bd-vdriver{width:15%!important}#vehiclePage .bd-vehicle-log .bd-vtrips{width:8%!important}#vehiclePage .bd-vehicle-log .bd-vamount{width:12%!important}#vehiclePage .bd-vehicle-log .bd-vactions{width:16%!important}#vehiclePage .bd-vehicle-log td:first-child time{font-size:9px!important}#vehiclePage .bd-vehicle-log tbody td{height:30px!important}}
 </style>
+<style id="bd-vehicle-date-nowrap-fix">
+@media screen and (max-width:600px){
+#vehiclePage .bd-vehicle-log .bd-vdate{width:19%!important}
+#vehiclePage .bd-vehicle-log .bd-vproject{width:30%!important}
+#vehiclePage .bd-vehicle-log :is(th,td):first-child{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;overflow:visible!important}
+#vehiclePage .bd-vehicle-log td:first-child time{display:inline-block!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font:9px Arial,sans-serif!important;direction:ltr!important;unicode-bidi:isolate!important}
+}
+</style>
 </body>
 </html>
