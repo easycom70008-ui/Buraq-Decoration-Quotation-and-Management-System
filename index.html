@@ -321,6 +321,14 @@ section.card:has(>#attendanceTable),#projectList .summary:has(.project-attendanc
 .bd-quote-final-row+.bd-quote-final-row{border-top:1px solid #8acba0}
 .bd-quote-final-amount{white-space:nowrap;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 </style>
+<style id="bd-bulk-compact-picker-css">
+dialog.bd-bulk-compact-picker{box-sizing:border-box!important;inset:0!important;margin:auto!important;max-height:85dvh!important;padding:8px!important;overflow:auto!important}
+dialog.bd-bulk-compact-picker h3,dialog.bd-bulk-compact-picker h4{font-size:13px!important;line-height:1.4!important;margin:5px 0!important;position:static!important}
+dialog.bd-bulk-compact-picker table{width:100%!important;table-layout:fixed!important;margin:3px 0!important}
+dialog.bd-bulk-compact-picker table th,dialog.bd-bulk-compact-picker table td{font-size:11px!important;line-height:1.15!important;padding:1px!important;height:27px!important;vertical-align:middle!important;box-sizing:border-box!important}
+dialog.bd-bulk-compact-picker table tr>*:first-child{width:25%!important}
+dialog.bd-bulk-compact-picker table td button{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:25px!important;min-height:25px!important;max-height:25px!important;padding:0 1px!important;margin:1px 0!important;font:600 11px/1 Arial,sans-serif!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;direction:ltr!important;border-radius:4px!important;box-shadow:none!important;box-sizing:border-box!important}
+</style>
 </head><script>
 function bdProjectGallery(p){return '<div style="margin:6px 0"><button type="button" class="secondary" onclick="bdGalleryOpen('+JSON.stringify(p.id).replace(/"/g,'&quot;')+')">📷 پروجیکٹ کی تصاویر ('+((p.photos||[]).length+(p.photo?1:0))+')</button></div>';}
 let bdGalleryId='',bdGalleryBusy=false;
@@ -3084,7 +3092,7 @@ function bdBulkAdd(){
  };
  const pick=f('pick'),trigger=document.createElement('button');trigger.type='button';trigger.textContent='منتخب کریں ▾';trigger.style.cssText='width:100%;min-width:0;padding:5px;font-size:12px;white-space:normal;overflow-wrap:anywhere';pick.hidden=true;pick.style.display='none';pick.after(trigger);
  trigger.onclick=()=>{
-  const d=document.createElement('dialog');d.dir='rtl';d.style.cssText='width:calc(100% - 16px);max-width:460px;max-height:85vh;overflow:auto;padding:8px;border:1px solid #ccc;border-radius:12px;background:white;color:#17251f';
+  const d=document.createElement('dialog');d.dir='rtl';d.style.cssText='width:calc(100% - 16px);max-width:460px;max-height:85vh;overflow:auto;padding:8px;border:1px solid #ccc;border-radius:12px;background:white;color:#17251f';d.classList.add('bd-bulk-compact-picker');
   const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n;};
   const choose=(value,label)=>{pick.value=value;pick.onchange();trigger.textContent=label+' ▾';d.close();};
   const button=(label,fn)=>{const b=el('button',label);b.type='button';b.style.cssText='padding:5px 2px;font-size:12px;min-width:0;width:100%;white-space:normal';b.onclick=fn;return b;};
