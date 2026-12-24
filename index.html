@@ -742,7 +742,14 @@ if ('serviceWorker' in navigator) {
 .bd-exp-audit .bd-exp-audit-table th:nth-child(1){width:76px}
 .bd-exp-audit .bd-exp-audit-table th:nth-child(3){width:62px}
 .bd-exp-audit .bd-exp-audit-table th:nth-child(4){width:57px}
-.bd-exp-audit .bd-exp-audit-table td:nth-child(2){text-align:right;overflow-wrap:anywhere}
+.bd-exp-audit{overflow-x:auto;min-width:0}
+.bd-exp-audit .bd-exp-audit-table{min-width:280px!important;table-layout:fixed!important}
+.bd-exp-audit .bd-exp-audit-table th:nth-child(1){width:72px!important}
+.bd-exp-audit .bd-exp-audit-table th:nth-child(3){width:42px!important}
+.bd-exp-audit .bd-exp-audit-table th:nth-child(4){width:55px!important}
+.bd-exp-audit .bd-exp-audit-table td:nth-child(2){text-align:right;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important}
+.bd-exp-audit .bd-exp-audit-table td:nth-child(2) small,.bd-exp-audit .bd-exp-audit-table td:nth-child(2) b{white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important}
+.bd-exp-audit .bd-exp-audit-table .bd-exp-audit-num{font-size:11px!important;white-space:nowrap!important}
 .bd-exp-audit .bd-exp-audit-num{direction:ltr;white-space:nowrap;word-break:normal;overflow-wrap:normal;font-variant-numeric:tabular-nums}
 .bd-exp-audit .bd-exp-audit-table small{display:block;font-size:11px;line-height:1.35;color:#526078}
 .bd-exp-audit .bd-exp-audit-table .bd-exp-audit-excluded{color:#9a3412}
