@@ -5596,9 +5596,9 @@ $('bdLiveDashboard').addEventListener('close',()=>{delete $('bdLiveDashboard').d
 <style id="bd-vehicle-log-mobile-fit">
 @media screen and (max-width:600px){
 #vehiclePage .bd-vehicle-log-scroll{width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important}
-#vehiclePage table.bd-vehicle-log{width:100%!important;min-width:275px!important;max-width:100%!important;table-layout:fixed!important}
-#vehiclePage .bd-vehicle-log .bd-vdate{width:19%!important}
-#vehiclePage .bd-vehicle-log .bd-vproject{width:32%!important}
+#vehiclePage table.bd-vehicle-log{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+#vehiclePage .bd-vehicle-log .bd-vdate{width:15%!important}
+#vehiclePage .bd-vehicle-log .bd-vproject{width:34%!important}
 #vehiclePage .bd-vehicle-log .bd-vdriver{width:15%!important}
 #vehiclePage .bd-vehicle-log .bd-vtrips{width:9%!important}
 #vehiclePage .bd-vehicle-log .bd-vamount{width:11%!important}
@@ -5611,6 +5611,8 @@ $('bdLiveDashboard').addEventListener('close',()=>{delete $('bdLiveDashboard').d
 #vehiclePage .bd-vehicle-log button.bd-vaction{box-sizing:border-box!important;width:16px!important;min-width:0!important;max-width:16px!important;flex:0 0 16px!important;height:22px!important;min-height:22px!important;padding:0!important;margin:0!important}
 #vehiclePage .bd-vehicle-log .bd-vaction svg{width:11px!important;height:11px!important}
 }
+
+@media screen and (max-width:600px){#vehiclePage .bd-vehicle-log-scroll{overflow-x:auto!important}#vehiclePage table.bd-vehicle-log{display:table!important;min-width:0!important;width:100%!important;max-width:100%!important;table-layout:fixed!important}#vehiclePage .bd-vehicle-log :is(th,td){min-width:0!important;max-width:none!important;padding:1px 0!important;font-size:9px!important}#vehiclePage .bd-vehicle-log .bd-vdate{width:15%!important}#vehiclePage .bd-vehicle-log .bd-vproject{width:34%!important}#vehiclePage .bd-vehicle-log .bd-vdriver{width:15%!important}#vehiclePage .bd-vehicle-log .bd-vtrips{width:8%!important}#vehiclePage .bd-vehicle-log .bd-vamount{width:12%!important}#vehiclePage .bd-vehicle-log .bd-vactions{width:16%!important}#vehiclePage .bd-vehicle-log td:first-child time{font-size:9px!important}#vehiclePage .bd-vehicle-log tbody td{height:30px!important}}
 </style>
 </body>
 </html>
