@@ -1,4 +1,4 @@
-const CACHE = "buraq-offline-v48-central-workflows";
+const CACHE = "buraq-offline-v49-bulk-stock";
 const HOME = new URL("./index.html", self.location).href;
 const ROOT = new URL("./", HOME).pathname;
 const HOME_PATH = new URL(HOME).pathname;
