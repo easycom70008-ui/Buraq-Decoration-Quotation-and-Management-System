@@ -426,6 +426,9 @@ if ('serviceWorker' in navigator) {
 <div id="bdHangerReuseBox" style="display:none;grid-column:1/-1"><label for="bdHangerReuse">جسر کی کٹنگ کا حساب</label><select id="bdHangerReuse" onchange="calc();saveCalcState()"><option value="no">بغیر جوڑ — مکمل پیس</option><option value="approved">منظور شدہ جوڑ — کم از کم تخمینہ</option></select><p class="note" style="margin:2px 0">جسر کا جوڑ صرف منظور شدہ سسٹم اور انجینئر کی اجازت سے استعمال کریں۔</p></div>
 <div><label for="bdCeilingScrewsPerM2">سیلنگ مسمار فی مربع میٹر (عدد)</label><input id="bdCeilingScrewsPerM2" min="0" step="1" type="number" inputmode="numeric" value="20"/></div>
 <div><label for="bdFastenersPerPoint">فاسنر فی پوائنٹ (عدد)</label><input id="bdFastenersPerPoint" min="0" step="1" type="number" inputmode="numeric" value="1"/></div>
+<div><label for="bdWireClipDensity">وائر کلپ فی م²</label><input id="bdWireClipDensity" min="0" step="any" type="number" inputmode="decimal" value="1.415094"/></div>
+<div><label for="bdWireClipRate">وائر کلپ فی عدد (ریال)</label><input id="bdWireClipRate" min="0" step=".01" type="number" inputmode="decimal" placeholder="ریٹ درج کریں"/></div>
+<div id="bdWireClipSummary" class="note" style="grid-column:1/-1;margin:0" aria-live="polite"></div>
 <div id="bdHangerSummary" class="summary" style="grid-column:1/-1;margin:0;text-align:right;padding:9px" aria-live="polite"></div>
 <div style="grid-column:1/-1"><section class="summary" style="margin:4px 0;text-align:right"><label for="bdCLMode">مزدوری کا طریقہ</label><select id="bdCLMode"><option value="area">فی مربع میٹر (مینول)</option><option value="daily">فی دن</option><option value="team">معلم اور عامل — روزانہ کام کے مطابق</option></select><div id="bdCLAreaFields" class="grid" style="margin-top:6px"><div><label for="labor">مزدوری فی مربع میٹر (ریال)</label><input id="labor" type="number" min="0" step=".01" value="25" inputmode="decimal"></div></div><div id="bdCLDailyFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdCLWorkers">مزدوروں کی تعداد</label><input id="bdCLWorkers" type="number" min="1" step="1" value="2" inputmode="numeric"></div><div><label for="bdCLDays">کام کے دن</label><input id="bdCLDays" type="number" min="0" step=".5" value="1" inputmode="decimal"></div><div><label for="bdCLDailyRate">فی مزدور یومیہ اجرت (ریال)</label><input id="bdCLDailyRate" type="number" min="0" step=".01" value="125" inputmode="decimal"></div></div><div id="bdCLTeamFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdCLProductivity">ایک معلم + ایک عامل کا روزانہ مکمل کام (م²)</label><input id="bdCLProductivity" type="number" min=".01" step=".01" value="20" inputmode="decimal"></div><div><label for="bdCLTeams">دو رکنی ٹیموں کی تعداد</label><input id="bdCLTeams" type="number" min="1" step="1" value="1" inputmode="numeric"></div><div><label for="bdCLMaster">معلم یومیہ اجرت (ریال)</label><input id="bdCLMaster" type="number" min="0" step=".01" value="150" inputmode="decimal"></div><div><label for="bdCLHelper">عامل یومیہ اجرت (ریال)</label><input id="bdCLHelper" type="number" min="0" step=".01" value="100" inputmode="decimal"></div></div><div id="bdCLSummary" role="status" aria-live="polite" style="margin-top:6px;font-size:13px"></div></section></div>
 </div>
@@ -1484,7 +1487,7 @@ function bdLaborRender(p,area,rateId){
 }
 // Quotation selling rate is before VAT. A blank rate retains the existing automatic price.
 function bdRestoreQuoteModes(fields){
- for(const [id,value] of [['bdHangerKind','rod'],['bdHangerRodManual',''],['bdHangerJaserManual',''],['bdHangerReuse','no'],['bdFastenersPerPoint','1']])if(!fields.some(f=>f.id===id))$(id).value=value;
+ for(const [id,value] of [['bdHangerKind','rod'],['bdHangerRodManual',''],['bdHangerJaserManual',''],['bdHangerReuse','no'],['bdFastenersPerPoint','1'],['bdWireClipDensity','1.415094'],['bdWireClipRate','']])if(!fields.some(f=>f.id===id))$(id).value=value;
  for(const prefix of ['Ceiling','Wall']){
   if(!fields.some(f=>f.id==='bdQuote'+prefix+'Mode'))$('bdQuote'+prefix+'Mode').value='';
   for(const [suffix,value] of [['Food','0'],['Rental','0'],['Fixed',''],['Minimum','']])if(!fields.some(f=>f.id==='bdQuote'+prefix+suffix))$('bdQuote'+prefix+suffix).value=value;
@@ -1804,6 +1807,12 @@ function bdQuoteTableName(r,combined){
  }
  return name;
 }
+// Wire clip consumption estimate from the measured 150 clips / 106 m², independent of fasteners.
+function bdWireClipPlan(area,density,price,waste){
+ const safe=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
+ const baseQty=Math.ceil(safe(area)*safe(density)),unit=safe(price),finalQty=Math.ceil(baseQty*(1+safe(waste)/100));
+ return {baseQty,finalQty,wasteQty:finalQty-baseQty,unit,total:finalQty*unit};
+}
 function calc(){
  const mode=window.APP_MODE||'combined';
  const roomData=[...document.querySelectorAll('.room-row')].map(row=>{const room=readCeilingRoom(row);row.querySelector('.room-area').textContent='رقبہ: '+fmt(roomArea(room))+' م²';return room;}).filter(r=>r.length>0&&r.width>0);
@@ -1864,6 +1873,13 @@ function calc(){
   const raw={...bdCatMake(list[i],slot,null,waste),...(pieces===undefined?{}:{pieces,pack}),...(slot==='rod'?{rod:{points,drop,manual:hangerManual}}:{})};window.bdCatRaw.push(raw);list[i]=bdCatRow(raw,bdCatActive(slot));
  }
 
+ const clip=bdWireClipPlan(A,$('bdWireClipDensity').value,$('bdWireClipRate').value,ceilingWastePct);
+ const clipUnpriced=$('bdWireClipRate').value.trim()===''||Number($('bdWireClipRate').value)<0;
+ $('bdWireClipSummary').textContent='وائر کلپ: '+clip.baseQty+' اصل، '+clip.finalQty+' ویسٹج سمیت'+(clip.baseQty>0&&clipUnpriced?' — فی عدد قیمت درج کریں (لاگت ابھی شامل نہیں)':'');
+ if(clip.baseQty>0){
+  const clipRow=['وائر کلپ'+(clipUnpriced?' (ریٹ درج نہیں)':''),clip.baseQty,clip.baseQty*clip.unit,'bdWireClipRate'];
+  ceilingRows.push(clipRow);window.bdCatRaw.push(bdCatMake(clipRow,'bdWireClipRate',null,ceilingWastePct));
+ }
  if($('dwQtyExplain')) $('dwQtyExplain').textContent=`کل رقبہ ${fmt(gross)} م²۔ `+walls.map((w,i)=>`دیوار ${i+1}: ${fmt(w.L)} میٹر × ${fmt(w.H)} میٹر`).join(' | ') + `۔ اسٹڈ فاصلہ ${fmt(spacing*100)} سینٹی میٹر؛ کل اسٹڈ ${studPositions} عدد / ${fmt(studMeters)} میٹر (${drywallRows[1][1]} پیس)، رنر ${fmt(runnerMeters)} میٹر (${drywallRows[2][1]} پیس)، مسمار ${dwScrewCount} عدد، فاسٹنر ${dwFastCount} عدد۔`;
  const rows=mode==='ceiling'?ceilingRows:mode==='wall'?drywallRows:[...ceilingRows,...drywallRows];
  const taxPct=Math.max(0,num('taxRate'));
@@ -3846,6 +3862,7 @@ function bdQSSpec(row){
  angle:['زاویہ 3 میٹر','piece',['زاویہ','زاویہ 3 میٹر','angle 3m']],
  rod:['سیخ 3 میٹر','piece',['سیخ 3 میٹر','rod 3m']],
  masmar:['سیلنگ مسمار (1000 عدد فی ڈبہ)','box',['سیلنگ مسمار 1000','سیلنگ مسمار 1000 عدد','سیلنگ مسمار 1000 فی ڈبہ']],
+ bdWireClipRate:['وائر کلپ','piece',['وائر کلپ','وائر کلیپ','wire clip']],
  fastener:['سیلنگ فاسٹنر (100 عدد فی ڈبہ)','box',['سیلنگ فاسٹنر 100','سیلنگ پاسنر 100','سیلنگ فاسٹنر 100 فی ڈبہ']],
  dwGypsumPrice:['دیوار جپسم بورڈ 1.2×2.4','piece',['جپسم بورڈ','جبسم بورڈ','جبسم بورد','جپسم بورد','دیوار جپسم بورڈ','gypsum board']],
  dwCementPrice:['دیوار سیمنٹ بورڈ 1.2×2.4','piece',['سیمنٹ بورڈ','cement board','دیوار سیمنٹ بورڈ']],
