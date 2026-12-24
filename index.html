@@ -798,8 +798,8 @@ function savePaymentAndMessage(){
  db.attendance.push({id:id(),workerId:wid,date,payMonth,paymentTime:saudiStamp().time,type:0,payment:amount,note,kind:'payment'});persist();
  const t=workerTotals(w,payMonth),stamp=saudiStamp();
  const overpaid=Math.max(0,t.paid-t.earned);
- const balanceLine=overpaid>0?`آپ منتخب مہینے کی مستحق اجرت سے ${money(overpaid)} ریال زیادہ وصول کر رہے ہیں۔ یہ اضافی رقم اگلے حساب میں آپ کی اجرت سے منہا کی جائے گی۔`:t.balance>0?`باقی اجرت: ${money(t.balance)} ریال۔ آپ کا باقی حساب ان شاء اللہ جلد ہی آپ کے حوالے کیا جائے گا۔`:`اس مہینے کا حساب برابر ہوگیا، کوئی بقایا نہیں ہے۔`;
- const msg=`محترم ${respectfulName(w.name)}،\nآپ کو ${money(amount)} ریال ادا کیے گئے۔\nادائیگی کی تاریخ: ${date}\nادائیگی کا وقت: ${stamp.time} (سعودی وقت)\nتفصیل: ${note||'ادائیگی'}\nاجرت کا مہینہ: ${wageMonthName(payMonth)}\nحاضری: ${t.days} دن\nکل مستحق اجرت: ${money(t.earned)} ریال\nاس مہینے کی کل ادا شدہ رقم: ${money(t.paid)} ریال\n${balanceLine}\nبراہِ کرم وصولی کی تصدیق محفوظ رکھیں۔\nبراق ڈیکوریشن کی طرف سے آپ کا شکریہ۔`;
+ const balanceLine=`📋 باقی واجب الادا رقم: ${money(Math.max(0,t.balance))} ریال`+(overpaid>0?`\nاضافی وصول شدہ رقم: ${money(overpaid)} ریال۔ یہ رقم اگلے حساب میں آپ کی اجرت سے منہا کی جائے گی۔`:t.balance>0?'':'\nاس مہینے کا حساب برابر ہوگیا، کوئی بقایا نہیں ہے۔');
+ const msg=`السلام علیکم ${respectfulName(w.name)}!\n\nآپ کی محنت ہمارے لیے قیمتی ہے اور آپ کے حق کی ادائیگی ہمارے لیے باعثِ اطمینان ہے۔\n\n💵 آج کی ادائیگی: ${money(amount)} ریال\n${balanceLine}\nاجرت کا مہینہ: ${wageMonthName(payMonth)}\nحاضری: ${t.days} دن\nکل مستحق اجرت: ${money(t.earned)} ریال\nاس مہینے کی کل ادا شدہ رقم: ${money(t.paid)} ریال\nادائیگی کی تاریخ: ${date}\nادائیگی کا وقت: ${stamp.time} (سعودی وقت)\nتفصیل: ${note||'ادائیگی'}\n\nبراہِ کرم وصولی اور حساب کی تصدیق فرمائیں۔ اللہ آپ کے رزق میں برکت اور ہمارے ساتھ کو قائم رکھے۔\n\n*براق ڈیکوریشن — محنت کا احترام، حقوق کی پاسداری، اعتماد کا تسلسل۔* 🤝`;
  $('payAmount').value=0;$('payNote').value='';renderManager();openWhatsApp(w.phone,msg);
 }
 function recordOwnerCollection(pid){
@@ -1130,8 +1130,8 @@ function sendWorkerReceipt(wid){
  const month=$('attMonth').value||todaySaudi().slice(0,7),t=workerTotals(w,month),stamp=saudiStamp();
  const latest=db.attendance.filter(a=>a.workerId===wid&&a.kind==='payment'&&paymentMonth(a)===month).sort((a,b)=>b.date.localeCompare(a.date))[0];
  const overpaid=Math.max(0,t.paid-t.earned);
- const balanceLine=overpaid>0?`اجرت سے زیادہ وصول شدہ رقم: ${money(overpaid)} ریال۔ یہ رقم اگلے حساب میں آپ کی اجرت سے منہا کی جائے گی۔`:t.balance>0?`باقی اجرت: ${money(t.balance)} ریال۔ آپ کا باقی حساب ان شاء اللہ جلد ہی آپ کے حوالے کیا جائے گا۔`:`اس مہینے کا حساب برابر ہوگیا، کوئی بقایا نہیں ہے۔`;
- const msg=`محترم ${respectfulName(w.name)}،\nمہینہ: ${wageMonthName(month)}\nحاضری: ${t.days} دن\nکل مستحق اجرت: ${money(t.earned)} ریال\nکل ادا شدہ رقم: ${money(t.paid)} ریال${latest?'\nآخری ادائیگی: '+money(latest.payment)+' ریال، تاریخ: '+latest.date+'، ادائیگی کا وقت: '+(latest.paymentTime||'محفوظ نہیں')+' (سعودی وقت)':''}\n${balanceLine}\nپیغام کی تاریخ: ${stamp.date}\nوقت: ${stamp.time} (سعودی وقت)\nبراہِ کرم ادائیگی کی رسید محفوظ رکھیں۔\nبراق ڈیکوریشن کی طرف سے آپ کا شکریہ۔`;
+ const balanceLine=`📋 باقی واجب الادا رقم: ${money(Math.max(0,t.balance))} ریال`+(overpaid>0?`\nاضافی وصول شدہ رقم: ${money(overpaid)} ریال۔ یہ رقم اگلے حساب میں آپ کی اجرت سے منہا کی جائے گی۔`:t.balance>0?'':'\nاس مہینے کا حساب برابر ہوگیا، کوئی بقایا نہیں ہے۔');
+ const msg=`السلام علیکم ${respectfulName(w.name)}!\n\nآپ کی محنت ہمارے لیے قیمتی ہے اور آپ کے حق کی ادائیگی ہمارے لیے باعثِ اطمینان ہے۔\n\n💵 کل ادا شدہ رقم: ${money(t.paid)} ریال\n${balanceLine}\nمہینہ: ${wageMonthName(month)}\nحاضری: ${t.days} دن\nکل مستحق اجرت: ${money(t.earned)} ریال${latest?'\nآخری ادائیگی: '+money(latest.payment)+' ریال، تاریخ: '+latest.date+'، ادائیگی کا وقت: '+(latest.paymentTime||'محفوظ نہیں')+' (سعودی وقت)':''}\nپیغام کی تاریخ: ${stamp.date}\nوقت: ${stamp.time} (سعودی وقت)\n\nبراہِ کرم وصولی اور حساب کی تصدیق فرمائیں۔ اللہ آپ کے رزق میں برکت اور ہمارے ساتھ کو قائم رکھے۔\n\n*براق ڈیکوریشن — محنت کا احترام، حقوق کی پاسداری، اعتماد کا تسلسل۔* 🤝`;
  openWhatsApp(w.phone,msg);
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
