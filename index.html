@@ -329,6 +329,14 @@ dialog.bd-bulk-compact-picker table th,dialog.bd-bulk-compact-picker table td{fo
 dialog.bd-bulk-compact-picker table tr>*:first-child{width:25%!important}
 dialog.bd-bulk-compact-picker table td button{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:25px!important;min-height:25px!important;max-height:25px!important;padding:0 1px!important;margin:1px 0!important;font:600 11px/1 Arial,sans-serif!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;direction:ltr!important;border-radius:4px!important;box-shadow:none!important;box-sizing:border-box!important}
 </style>
+<style id="bd-exp-audit-mobile-fit">
+.bd-exp-audit{box-sizing:border-box!important;max-width:100%!important;min-width:0!important;padding:5px!important}
+.bd-exp-audit .bd-exp-audit-table th,.bd-exp-audit .bd-exp-audit-table td{box-sizing:border-box!important;padding:2px 1px!important;font-size:10px!important;line-height:1.2!important;height:30px}
+.bd-exp-audit .bd-exp-audit-table small{font-size:10px!important;line-height:1.2!important}
+.bd-exp-audit .bd-exp-audit-table .bd-exp-audit-num{font-size:10px!important}
+.bd-exp-audit .bd-exp-audit-action{font-size:9px!important;padding:3px 1px!important;min-height:0!important;min-width:0!important}
+.bd-exp-audit .note{font-size:11px!important;line-height:1.4!important;margin:4px 0!important}
+</style>
 </head><script>
 function bdProjectGallery(p){return '<div style="margin:6px 0"><button type="button" class="secondary" onclick="bdGalleryOpen('+JSON.stringify(p.id).replace(/"/g,'&quot;')+')">📷 پروجیکٹ کی تصاویر ('+((p.photos||[]).length+(p.photo?1:0))+')</button></div>';}
 let bdGalleryId='',bdGalleryBusy=false;
@@ -743,10 +751,10 @@ if ('serviceWorker' in navigator) {
 .bd-exp-audit .bd-exp-audit-table th:nth-child(3){width:62px}
 .bd-exp-audit .bd-exp-audit-table th:nth-child(4){width:57px}
 .bd-exp-audit{overflow-x:auto;min-width:0}
-.bd-exp-audit .bd-exp-audit-table{min-width:280px!important;table-layout:fixed!important}
-.bd-exp-audit .bd-exp-audit-table th:nth-child(1){width:72px!important}
-.bd-exp-audit .bd-exp-audit-table th:nth-child(3){width:42px!important}
-.bd-exp-audit .bd-exp-audit-table th:nth-child(4){width:55px!important}
+.bd-exp-audit .bd-exp-audit-table{min-width:0!important;max-width:100%!important;width:100%!important;table-layout:fixed!important}
+.bd-exp-audit .bd-exp-audit-table th:nth-child(1){width:25%!important}
+.bd-exp-audit .bd-exp-audit-table th:nth-child(3){width:16%!important}
+.bd-exp-audit .bd-exp-audit-table th:nth-child(4){width:21%!important}
 .bd-exp-audit .bd-exp-audit-table td:nth-child(2){text-align:right;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important}
 .bd-exp-audit .bd-exp-audit-table td:nth-child(2) small,.bd-exp-audit .bd-exp-audit-table td:nth-child(2) b{white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important}
 .bd-exp-audit .bd-exp-audit-table .bd-exp-audit-num{font-size:11px!important;white-space:nowrap!important}
@@ -4633,7 +4641,7 @@ function bdProjectExpenseAudit(box,p,v){
   const body=table.createTBody();
   for(const x of unique.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))){
    const tr=body.insertRow();
-   const date=tr.insertCell();date.className='bd-exp-audit-num';const raw=String(x.date??'');const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);date.textContent=match?match[3]+'/'+match[2]+'/'+match[1]:raw;
+   const date=tr.insertCell();date.className='bd-exp-audit-num';const raw=String(x.date??'');const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);date.textContent=match?match[3]+'/'+match[2]+'/'+match[1].slice(-2):raw;
    const detail=tr.insertCell();
    const label=source==='vehicle'?['گاڑی',x.driver].filter(Boolean).join(' — '):x.dailyExpenseV1===true?'روزانہ اخراجات':x.kind==='overtime'?'اوور ٹائم':'دیگر خرچ';
    const title=document.createElement('b');title.textContent=label;detail.append(title);
