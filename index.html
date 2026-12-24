@@ -427,7 +427,7 @@ if ('serviceWorker' in navigator) {
 <div><label for="bdCeilingScrewsPerM2">سیلنگ مسمار فی مربع میٹر (عدد)</label><input id="bdCeilingScrewsPerM2" min="0" step="1" type="number" inputmode="numeric" value="20"/></div>
 <div><label for="bdFastenersPerPoint">فاسنر فی پوائنٹ (عدد)</label><input id="bdFastenersPerPoint" min="0" step="1" type="number" inputmode="numeric" value="1"/></div>
 <div><label for="bdWireClipDensity">وائر کلپ فی م²</label><input id="bdWireClipDensity" min="0" step="any" type="number" inputmode="decimal" value="1.415094"/></div>
-<div><label for="bdWireClipRate">وائر کلپ فی عدد (ریال)</label><input id="bdWireClipRate" min="0" step=".01" type="number" inputmode="decimal" placeholder="ریٹ درج کریں"/></div>
+<div><label for="bdWireClipRate">وائر کلپ فی عدد (ریال)</label><input id="bdWireClipRate" min="0" step="any" type="number" inputmode="decimal" placeholder="خالی = محفوظ ریٹ"/><input type="hidden" id="bdPackMode_bdWireClipRate" value="mixed"><input type="hidden" id="bdPackLoose_bdWireClipRate" value=""></div>
 <div id="bdWireClipSummary" class="note" style="grid-column:1/-1;margin:0" aria-live="polite"></div>
 <div id="bdHangerSummary" class="summary" style="grid-column:1/-1;margin:0;text-align:right;padding:9px" aria-live="polite"></div>
 <div style="grid-column:1/-1"><section class="summary" style="margin:4px 0;text-align:right"><label for="bdCLMode">مزدوری کا طریقہ</label><select id="bdCLMode"><option value="area">فی مربع میٹر (مینول)</option><option value="daily">فی دن</option><option value="team">معلم اور عامل — روزانہ کام کے مطابق</option></select><div id="bdCLAreaFields" class="grid" style="margin-top:6px"><div><label for="labor">مزدوری فی مربع میٹر (ریال)</label><input id="labor" type="number" min="0" step=".01" value="25" inputmode="decimal"></div></div><div id="bdCLDailyFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdCLWorkers">مزدوروں کی تعداد</label><input id="bdCLWorkers" type="number" min="1" step="1" value="2" inputmode="numeric"></div><div><label for="bdCLDays">کام کے دن</label><input id="bdCLDays" type="number" min="0" step=".5" value="1" inputmode="decimal"></div><div><label for="bdCLDailyRate">فی مزدور یومیہ اجرت (ریال)</label><input id="bdCLDailyRate" type="number" min="0" step=".01" value="125" inputmode="decimal"></div></div><div id="bdCLTeamFields" class="grid" style="display:none;margin-top:6px"><div><label for="bdCLProductivity">ایک معلم + ایک عامل کا روزانہ مکمل کام (م²)</label><input id="bdCLProductivity" type="number" min=".01" step=".01" value="20" inputmode="decimal"></div><div><label for="bdCLTeams">دو رکنی ٹیموں کی تعداد</label><input id="bdCLTeams" type="number" min="1" step="1" value="1" inputmode="numeric"></div><div><label for="bdCLMaster">معلم یومیہ اجرت (ریال)</label><input id="bdCLMaster" type="number" min="0" step=".01" value="150" inputmode="decimal"></div><div><label for="bdCLHelper">عامل یومیہ اجرت (ریال)</label><input id="bdCLHelper" type="number" min="0" step=".01" value="100" inputmode="decimal"></div></div><div id="bdCLSummary" role="status" aria-live="polite" style="margin-top:6px;font-size:13px"></div></section></div>
@@ -1487,7 +1487,7 @@ function bdLaborRender(p,area,rateId){
 }
 // Quotation selling rate is before VAT. A blank rate retains the existing automatic price.
 function bdRestoreQuoteModes(fields){
- for(const [id,value] of [['bdHangerKind','rod'],['bdHangerRodManual',''],['bdHangerJaserManual',''],['bdHangerReuse','no'],['bdFastenersPerPoint','1'],['bdWireClipDensity','1.415094'],['bdWireClipRate','']])if(!fields.some(f=>f.id===id))$(id).value=value;
+ for(const [id,value] of [['bdHangerKind','rod'],['bdHangerRodManual',''],['bdHangerJaserManual',''],['bdHangerReuse','no'],['bdFastenersPerPoint','1'],['bdWireClipDensity','1.415094'],['bdWireClipRate',''],['bdPackMode_bdWireClipRate','mixed'],['bdPackLoose_bdWireClipRate','']])if(!fields.some(f=>f.id===id))$(id).value=value;
  for(const prefix of ['Ceiling','Wall']){
   if(!fields.some(f=>f.id==='bdQuote'+prefix+'Mode'))$('bdQuote'+prefix+'Mode').value='';
   for(const [suffix,value] of [['Food','0'],['Rental','0'],['Fixed',''],['Minimum','']])if(!fields.some(f=>f.id==='bdQuote'+prefix+suffix))$('bdQuote'+prefix+suffix).value=value;
@@ -1611,7 +1611,7 @@ function bdCatExtraRows(mode,area){
 function bdCatExtraKind(kind){return ['tube','doubleAngle','shadow','paint','putty','tape','other'].includes(kind);}
 function bdCatSlots(mode){const c=['cBoard','jaser','omega','angle','masmar','fastener','rod'],w=['wBoard','dwStudPrice','dwRunnerPrice','dwScrewPrice','dwFastPrice'];return mode==='ceiling'?c:mode==='wall'?w:[...c,...w];}
 function bdCatKind(slot){return ['cBoard','wBoard'].includes(slot)?'board':slot==='dwScrewPrice'?'masmar':slot==='dwFastPrice'?'fastener':slot;}
-function bdCatNames(kind){return {board:'بورڈ',cBoard:'سیلنگ بورڈ',wBoard:'دیوار بورڈ',jaser:'جسر',omega:'اومیگا',angle:'زاویہ',dwStudPrice:'اسٹڈ',dwRunnerPrice:'رنر',masmar:'سیلنگ مسمار',fastener:'سیلنگ پاسنر',rod:'سیخ',dwScrewPrice:'دیوار مسمار',dwFastPrice:'دیوار پاسنر',tube:'ٹیوب',doubleAngle:'ڈبل زاویہ',shadow:'شیڈو',paint:'طلاءات / پینٹ',putty:'معجون',tape:'ٹیپ',other:'دیگر سامان'}[kind]||kind;}
+function bdCatNames(kind){return {bdWireClipRate:'وائر کلپ',board:'بورڈ',cBoard:'سیلنگ بورڈ',wBoard:'دیوار بورڈ',jaser:'جسر',omega:'اومیگا',angle:'زاویہ',dwStudPrice:'اسٹڈ',dwRunnerPrice:'رنر',masmar:'سیلنگ مسمار',fastener:'سیلنگ پاسنر',rod:'سیخ',dwScrewPrice:'دیوار مسمار',dwFastPrice:'دیوار پاسنر',tube:'ٹیوب',doubleAngle:'ڈبل زاویہ',shadow:'شیڈو',paint:'طلاءات / پینٹ',putty:'معجون',tape:'ٹیپ',other:'دیگر سامان'}[kind]||kind;}
 function bdCatData(){const x=db.business?.materialCatalogV1;return Array.isArray(x)?x:[];}
 function bdCatMetal(kind){return ['jaser','omega','angle','dwStudPrice','dwRunnerPrice','tube','doubleAngle','shadow'].includes(kind);}
 // Manual material specifications are business defaults; existing catalogue records retain their own sizes.
@@ -1633,8 +1633,17 @@ function bdCatValid(x){
  if(['masmar','fastener','rod','paint','putty','tape','other'].includes(x.kind))return typeof x.type==='string'&&!!x.type.trim()&&typeof x.unit==='string'&&!!x.unit.trim()&&(!['masmar','fastener'].includes(x.kind)||bdMatPack(x,0)>0)&&(x.kind!=='rod'||bdMatRodLength(x,0)>0);
  return false;
 }
-function bdCatFind(slot,key){return bdCatData().find(x=>bdCatValid(x)&&x.kind===bdCatKind(slot)&&x.id===key)||null;}
-function bdCatActive(slot){return bdCatFind(slot,$('bdCatSel_'+slot)?.value);}
+// Wire clips may already exist in the legacy packed-screw or fastener catalogue.
+function bdWireClipRecord(x){
+ const name=String(x?.type??'').normalize('NFKC').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c\u200d\-_/]+/g,'');
+ return ['masmar','fastener'].includes(x?.kind)&&['وائرکلپ','وائرکلیپ','wireclip','wireclips'].includes(name)&&bdCatValid(x)&&bdMatPack(x,0)>0;
+}
+function bdWireClipSaved(){
+ if(String($('bdWireClipRate')?.value??'').trim()!=='')return null;
+ return bdCatData().filter(bdWireClipRecord).sort((a,b)=>a.rate/bdMatPack(a,1)-b.rate/bdMatPack(b,1)||String(a.id).localeCompare(String(b.id)))[0]||null;
+}
+function bdCatFind(slot,key){return bdCatData().find(x=>bdCatValid(x)&&!bdWireClipRecord(x)&&x.kind===bdCatKind(slot)&&x.id===key)||null;}
+function bdCatActive(slot){return slot==='bdWireClipRate'?bdWireClipSaved():bdCatFind(slot,$('bdCatSel_'+slot)?.value);}
 function bdCatLabel(x){return (x.brand?x.brand+' — ':'')+(x.kind==='board'?x.type+' ('+bdMatBoardSize(x).width+'×'+bdMatBoardSize(x).length+' م)':bdCatMetal(x.kind)?bdCatNames(x.kind)+' '+Number(x.gauge).toFixed(2)+' mm / '+x.length+' m'+(x.type?' / '+x.type:'')+(bdCatExtraKind(x.kind)&&Number(x.packSize)>1?' / '+x.packSize+' عدد فی '+bdMatUnit(x):''):x.type+' ('+bdMatUnit(x)+(bdCatExtraKind(x.kind)&&Number(x.packSize)>1?' / '+x.packSize+' عدد':'')+')')+(x.vendor?' — '+x.vendor:'');}
 function bdCatRow(raw,item){
  const r=raw.row;if(raw.pieces!==undefined){
@@ -1677,7 +1686,7 @@ function bdCatRenderLegacy(){
   card.append(bdCatEl('b',bdCatNames(slot)),bdCatEl('div','موجودہ: '+(active?bdCatLabel(active)+' — '+money(active.rate)+' ریال':'پرانا مینول ریٹ'),'note'));
   const select=bdCatEl('select');select.setAttribute('aria-label',bdCatNames(slot)+' متبادل');
   select.add(new Option('پرانا مینول ریٹ',''));
-  for(const x of catalog.filter(x=>x.kind===bdCatKind(slot)))select.add(new Option(bdCatLabel(x)+' — '+money(x.rate)+' ریال',x.id));
+  for(const x of catalog.filter(x=>x.kind===bdCatKind(slot)&&!bdWireClipRecord(x)))select.add(new Option(bdCatLabel(x)+' — '+money(x.rate)+' ریال',x.id));
   if(![...select.options].some(o=>o.value===bdCatDraft[slot]))bdCatDraft[slot]=active?.id||'';
   select.value=bdCatDraft[slot];select.addEventListener('change',()=>{bdCatDraft[slot]=select.value;bdCatCompare();});card.append(select);wrap.append(card);
  }
@@ -1873,13 +1882,21 @@ function calc(){
   const raw={...bdCatMake(list[i],slot,null,waste),...(pieces===undefined?{}:{pieces,pack}),...(slot==='rod'?{rod:{points,drop,manual:hangerManual}}:{})};window.bdCatRaw.push(raw);list[i]=bdCatRow(raw,bdCatActive(slot));
  }
 
- const clip=bdWireClipPlan(A,$('bdWireClipDensity').value,$('bdWireClipRate').value,ceilingWastePct);
- const clipUnpriced=$('bdWireClipRate').value.trim()===''||Number($('bdWireClipRate').value)<0;
- $('bdWireClipSummary').textContent='وائر کلپ: '+clip.baseQty+' اصل، '+clip.finalQty+' ویسٹج سمیت'+(clip.baseQty>0&&clipUnpriced?' — فی عدد قیمت درج کریں (لاگت ابھی شامل نہیں)':'');
+ const clip=bdWireClipPlan(A,$('bdWireClipDensity').value,$('bdWireClipRate').value,ceilingWastePct),clipItem=bdCatActive('bdWireClipRate');
+ const clipUnpriced=!clipItem&&($('bdWireClipRate').value.trim()===''||Number($('bdWireClipRate').value)<0);
+ let clipStatus='وائر کلپ: '+clip.baseQty+' اصل، '+clip.finalQty+' ویسٹج سمیت';
  if(clip.baseQty>0){
   const clipRow=['وائر کلپ'+(clipUnpriced?' (ریٹ درج نہیں)':''),clip.baseQty,clip.baseQty*clip.unit,'bdWireClipRate'];
-  ceilingRows.push(clipRow);window.bdCatRaw.push(bdCatMake(clipRow,'bdWireClipRate',null,ceilingWastePct));
+  const raw=bdCatMake(clipRow,'bdWireClipRate',null,ceilingWastePct);
+  if(clipItem){
+   raw.pieces=clip.baseQty;raw.pack=bdMatPack(clipItem,1);
+   const plan=bdPackRawPlan(raw,clipItem,ceilingWastePct);
+   clipStatus+=' — محفوظ ریٹ: '+raw.pack+' عدد / '+money(clipItem.rate)+' ریال؛ '+bdPackText(plan)+' = '+money(plan.total)+' ریال';
+   const priced=bdCatRow(raw,clipItem);priced[0]='وائر کلپ';ceilingRows.push(priced);
+  }else ceilingRows.push(clipRow);
+  window.bdCatRaw.push(raw);
  }
+ $('bdWireClipSummary').textContent=clipStatus+(clip.baseQty>0&&clipUnpriced?' — فی عدد قیمت درج کریں (لاگت ابھی شامل نہیں)':'');
  if($('dwQtyExplain')) $('dwQtyExplain').textContent=`کل رقبہ ${fmt(gross)} م²۔ `+walls.map((w,i)=>`دیوار ${i+1}: ${fmt(w.L)} میٹر × ${fmt(w.H)} میٹر`).join(' | ') + `۔ اسٹڈ فاصلہ ${fmt(spacing*100)} سینٹی میٹر؛ کل اسٹڈ ${studPositions} عدد / ${fmt(studMeters)} میٹر (${drywallRows[1][1]} پیس)، رنر ${fmt(runnerMeters)} میٹر (${drywallRows[2][1]} پیس)، مسمار ${dwScrewCount} عدد، فاسٹنر ${dwFastCount} عدد۔`;
  const rows=mode==='ceiling'?ceilingRows:mode==='wall'?drywallRows:[...ceilingRows,...drywallRows];
  const taxPct=Math.max(0,num('taxRate'));
@@ -5192,7 +5209,7 @@ function bdLinkedLowest(item,all=bdCatData().filter(bdCatValid)){
  return peers.length>1&&item.rate===Math.min(...peers.map(r=>r.rate));
 }
 function bdLinkedOptions(kind){
- return bdCatData().filter(x=>bdCatValid(x)&&x.kind===kind).slice().sort((a,b)=>(a.gauge??0)-(b.gauge??0)||String(a.type||'').localeCompare(String(b.type||''))||(a.length??0)-(b.length??0)||a.rate-b.rate);
+ return bdCatData().filter(x=>bdCatValid(x)&&x.kind===kind&&!bdWireClipRecord(x)).slice().sort((a,b)=>(a.gauge??0)-(b.gauge??0)||String(a.type||'').localeCompare(String(b.type||''))||(a.length??0)-(b.length??0)||a.rate-b.rate);
 }
 function bdLinkedOption(item,onPick,selected){
  const b=bdCatEl('button',undefined,'bd-linked-option'+(bdLinkedLowest(item)?' bd-linked-low':''));b.type='button';b.setAttribute('aria-pressed',String(selected));
