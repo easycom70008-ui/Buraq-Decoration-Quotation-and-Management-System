@@ -4812,9 +4812,11 @@ function bdMatSettingsList(){
  const box=$('bdMatList');if(!box)return;const query=$('bdMatSearch').value.trim().toLowerCase();box.replaceChildren();
  const group=$('bdMatFilter')?.value;const records=bdCatData().filter(bdCatValid).filter(x=>!['paint','putty'].includes(x.kind)).filter(x=>!group||bdMarketGroups[group]?.[2].includes(x.kind)).filter(x=>[bdCatNames(x.kind),bdCatLabel(x)].join(' ').toLowerCase().includes(query));
  if(!records.length){box.append(bdMarketNode('p','کوئی سامان نہیں ملا۔ نیا سامان شامل کریں۔','note'));return;}
- const groups=new Map();for(const x of records){const key=x.brand||'دیگر سامان';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x);}
- for(const [brand,items] of groups){const section=bdMarketNode('section');section.style.cssText='border:1px solid #dce6df;border-radius:8px;padding:4px;margin:6px 0';const heading=bdMarketNode('h3',brand);heading.style.cssText='margin:2px 0 5px!important;padding:0!important;font-size:14px!important';section.append(heading);const grid=bdMarketNode('div');grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px';
- for(const x of items){const b=bdMarketNode('button');b.type='button';b.style.cssText='background:white;color:#222;border:1px solid #ddd;border-radius:6px;box-shadow:none;padding:5px 4px!important;width:100%;min-width:0!important;min-height:0!important;height:auto!important;margin:0!important;font-size:12px!important;font-weight:normal;overflow-wrap:normal;word-break:normal;line-height:1.35';const name=x.type||bdCatNames(x.kind);const spec=[x.gauge?String(x.gauge)+' ملی':'',x.length?String(x.length)+' میٹر':''].filter(Boolean).join(' / ');const price=bdMarketNode('b',String(x.rate)+' ریال');price.style.cssText='display:block;color:#08743a;font-size:12px!important;white-space:nowrap;word-break:normal';b.append(bdMarketNode('div',name),bdMarketNode('div',spec||x.vendor||''),price);b.onclick=()=>bdMatRecordEdit(x.id);grid.append(b);}section.append(grid);box.append(section);}
+ const groups=new Map();for(const x of records){const key=JSON.stringify([x.brand||'دیگر سامان',x.vendor||'']);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x);}
+ for(const [key,items] of groups){const [brand,vendor]=JSON.parse(key),section=bdMarketNode('section',undefined,'bd-mat-matrix-section');section.append(bdMarketNode('h3',brand+(vendor?' — '+vendor:'')));
+ const lengths=new Map();for(const x of items){const length=bdCatMetal(x.kind)?String(x.length??''):'';if(!lengths.has(length))lengths.set(length,[]);lengths.get(length).push(x);}
+ for(const [length,rows] of lengths){if(length)section.append(bdMarketNode('p',length+' میٹر · ریال','bd-mat-matrix-label'));section.append(bdRateMatrix(rows,x=>{const b=bdMarketNode('button',String(x.rate),'bd-mat-matrix-price');b.type='button';b.title=bdCatLabel(x);b.setAttribute('aria-label',bdCatLabel(x)+' — '+x.rate+' ریال');b.onclick=()=>bdMatRecordEdit(x.id);return b;}));}box.append(section);}
+
 }
 function bdMatRecordEdit(uid){
  const x=uid?bdCatData().find(r=>r.id===uid&&bdCatValid(r)):null;if(uid&&!x)return;
@@ -5585,13 +5587,11 @@ const bdSimpleOriginalVoiceSave=bdVoiceSave;bdVoiceSave=async function(){const m
 $('bdLiveDashboard').addEventListener('close',()=>{delete $('bdLiveDashboard').dataset.simpleMode;window.bdSimpleVoiceMode='';for(const o of $('bdVoiceKind').options)o.hidden=false;});
 </script>
 <style id="bd-material-compact-cards">
-#bdMatList section{padding:3px!important;margin:4px 0!important}
-#bdMatList section>h3{margin:0 0 4px!important;padding:0!important;font-size:13px!important;line-height:1.5!important}
-#bdMatList section>div{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important}
-#bdMatList section>div>button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;width:100%!important;min-width:0!important;min-height:42px!important;height:auto!important;margin:0!important;padding:2px!important;font-size:11px!important;line-height:1.4!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;border:1px solid #b7d8c6!important;border-radius:6px!important}
-#bdMatList section>div>button>div{margin:0!important;padding:0!important;font-size:11px!important;line-height:1.4!important;word-break:normal!important;overflow-wrap:normal!important}
-#bdMatList section>div>button>div:empty{display:none!important}
-#bdMatList section>div>button>b{white-space:nowrap!important;font-size:11px!important;line-height:1.4!important;margin:0!important}
+#bdMatList .bd-mat-matrix-section{border:1px solid #dce6df;border-radius:6px;padding:3px!important;margin:5px 0!important}
+#bdMatList .bd-mat-matrix-section>h3{margin:0 0 4px!important;padding:0!important;font-size:13px!important}
+#bdMatList .bd-mat-matrix-label{font-size:10px!important;margin:3px 0!important}
+#bdMatList .bd-rate-matrix th,#bdMatList .bd-rate-matrix td{padding:2px 1px!important;font-size:10px!important;vertical-align:middle}
+#bdMatList button.bd-mat-matrix-price{display:block!important;width:100%!important;min-width:0!important;min-height:22px!important;height:auto!important;padding:2px 0!important;margin:0!important;background:white!important;color:#08743a!important;border:0!important;box-shadow:none!important;font-size:11px!important;white-space:nowrap!important}
 </style>
 <style id="bd-vehicle-log-mobile-fit">
 @media screen and (max-width:600px){
