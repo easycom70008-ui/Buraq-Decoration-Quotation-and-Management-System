@@ -2899,6 +2899,12 @@ start();updateButtons();
 #bdProjectTools #bdPTstock #bdPTStockDate{color:transparent!important;position:relative!important;z-index:1!important;width:100%!important;box-sizing:border-box!important}
 #bdProjectTools #bdPTstock #bdPTStockDate::-webkit-datetime-edit{opacity:0}
 #bdProjectTools #bdPTstock #bdBulkDateText{position:absolute!important;bottom:0!important;left:0!important;right:26px!important;height:34px!important;line-height:34px!important;pointer-events:none!important;z-index:2!important;color:#164e3b!important;margin:0!important}
+
+#bdProjectTools #bdPTstock .bd-bulk-buy td{vertical-align:top!important}
+#bdProjectTools #bdPTstock .bd-bulk-buy .bd-bulk-small{font-size:9px!important;line-height:1.1!important;margin:0!important}
+#bdProjectTools #bdPTstock .bd-bulk-buy td:first-child > button,#bdProjectTools #bdPTstock .bd-bulk-buy input:not([type=checkbox]){height:28px!important;min-height:28px!important;max-height:28px!important;line-height:24px!important}
+#bdProjectTools #bdPTstock .bd-bulk-remain th:nth-child(1){width:40%}#bdProjectTools #bdPTstock .bd-bulk-remain th:nth-child(2),#bdProjectTools #bdPTstock .bd-bulk-remain th:nth-child(3),#bdProjectTools #bdPTstock .bd-bulk-remain th:nth-child(4){width:20%}
+#bdProjectTools #bdPTstock #bdBulkStockProject{width:100%;min-height:32px;margin:2px 0 5px;font-size:13px}
 </style>
 <dialog id="bdProjectTools" dir="rtl" aria-labelledby="bdPTHeading">
 <div class="bd-pt-header"><h2 id="bdPTHeading" style="margin:0">پروجیکٹ کا مکمل حساب</h2><button autofocus type="button" class="secondary" onclick="this.closest('dialog').close()">بند</button></div>
@@ -2924,7 +2930,7 @@ start();updateButtons();
 <p id="bdBulkStatus" role="status" class="note"></p>
 <details><summary>پہلے درج خریداری منسلک کریں</summary><select id="bdPTExisting"></select><label>یونٹ (اگر پہلے درج نہیں)</label><select id="bdPTUnit"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option></select><button type="button" onclick="bdBulkLink()">صرف اسٹاک سے منسلک کریں</button></details>
 </div>
-<div class="bd-bulk-panel"><h3>بچا ہوا سامان</h3><div id="bdPTStockRows"></div><button type="button" id="bdBulkRemainSave" class="bd-bulk-save" onclick="bdBulkSaveRemaining()">باقی تعداد محفوظ کریں</button><p class="note">صرف موجودہ باقی تعداد کم کریں۔ فرق استعمال میں شمار ہوگا، نئی خریداری نہیں۔ پیکنگ کی مالیت اوسط فی پیس خریداری قیمت سے نکلتی ہے۔</p></div>
+<div class="bd-bulk-panel"><h3>بچا ہوا سامان</h3><label for="bdBulkStockProject">پروجیکٹ</label><select id="bdBulkStockProject" onchange="$('bdPTProject').value=this.value;$('bdPTProject').dispatchEvent(new Event('change'));this.value=$('bdPTProject').value"></select><div id="bdPTStockRows"></div><button type="button" id="bdBulkRemainSave" class="bd-bulk-save" onclick="bdBulkSaveRemaining()">باقی تعداد محفوظ کریں</button><p class="note">باقی تعداد درج کریں؛ استعمال خود حساب ہوگا۔</p></div>
 <details><summary>دوسرے پروجیکٹ میں منتقلی / ریکارڈ</summary><label>سامان / خریداری</label><select id="bdPTLot"></select><div class="grid"><div><label>مقدار</label><input id="bdPTMoveQty" type="number" min="0" step="any"></div><div><label>عمل</label><select id="bdPTMoveKind" onchange="bdPTMoveFields()"><option value="transfer">دوسرے پروجیکٹ کو منتقل</option></select></div></div><div id="bdPTTargetBox" hidden><label>وصول کرنے والا پروجیکٹ</label><select id="bdPTTarget"></select></div><button onclick="bdPTMove()">محفوظ کریں</button><div id="bdPTMoveRows"></div></details>
 </section>
 <section id="bdPTextra" hidden><div class="summary" id="bdPTFinal" aria-live="polite"></div>
@@ -3065,6 +3071,7 @@ function bdPTCostRender(p,t,entries,stock,v){
 }
 function bdPTRender(){
  const p=bdPTProject(),t=bdPTData(),entries=db.business?.entries||[],key=p?String(p.id):'',same=x=>String(x.project)===key;
+ bdPTSelect($('bdBulkStockProject'),Array.from($('bdPTProject').options).filter(o=>o.value).map(o=>[o.value,o.textContent]),'پروجیکٹ منتخب کریں');$('bdBulkStockProject').value=key;
  bdPTSelect($('bdPTTarget'),db.projects.filter(x=>String(x.id)!==key).map(x=>[x.id,x.site]),'پروجیکٹ منتخب کریں');bdPTMoveFields();bdPTPrices();
  if(!p){$('bdBulkRemainSave').disabled=true;bdPTForecastRender(null,t,null);for(const k of ['ProfitRows','Final','StockRows','CostRows'])$('bdPT'+k).textContent='پروجیکٹ منتخب کریں۔';for(const k of ['LaborRows','ExtraRows','MoveRows'])$('bdPT'+k).replaceChildren();bdPTSelect($('bdPTLot'),[],'سامان منتخب کریں');bdPTSelect($('bdPTExisting'),[],'نئی خریداری');return;}
  const v=bdPTTotals(p,t,entries,db.attendance,db.workers,getVehicleLogs(),getStockEntries(),db.projects);
@@ -3188,13 +3195,12 @@ function bdBulkLink(){
 function bdBulkRenderRemaining(local,key,t){
  const out=$('bdPTStockRows');out.replaceChildren();$('bdBulkRemainSave').disabled=!local.some(x=>(x.balances.get(key)||0)>0);
  if(!local.length){out.textContent='ابھی کوئی منسلک سامان نہیں۔';return;}
- const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل مقدار</th><th>باقی</th><th>استعمال</th><th>باقی ریال</th></tr></thead><tbody></tbody>';const body=table.tBodies[0];
+ const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل خرید</th><th>استعمال</th><th>باقی</th></tr></thead><tbody></tbody>';const body=table.tBodies[0];
  for(const x of local){const l=x.lot,available=x.balances.get(key)||0,used=x.used.get(key)||0,tr=body.insertRow();tr.dataset.lot=l.id;tr.dataset.available=available;
   const item=tr.insertCell();item.textContent=l.item;const sub=document.createElement('span');sub.className='bd-bulk-small';sub.textContent=l.unit+' · '+l.date+' · '+l.vendor;item.append(sub);
   if(String(l.project)===key&&!t.moves.some(m=>m.lot===l.id)){const b=bdPTAction('حذف',()=>bdPTRemoveLot(l.id));b.style.cssText='font-size:10px;padding:2px;margin:2px;color:#b91c1c';item.append(b);}
   tr.insertCell().textContent=bdBulkText(available+used);
-  const input=document.createElement('input');input.type='number';input.min='0';input.max=String(Math.max(0,available));input.step=l.packing?'1':'any';input.inputMode=l.packing?'numeric':'decimal';input.value=String(available);input.disabled=available<=0;input.setAttribute('aria-label','باقی '+l.item);tr.insertCell().append(input);
-  const u=tr.insertCell(),v=tr.insertCell();const update=()=>{const n=Number(input.value),ok=input.value!==''&&input.checkValidity()&&n<=available+1e-8;u.textContent=ok?bdBulkText(used+available-n):'—';v.textContent=ok?bdBulkMoney(n*l.rate):'—';};input.oninput=update;update();
+  const input=document.createElement('input');input.type='number';input.min='0';input.max=String(Math.max(0,available));input.step=l.packing?'1':'any';input.inputMode=l.packing?'numeric':'decimal';input.value=String(available);input.disabled=available<=0;input.setAttribute('aria-label','باقی '+l.item);const u=tr.insertCell();tr.insertCell().append(input);const update=()=>{const n=Number(input.value),ok=input.value!==''&&input.checkValidity()&&n<=available+1e-8;u.textContent=ok?bdBulkText(used+available-n):'—';};input.oninput=update;update();
  }
  out.append(table);
 }
