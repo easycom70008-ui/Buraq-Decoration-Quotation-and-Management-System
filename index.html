@@ -4788,12 +4788,11 @@ function bdMatSettingsOpen(){
 }
 function bdMatSettingsList(){
  const box=$('bdMatList');if(!box)return;const query=$('bdMatSearch').value.trim().toLowerCase();box.replaceChildren();
- const group=$('bdMatFilter')?.value;const records=bdCatData().filter(bdCatValid).filter(x=>!group||bdMarketGroups[group]?.[2].includes(x.kind)).filter(x=>[bdCatNames(x.kind),bdCatLabel(x)].join(' ').toLowerCase().includes(query));
+ const group=$('bdMatFilter')?.value;const records=bdCatData().filter(bdCatValid).filter(x=>!['paint','putty'].includes(x.kind)).filter(x=>!group||bdMarketGroups[group]?.[2].includes(x.kind)).filter(x=>[bdCatNames(x.kind),bdCatLabel(x)].join(' ').toLowerCase().includes(query));
  if(!records.length){box.append(bdMarketNode('p','کوئی سامان نہیں ملا۔ نیا سامان شامل کریں۔','note'));return;}
- for(const x of records){
-  const row=bdMarketNode('div',undefined,'bd-market-record'),edit=bdMarketNode('button','تفصیل / پیکنگ / ریٹ تبدیل کریں','secondary');edit.type='button';edit.onclick=()=>bdMatRecordEdit(x.id);
-  row.append(bdMarketNode('b',bdCatNames(x.kind)+' — '+bdCatLabel(x)),bdMarketNode('div',money(x.rate)+' ریال','bd-market-rate'),edit);box.append(row);
- }
+ const groups=new Map();for(const x of records){const key=x.brand||'دیگر سامان';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x);}
+ for(const [brand,items] of groups){const section=bdMarketNode('section');section.style.cssText='border:1px solid #dce6df;border-radius:8px;padding:4px;margin:6px 0';section.append(bdMarketNode('h3',brand));const grid=bdMarketNode('div');grid.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px';
+ for(const x of items){const b=bdMarketNode('button');b.type='button';b.style.cssText='background:white;color:#222;border:1px solid #ddd;border-radius:6px;box-shadow:none;padding:5px 2px;min-width:0;min-height:68px;font-size:11px;font-weight:normal;overflow-wrap:anywhere;line-height:1.4';const name=x.type||bdCatNames(x.kind);const spec=[x.gauge?String(x.gauge)+' ملی':'',x.length?String(x.length)+' میٹر':''].filter(Boolean).join(' / ');const price=bdMarketNode('b',String(x.rate)+' ریال');price.style.cssText='display:block;color:#08743a;font-size:12px';b.append(bdMarketNode('div',name),bdMarketNode('div',spec||x.vendor||''),price);b.onclick=()=>bdMatRecordEdit(x.id);grid.append(b);}section.append(grid);box.append(section);}
 }
 function bdMatRecordEdit(uid){
  const x=uid?bdCatData().find(r=>r.id===uid&&bdCatValid(r)):null;if(uid&&!x)return;
