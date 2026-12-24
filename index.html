@@ -802,13 +802,26 @@ function savePaymentAndMessage(){
  const msg=`*براق ڈیکوریشن*\n*تفصیلاتِ معاوضہ و ادائیگی*\n\nمحترم ${respectfulName(w.name)}، السلام علیکم!\n\nآپ کی خدمات ہمارے لیے قابلِ قدر ہیں۔ آپ کی ادائیگی کی تفصیلات درج ذیل ہیں:\n\n• مہینہ: ${wageMonthName(payMonth)}\n• حاضری: ${t.days} دن\n• کل معاوضہ: ${money(t.earned)} ریال\n• موجودہ ادائیگی: ${money(amount)} ریال\n• مجموعی ادائیگی: ${money(t.paid)} ریال\n${balanceLine}\n\n📅 ${date.replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3/$2/$1')} | ${stamp.time} (سعودی وقت)\nتفصیل: ${note||'ادائیگی'}\n\nبراہِ کرم وصولی کی تصدیق فرمائیں۔\n\n*شفاف حساب، باوقار تعلق، پائیدار اعتماد۔*\n\n_براق ڈیکوریشن_ 🤝`;
  $('payAmount').value=0;$('payNote').value='';renderManager();openWhatsApp(w.phone,msg);
 }
+function bdOwnerPaymentMessage(p,amount){
+ const t=bdFinalAmounts(p),stamp=saudiStamp(),balance=Math.max(0,t.balance),extra=Math.max(0,-t.balance);
+ const paidInFull=t.contract>0&&t.received>0&&t.balance<=0;
+ const title=paidInFull?'تأكيد السداد الكامل':'تأكيد الاستلام والتفاصيل المالية';
+ const name=String(p.owner||'').trim();
+ const greeting=name?'السيد '+name+' المحترم، السلام عليكم ورحمة الله وبركاته.':'السلام عليكم ورحمة الله وبركاته.';
+ const intro=paidInFull?'✅ تم استلام كامل المبلغ المستحق لمشروعكم.':'ثقتكم وسام نعتز به، والتزامنا بالجودة عهد نحرص على الوفاء به.';
+ const lines=['*براق ديكوراشن*','*'+title+'*','',greeting,'',intro,'','• المشروع: '+p.site,'• إجمالي قيمة العقد: '+money(t.contract)+' ريال'];
+ if(amount!==undefined)lines.push('• الدفعة المستلمة اليوم: '+money(amount)+' ريال');
+ lines.push('• إجمالي المبالغ المستلمة: '+money(t.received)+' ريال','• المبلغ المتبقي: '+money(balance)+' ريال');
+ if(extra>0)lines.push('• المبلغ الزائد: '+money(extra)+' ريال، يُحتسب في الحساب القادم.');
+ lines.push('','📅 '+stamp.date.replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3/$2/$1')+' | '+stamp.time+' (بتوقيت السعودية)','','نشكر لكم ثقتكم وتعاونكم، ويشرّفنا أن نخدمكم مجدداً في أعمالكم القادمة.','','*الجودة عنواننا، والثقة رأس مالنا.*','','_براق ديكوراشن_ 🤝');
+ return lines.join('\n');
+}
 function recordOwnerCollection(pid){
  const p=db.projects.find(x=>x.id===pid);if(!p)return;
  const raw=prompt('آج کتنی رقم وصول ہوئی؟ (ریال)','0');if(raw===null)return;
  const amount=Number(raw);if(!Number.isFinite(amount)||amount<=0){alert('درست وصولی کی رقم درج کریں');return}
  p.received=(Number(p.received)||0)+amount;(p.receiptLog||(p.receiptLog=[])).push({date:todaySaudi(),amount});persist();
- const balance=Math.max(0,bdFinalAmounts(p).balance),stamp=saudiStamp();
- const msg=`محترم ${respectfulName(p.owner)}،\nالموقع: ${p.site}\nالمبلغ المستلم اليوم: ${money(amount)} ريال\nإجمالي المبلغ المستلم: ${money(p.received)} ريال\nالمبلغ المتبقي: ${money(balance)} ريال\nالتاريخ: ${stamp.date}\nالوقت: ${stamp.time} بتوقيت السعودية\nشكراً لثقتكم وتعاونكم.\nمع تحيات براق ديكوراشن، شكراً لكم.`;
+ const msg=bdOwnerPaymentMessage(p,amount);
  renderManager();openWhatsApp(p.phone,msg);
 }
 function openCorrection(kind){
@@ -1121,8 +1134,7 @@ function respectfulName(name){const n=String(name||'').trim();if(!n)return 'صا
 function openWhatsApp(phone,message){let digits=String(phone||'').replace(/[^0-9]/g,'');if(digits.startsWith('00'))digits=digits.slice(2);if(digits.startsWith('0'))digits='966'+digits.slice(1);else if(digits.length===9&&digits.startsWith('5'))digits='966'+digits;if(!digits||digits.length<10){alert('درست موبائل نمبر درج کریں، مثال: 05xxxxxxxx');return}/* ہر سطر کو RTL نشان دیں تاکہ اردو/عربی اور اعداد صاف ترتیب میں نظر آئیں */const cleanMessage=String(message||'').replace(/\r/g,'').split('\n').map(line=>'\u200F'+line.trim()).join('\n');const url='https://wa.me/'+digits+'?text='+encodeURIComponent(cleanMessage);const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.style.display='none';document.body.appendChild(a);a.click();a.remove()}
 function sendOwnerReceipt(pid){
  const p=db.projects.find(x=>x.id===pid);if(!p)return;
- const balance=Math.max(0,bdFinalAmounts(p).balance),stamp=saudiStamp();
- const msg=`محترم ${respectfulName(p.owner)}،\nالموقع: ${p.site}\nإجمالي الفاتورة: ${money(bdFinalAmounts(p).contract)} ريال\nإجمالي المبلغ المستلم: ${money(p.received)} ريال\nالمبلغ المتبقي: ${money(balance)} ريال\nالتاريخ: ${stamp.date}\nالوقت: ${stamp.time} بتوقيت السعودية\nشكراً لكم على ثقتكم وتعاونكم.\nمع تحيات براق ديكوراشن، شكراً لكم.`;
+ const msg=bdOwnerPaymentMessage(p);
  openWhatsApp(p.phone,msg);
 }
 function sendWorkerReceipt(wid){
