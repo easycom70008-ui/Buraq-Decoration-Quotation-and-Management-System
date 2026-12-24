@@ -4106,7 +4106,7 @@ function bdQSCopy(){
 <label for="bdCatPrice">فی عدد / پیس قیمت (ریال)</label><input id="bdCatPrice" type="number" min=".01" step=".01" inputmode="decimal" placeholder="اصل قیمت درج کریں">
 <button type="button" onclick="bdCatSave()" style="width:100%;margin-top:6px">ریٹ محفوظ کریں</button><div id="bdCatStatus" class="note" role="status"></div>
 </details>
-<button type="button" class="secondary" onclick="$('bdCatDialog').close();bdMarketHub()" style="width:100%">سامان اور مارکیٹ ریٹس کھولیں</button><div class="bd-picker-tools"><label><input type="checkbox" id="bdCatShowFull" onchange="$('bdCatChoices').classList.toggle('bd-picker-full',this.checked)"> مکمل تفصیل</label><small>گیج اور معیار کی تصدیق کریں۔</small></div>
+<div class="bd-picker-tools"><label><input type="checkbox" id="bdCatShowFull" onchange="$('bdCatChoices').classList.toggle('bd-picker-full',this.checked)"> مکمل تفصیل</label><small>گیج اور معیار کی تصدیق کریں۔</small></div>
 <div id="bdCatChoices"></div><details class="bd-picker-compare"><summary>لاگت کا تقابل (ریال)</summary><div id="bdCatCompare" class="summary" aria-live="polite"></div></details>
 <button type="button" onclick="bdCatApply()" style="width:100%;margin-top:7px">منتخب سامان کوٹیشن میں نافذ کریں</button>
 </dialog>
@@ -4720,7 +4720,7 @@ function bdCatQuickLoad(mode){
 }
 function bdCatQuickInstallLegacy(mode){
  const root=$('bdCatQuick_'+mode);if(!root)return;
- root.innerHTML='<div class="bd-cat-quick-grid"><label>سامان<select data-field="slot"></select></label><label>محفوظ ریٹ<select data-field="saved"></select></label></div><button type="button" class="secondary" style="margin-top:4px" onclick="bdMarketHub()">سامان اور مارکیٹ ریٹس</button>';
+ root.innerHTML='<div class="bd-cat-quick-grid"><label>سامان<select data-field="slot"></select></label><label>محفوظ ریٹ<select data-field="saved"></select></label></div>';
  const slot=root.querySelector('[data-field="slot"]'),saved=root.querySelector('[data-field="saved"]');
  for(const key of bdCatSlots(mode))slot.add(new Option(bdCatNames(key),key));
  slot.onchange=()=>bdCatQuickLoad(mode);
@@ -4763,13 +4763,14 @@ const bdMarketBoardTypes=['عادی','رطوبہ','حریق','حریق اور ر
 const bdMarketFixedUnits={masmar:'1000 عدد / ڈبہ',fastener:'100 عدد / ڈبہ',rod:'3 میٹر / پیس'};
 const bdMarketUnits=['پیس','ڈبہ','کلو','لیٹر','رول','میٹر','بوری'];
 let bdMarketCurrent='',bdMarketEditId='';
-function bdMarketHub(){
+function bdMarketLegacyHub(){
  const tiles=Object.entries(bdMarketGroups).map(([key,[label,icon,kinds]])=>bdMenuTile(label,icon,"bdMarketCategory('"+key+"')",kinds.length?bdCatData().filter(x=>bdCatValid(x)&&kinds.includes(x.kind)).length+' محفوظ ریٹس':''));
  tiles.unshift(bdMenuTile('سامان کی سیٹنگز','⚙','bdMatSettingsOpen()','تمام سامان / سائز اور ڈبے'));tiles.unshift(bdMenuTile('تصویر سے ریٹ شامل کریں','📷','bdImportOpen()','اصل لسٹ / خودکار پڑھائی'));bdMenuHub('سامان اور مارکیٹ ریٹس','marketHome','<div class="bd-menu-grid">'+tiles.join('')+'</div>');
 }
 // One editor for unlimited catalogue records. Existing records are not migrated or removed.
+function bdMarketHub(){return bdMatSettingsOpen();}
 function bdMatSettingsOpen(){
- bdMenuHub('سامان کی سیٹنگز','marketCategory','<button type="button" class="secondary" style="width:100%" onclick="bdMarketHub()">سامان اور مارکیٹ ریٹس</button><section class="bd-market"><h3>مینول حساب کی مستقل سیٹنگز</h3><p class="note">یہ پیمائش مینول ریٹ پر استعمال ہوگی۔ منتخب کمپنی کے ریٹ کی اپنی پیکنگ اور سائز برقرار رہیں گے۔</p><div class="bd-market-grid" id="bdMatDefaults"></div><button type="button" style="width:100%" id="bdMatSaveDefaults">سیٹنگز محفوظ کریں</button><p class="note" id="bdMatDefaultStatus" role="status"></p><h3>تمام سامان کا ریکارڈ</h3><button type="button" style="width:100%" id="bdMatNew">+ نیا سامان شامل کریں</button><label>سامان تلاش کریں<input id="bdMatSearch" placeholder="نام / کمپنی / قسم / دکاندار"></label><div id="bdMatList"></div></section>');
+ bdMenuHub('سامان اور مارکیٹ ریٹس','marketHome','<section class="bd-market"><details><summary>مینول حساب کی مستقل سیٹنگز</summary><p class="note">یہ پیمائش مینول ریٹ پر استعمال ہوگی۔ منتخب کمپنی کے ریٹ کی اپنی پیکنگ اور سائز برقرار رہیں گے۔</p><div class="bd-market-grid" id="bdMatDefaults"></div><button type="button" style="width:100%" id="bdMatSaveDefaults">سیٹنگز محفوظ کریں</button><p class="note" id="bdMatDefaultStatus" role="status"></p></details><h3>تمام سامان کا ریکارڈ</h3><button type="button" style="width:100%" id="bdMatNew">+ نیا سامان شامل کریں</button><button type="button" class="secondary" style="width:100%" onclick="bdImportOpen()">تصویر سے ریٹ شامل کریں</button><label>سامان کی قسم<select id="bdMatFilter"><option value="">تمام سامان</option></select></label><label>سامان تلاش کریں<input id="bdMatSearch" placeholder="نام / کمپنی / قسم / دکاندار"></label><div id="bdMatList"></div></section>');
  const defs=bdMatDefaults(),box=$('bdMatDefaults'),controls={};if(!db.business?.materialSpecsV1){defs.stud=num('dwStudLength')||3;defs.runner=num('dwRunnerLength')||3;}
  const screwInputs={ceilingScrews:'bdCeilingScrewsPerM2',wallScrews:'dwScrewsPerM2'};
  const labels={ceilingScrews:'سیلنگ مسمار فی م²',wallScrews:'دیوار مسمار فی م²',fastener:'فاسنر فی ڈبہ',masmar:'مسمار فی ڈبہ',jaser:'جسر (میٹر)',omega:'اومیگا (میٹر)',angle:'زاویہ (میٹر)',rod:'سیخ (میٹر)',boardLength:'بورڈ لمبائی (میٹر)',boardWidth:'بورڈ چوڑائی (میٹر)',stud:'اسٹڈ (میٹر)',runner:'رنر (میٹر)'};
@@ -4783,11 +4784,11 @@ function bdMatSettingsOpen(){
   $('dwStudLength').value=next.stud;$('dwRunnerLength').value=next.runner;$(screwInputs.ceilingScrews).value=ceilingScrews;$(screwInputs.wallScrews).value=wallScrews;calc();saveCalcState();bdCatQuickRefresh();$('bdMatDefaultStatus').textContent='✓ سیٹنگز محفوظ ہوگئیں۔';
  };
  $('bdMatNew').onclick=()=>bdMatRecordEdit(null);
- $('bdMatSearch').oninput=bdMatSettingsList;bdMatSettingsList();
+ for(const [key,g] of Object.entries(bdMarketGroups))if(g[2].length)$('bdMatFilter').add(new Option(g[0],key));$('bdMatFilter').onchange=bdMatSettingsList;$('bdMatSearch').oninput=bdMatSettingsList;bdMatSettingsList();
 }
 function bdMatSettingsList(){
  const box=$('bdMatList');if(!box)return;const query=$('bdMatSearch').value.trim().toLowerCase();box.replaceChildren();
- const records=bdCatData().filter(bdCatValid).filter(x=>[bdCatNames(x.kind),bdCatLabel(x)].join(' ').toLowerCase().includes(query));
+ const group=$('bdMatFilter')?.value;const records=bdCatData().filter(bdCatValid).filter(x=>!group||bdMarketGroups[group]?.[2].includes(x.kind)).filter(x=>[bdCatNames(x.kind),bdCatLabel(x)].join(' ').toLowerCase().includes(query));
  if(!records.length){box.append(bdMarketNode('p','کوئی سامان نہیں ملا۔ نیا سامان شامل کریں۔','note'));return;}
  for(const x of records){
   const row=bdMarketNode('div',undefined,'bd-market-record'),edit=bdMarketNode('button','تفصیل / پیکنگ / ریٹ تبدیل کریں','secondary');edit.type='button';edit.onclick=()=>bdMatRecordEdit(x.id);
@@ -5393,7 +5394,7 @@ function bdCatQuickInstall(mode){
  }
  root.append(table);
  action('تمام سامان منتخب کریں',()=>bdCatOpen(mode));action('اضافی سامان +',()=>bdExtraOpen(mode),'secondary');
- action('مارکیٹ ریٹس',()=>bdMarketHub(),'secondary');action('سامان کی سیٹنگز',()=>bdMatSettingsOpen(),'secondary');
+
  action('مینول قیمتیں',()=>{
   const m=mode==='combined'?'ceiling':mode;showPage(m==='wall'?'wallPage':'ceilingPage');
   const box=$('bdCatQuick_'+m),detail=document.querySelector('#'+(m==='wall'?'wallPage':'ceilingPage')+' .bd-cat-manual');
