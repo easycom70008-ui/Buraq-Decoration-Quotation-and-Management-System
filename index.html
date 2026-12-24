@@ -2872,6 +2872,24 @@ start();updateButtons();
 #bdPTstock .bd-bulk-remain td:not(:first-child){text-align:center;direction:ltr}
 #bdPTstock .bd-bulk-number{direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
 #bdPTstock .bd-bulk-table input:invalid{border-color:#dc2626}
+/* Compact project stock controls only */
+#bdProjectTools #bdPTstock .bd-bulk-panel{padding:5px!important}
+#bdProjectTools #bdPTstock .bd-bulk-table th,#bdProjectTools #bdPTstock .bd-bulk-table td{padding:2px!important;font-size:11px!important;line-height:1.35!important;text-align:center}
+#bdProjectTools #bdPTstock .bd-bulk-table td:first-child{text-align:right}
+#bdProjectTools #bdPTstock .bd-bulk-table select,#bdProjectTools #bdPTstock .bd-bulk-table input:not([type=checkbox]){display:block;appearance:auto;background:#fff!important;color:#164e3b!important;border:1px solid #b8cfc2!important;border-radius:5px!important;box-shadow:none!important;height:32px!important;min-height:32px!important;max-height:32px!important;font-size:12px!important;padding:2px!important;margin:0!important;width:100%!important;min-width:0!important;line-height:normal!important}
+#bdProjectTools #bdPTstock [hidden]{display:none!important}
+#bdProjectTools #bdPTstock .bd-bulk-small:empty{display:none!important}
+#bdProjectTools #bdPTstock .bd-bulk-delete{height:30px!important;min-height:30px!important;padding:0!important;margin:0!important}
+#bdProjectTools #bdPTstock .bd-bulk-save,#bdProjectTools #bdPTstock .bd-bulk-actions button{height:36px!important;min-height:36px!important;padding:4px 8px!important;font-size:13px!important;border-radius:7px!important;box-shadow:none!important}
+#bdProjectTools #bdPTstock .bd-bulk-head input{height:34px!important;min-height:34px!important;font-size:12px!important;padding:3px!important;margin:0!important}
+#bdProjectTools #bdPTstock #bdBulkDateText{font-size:12px!important;white-space:nowrap;text-align:center}
+#bdProjectTools #bdPTstock #bdBulkStatus:empty{display:none!important}
+#bdProjectTools #bdPTstock .bd-bulk-remain th:nth-child(1){width:32%}
+#bdProjectTools #bdPTstock .bd-bulk-remain th:nth-child(2){width:17%}
+#bdProjectTools #bdPTstock .bd-bulk-remain th:nth-child(3){width:17%}
+#bdProjectTools #bdPTstock .bd-bulk-remain th:nth-child(4){width:18%}
+#bdProjectTools #bdPTstock .bd-bulk-remain th:nth-child(5){width:16%}
+
 </style>
 <dialog id="bdProjectTools" dir="rtl" aria-labelledby="bdPTHeading">
 <div class="bd-pt-header"><h2 id="bdPTHeading" style="margin:0">پروجیکٹ کا مکمل حساب</h2><button autofocus type="button" class="secondary" onclick="this.closest('dialog').close()">بند</button></div>
@@ -3094,7 +3112,7 @@ function bdBulkReset(){$('bdBulkBuyRows').dataset.project=$('bdPTProject').value
 function bdBulkProjectChange(){const box=$('bdBulkBuyRows');if([...box.querySelectorAll('tr')].some(r=>r.querySelector('[data-b="qty"]').value)&&!confirm('غیر محفوظ خریداری ہٹا کر دوسرا پروجیکٹ کھولیں؟')){$('bdPTProject').value=box.dataset.project;return false;}bdBulkReset();return true;}
 function bdBulkCatalogName(x){return (bdCatMetal(x.kind)?bdCatNames(x.kind):x.type||bdCatNames(x.kind))+' — '+bdCatLabel(x);}
 function bdBulkAdd(){
- const tr=document.createElement('tr');tr.innerHTML='<td><select data-b="pick" aria-label="سامان"><option value="">منتخب کریں</option><option value="manual">مینول سامان</option></select><input data-b="name" placeholder="نام" aria-label="مینول سامان" hidden><select data-b="unit" aria-label="یونٹ" hidden><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option><option>لیٹر</option></select><span data-b="spec" class="bd-bulk-small"></span><details data-b="options" class="bd-bulk-options" hidden><summary>پیکنگ</summary><label>فی ڈبہ عدد<input data-b="pack" type="number" min="1" step="1" value="1"></label><label>تعداد<select data-b="mode"><option value="mixed">ڈبے + کھلے پیس</option><option value="boxes">صرف مکمل ڈبے</option><option value="units">ڈبوں کی تعداد</option></select></label><label>کھلا پیس ریٹ<input data-b="loose" type="number" min="0" step="any" placeholder="خودکار"></label></details></td><td><input data-b="qty" type="number" min="0.000001" step="any" inputmode="decimal" aria-label="تعداد"><span data-b="qtyHint" class="bd-bulk-small"></span></td><td><input data-b="rate" type="number" min="0" step="any" inputmode="decimal" aria-label="ریٹ"><span data-b="rateHint" class="bd-bulk-small"></span></td><td data-b="total" class="bd-bulk-number">—</td><td><button type="button" data-b="remove" class="bd-bulk-delete" aria-label="قطار ہٹائیں">×</button></td>';
+ const tr=document.createElement('tr');tr.innerHTML='<td><select data-b="pick" aria-label="سامان"><option value="">سامان چنیں</option><option value="manual">مینول سامان</option></select><input data-b="name" placeholder="نام" aria-label="مینول سامان" hidden><select data-b="unit" aria-label="یونٹ" hidden><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option><option>لیٹر</option></select><span data-b="spec" class="bd-bulk-small"></span><details data-b="options" class="bd-bulk-options" hidden><summary>پیکنگ</summary><label>فی ڈبہ عدد<input data-b="pack" type="number" min="1" step="1" value="1"></label><label>تعداد<select data-b="mode"><option value="mixed">ڈبے + کھلے پیس</option><option value="boxes">صرف مکمل ڈبے</option><option value="units">ڈبوں کی تعداد</option></select></label><label>کھلا پیس ریٹ<input data-b="loose" type="number" min="0" step="any" placeholder="خودکار"></label></details></td><td><input data-b="qty" type="number" min="0.000001" step="any" inputmode="decimal" aria-label="تعداد"><span data-b="qtyHint" class="bd-bulk-small"></span></td><td><input data-b="rate" type="number" min="0" step="any" inputmode="decimal" aria-label="ریٹ"><span data-b="rateHint" class="bd-bulk-small"></span></td><td data-b="total" class="bd-bulk-number">—</td><td><button type="button" data-b="remove" class="bd-bulk-delete" aria-label="قطار ہٹائیں">×</button></td>';
  const f=k=>tr.querySelector('[data-b="'+k+'"]');
  for(const x of bdCatData().filter(bdCatValid).sort((a,b)=>bdBulkCatalogName(a).localeCompare(bdBulkCatalogName(b))))f('pick').add(new Option(bdBulkCatalogName(x)+' · '+bdBulkMoney(x.rate),x.id));
  f('pick').onchange=()=>{
@@ -3161,7 +3179,7 @@ function bdBulkLink(){
 function bdBulkRenderRemaining(local,key,t){
  const out=$('bdPTStockRows');out.replaceChildren();$('bdBulkRemainSave').disabled=!local.some(x=>(x.balances.get(key)||0)>0);
  if(!local.length){out.textContent='ابھی کوئی منسلک سامان نہیں۔';return;}
- const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>دستیاب</th><th>باقی</th><th>استعمال</th><th>باقی ریال</th></tr></thead><tbody></tbody>';const body=table.tBodies[0];
+ const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل مقدار</th><th>باقی</th><th>استعمال</th><th>باقی ریال</th></tr></thead><tbody></tbody>';const body=table.tBodies[0];
  for(const x of local){const l=x.lot,available=x.balances.get(key)||0,used=x.used.get(key)||0,tr=body.insertRow();tr.dataset.lot=l.id;tr.dataset.available=available;
   const item=tr.insertCell();item.textContent=l.item;const sub=document.createElement('span');sub.className='bd-bulk-small';sub.textContent=l.unit+' · '+l.date+' · '+l.vendor;item.append(sub);
   if(String(l.project)===key&&!t.moves.some(m=>m.lot===l.id)){const b=bdPTAction('حذف',()=>bdPTRemoveLot(l.id));b.style.cssText='font-size:10px;padding:2px;margin:2px;color:#b91c1c';item.append(b);}
