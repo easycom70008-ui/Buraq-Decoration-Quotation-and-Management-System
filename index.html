@@ -2933,7 +2933,7 @@ start();updateButtons();
 <p id="bdBulkStatus" role="status" class="note"></p>
 <details><summary>پہلے درج خریداری منسلک کریں</summary><select id="bdPTExisting"></select><label>یونٹ (اگر پہلے درج نہیں)</label><select id="bdPTUnit"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option></select><button type="button" onclick="bdBulkLink()">صرف اسٹاک سے منسلک کریں</button></details>
 </div>
-<div id="bdBulkRemainPanel" class="bd-bulk-panel" style="display:none"><h3>سامان کا رجسٹر — خرید، استعمال اور باقی</h3><label for="bdBulkStockProject">پروجیکٹ</label><select id="bdBulkStockProject" onchange="$('bdPTProject').value=this.value;$('bdPTProject').dispatchEvent(new Event('change'));this.value=$('bdPTProject').value"></select><details id="bdDirectRemain"><summary style="font-weight:bold;color:#08743a;padding:10px 0">＋ صرف وہ پرانا اسٹاک جس کی خرید درج نہیں</summary><label>سامان کا نام<input id="bdDirectRemainItem" placeholder="مثلاً جبسم بورڈ"></label><div class="grid"><label>باقی تعداد<input id="bdDirectRemainQty" type="number" min="0.000001" step="any" inputmode="decimal"></label><label>یونٹ<select id="bdDirectRemainUnit"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option></select></label></div><button type="button" onclick="bdDirectRemainSave()">بچا ہوا سامان محفوظ کریں</button><p class="note">یہ صرف اسٹاک کا اندراج ہے، نئی خریداری یا خرچ نہیں۔ پہلے سے درج سامان کے لیے نیچے باقی تعداد درست کریں۔</p></details><div id="bdPTStockRows"></div><button type="button" id="bdBulkRemainSave" class="bd-bulk-save" onclick="bdBulkSaveRemaining()">باقی تعداد محفوظ کریں</button><p class="note">محفوظ خریداری خود ظاہر ہوتی ہے۔ اسی قطار میں باقی تعداد بدلیں؛ استعمال خود حساب ہوگا۔ پہلے سے محفوظ سامان دوبارہ درج نہ کریں۔</p></div>
+<div id="bdBulkRemainPanel" class="bd-bulk-panel" style="display:none"><h3>سامان کا رجسٹر — خرید، استعمال اور باقی</h3><label for="bdBulkStockProject">پروجیکٹ</label><select id="bdBulkStockProject" onchange="$('bdPTProject').value=this.value;$('bdPTProject').dispatchEvent(new Event('change'));this.value=$('bdPTProject').value"></select><details id="bdDirectRemain"><summary style="font-weight:bold;color:#08743a;padding:10px 0">＋ صرف وہ پرانا اسٹاک جس کی خرید درج نہیں</summary><div id="bdDirectRemainRows"><div class="bd-rem-row" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:4px;align-items:center;margin:5px 0"><input data-rem="item" aria-label="سامان کا نام" placeholder="سامان"><input data-rem="qty" aria-label="باقی تعداد" placeholder="باقی" type="number" min="0.000001" step="any" inputmode="decimal"><select data-rem="unit" aria-label="یونٹ"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option></select><button type="button" class="secondary" style="padding:4px" onclick="bdDirectRemainRemove(this)">×</button></div></div><button type="button" class="secondary" onclick="bdDirectRemainAdd()">＋ مزید سامان</button><button type="button" onclick="bdDirectRemainSave()">تمام بچا ہوا سامان محفوظ کریں</button><p class="note">یہ صرف اسٹاک کا اندراج ہے، نئی خریداری یا خرچ نہیں۔ پہلے سے درج سامان کے لیے نیچے باقی تعداد درست کریں۔</p></details><div id="bdPTStockRows"></div><button type="button" id="bdBulkRemainSave" class="bd-bulk-save" onclick="bdBulkSaveRemaining()">باقی تعداد محفوظ کریں</button><p class="note">محفوظ خریداری خود ظاہر ہوتی ہے۔ اسی قطار میں باقی تعداد بدلیں؛ استعمال خود حساب ہوگا۔ پہلے سے محفوظ سامان دوبارہ درج نہ کریں۔</p></div>
 <details><summary>دوسرے پروجیکٹ میں منتقلی / ریکارڈ</summary><label>سامان / خریداری</label><select id="bdPTLot"></select><div class="grid"><div><label>مقدار</label><input id="bdPTMoveQty" type="number" min="0" step="any"></div><div><label>عمل</label><select id="bdPTMoveKind" onchange="bdPTMoveFields()"><option value="transfer">دوسرے پروجیکٹ کو منتقل</option></select></div></div><div id="bdPTTargetBox" hidden><label>وصول کرنے والا پروجیکٹ</label><select id="bdPTTarget"></select></div><button onclick="bdPTMove()">محفوظ کریں</button><div id="bdPTMoveRows"></div></details>
 </section>
 <section id="bdPTextra" hidden><div class="summary" id="bdPTFinal" aria-live="polite"></div>
@@ -3212,13 +3212,25 @@ function bdBulkLink(){
  const lot={id:id(),entryId:x.id,createdEntry:false,project:p.id,item:x.item,unit:x.unit||bdPTVal('Unit'),vendor:x.name,qty:Number(x.qty),rate:Number(x.rate),date:x.date,...(x.packing?{packing:x.packing}:{}),...(x.catalogId?{catalogId:x.catalogId}:{})};
  if(bdPTCommit({...t,lots:[...t.lots,lot]}))$('bdBulkStatus').textContent='پرانا بل دوبارہ خرچ میں شامل کیے بغیر منسلک ہوگیا۔';
 }
+function bdDirectRemainAdd(){
+ const box=$('bdDirectRemainRows'),row=box.firstElementChild.cloneNode(true);
+ row.querySelectorAll('input').forEach(e=>e.value='');row.querySelector('select').selectedIndex=0;box.append(row);
+}
+function bdDirectRemainRemove(btn){
+ const row=btn.closest('.bd-rem-row'),box=$('bdDirectRemainRows');
+ if(box.children.length>1)row.remove();else row.querySelectorAll('input').forEach(e=>e.value='');
+}
 function bdDirectRemainSave(){
- const p=bdPTProject(),item=$('bdDirectRemainItem').value.trim(),raw=$('bdDirectRemainQty').value,qty=Number(raw),unit=$('bdDirectRemainUnit').value,t=bdPTData();
- if(!p||!item||!raw||!Number.isFinite(qty)||qty<=0){alert('پروجیکٹ، سامان کا نام اور درست باقی تعداد درج کریں۔');return;}
- const key=String(p.id);
- if([...bdPTInventory(t).values()].some(x=>x.balances.has(key)&&bdPTKey(x.lot.item)===bdPTKey(item)&&x.lot.unit===unit)&&!confirm('یہ سامان پہلے سے درج ہے۔ کیا یہ الگ اضافی بچا ہوا سامان ہے؟'))return;
- const lot={id:id(),entryId:'',createdEntry:false,openingStock:true,project:p.id,item,unit,vendor:'بچا ہوا سامان',qty,rate:0,date:todaySaudi()};
- if(bdPTCommit({...t,lots:[...t.lots,lot]})){ $('bdDirectRemainItem').value='';$('bdDirectRemainQty').value='';$('bdDirectRemain').open=false;alert('بچا ہوا سامان محفوظ ہوگیا۔');}
+ const p=bdPTProject(),t=bdPTData(),box=$('bdDirectRemainRows');
+ const rows=[...box.children].map(row=>({item:row.querySelector('[data-rem=item]').value.trim(),raw:row.querySelector('[data-rem=qty]').value,unit:row.querySelector('[data-rem=unit]').value})).filter(r=>r.item||r.raw);
+ if(!p||!rows.length||rows.some(r=>!r.item||!r.raw||!Number.isFinite(Number(r.raw))||Number(r.raw)<=0)){alert('پروجیکٹ اور تمام قطاروں میں درست سامان اور باقی تعداد درج کریں۔');return;}
+ const key=String(p.id),lots=[...t.lots],seen=new Set([...bdPTInventory(t).values()].filter(x=>x.balances.has(key)).map(x=>JSON.stringify([bdPTKey(x.lot.item),x.lot.unit])));
+ for(const r of rows){
+ const k=JSON.stringify([bdPTKey(r.item),r.unit]);
+ if(seen.has(k)&&!confirm(r.item+' پہلے سے درج ہے۔ کیا یہ الگ اضافی بچا ہوا سامان ہے؟'))return;
+ seen.add(k);lots.push({id:id(),entryId:'',createdEntry:false,openingStock:true,project:p.id,item:r.item,unit:r.unit,vendor:'بچا ہوا سامان',qty:Number(r.raw),rate:0,date:todaySaudi()});
+ }
+ if(bdPTCommit({...t,lots})){while(box.children.length>1)box.lastElementChild.remove();box.querySelectorAll('input').forEach(e=>e.value='');box.querySelector('select').selectedIndex=0;$('bdDirectRemain').open=false;alert(rows.length+' سامان محفوظ ہوگئے۔');}
 }
 function bdBulkLinkRemaining(uid){
  const p=bdPTProject(),t=bdPTData(),key=String(p?.id),inv=bdPTInventory(t),src=inv.get(uid);
