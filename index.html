@@ -3241,13 +3241,23 @@ function bdBulkPendingLots(t,key){
  const linked=new Set(t.lots.map(l=>l.entryId));
  return bdCostDistinct(db.business?.entries||[]).filter(e=>String(e.project)===key&&e.kind==='purchase'&&bdIncludedCost(e)&&!bdIsManualBill(e)&&!linked.has(e.id)&&e.item&&e.unit&&e.name&&e.date&&Number(e.qty)>0&&Number.isFinite(Number(e.qty))&&Number.isFinite(Number(e.rate))&&Number(e.rate)>=0&&Math.abs(Number(e.amount)-Number(e.qty)*Number(e.rate))<=.02).map(e=>({id:'pending:'+e.id,entryId:e.id,createdEntry:false,project:e.project,item:e.item,unit:e.unit,vendor:e.name,qty:Number(e.qty),rate:Number(e.rate),date:e.date,...(e.packing?{packing:e.packing}:{}),...(e.catalogId?{catalogId:e.catalogId}:{})}));
 }
+function bdBulkRemainingMatch(open,lot){
+ const norm=v=>bdPTKey(v).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ہ');
+ const family=v=>{const n=norm(v);if(/(?:^|[\s—])جسر(?:$|[\s(/])/.test(n))return 'jaser';if(/(?:^|[\s—])اوم[یي]گا(?:$|[\s(/])/.test(n))return 'omega';if(/فاسنر|فاسٹنر|فاستنر|پاسنر/.test(n))return 'fastener';return '';};
+ const name=norm(open.item),other=norm(lot.item),f=family(name);
+ const generic=['جسر','اومیگا','فاسنر','فاسٹنر','فاستنر','پاسنر'].includes(name);
+ if(name!==other&&!(generic&&f&&f===family(other)))return null;
+ if(open.unit===lot.unit)return Number(open.qty);
+ if(['ڈبہ','ڈبے'].includes(open.unit)&&lot.unit==='عدد'&&Number(lot.packing?.packSize)>1)return Number(open.qty)*Number(lot.packing.packSize);
+ return null;
+}
 function bdBulkPreviewInventory(t,key){
  const pending=bdBulkPendingLots(t,key),lots=[...t.lots,...pending],moves=[...t.moves],remove=new Set();
  const inv=bdPTInventory({...t,lots,moves});
  for(const l of t.lots.filter(l=>l.openingStock&&String(l.project)===key&&!t.moves.some(m=>m.lot===l.id))){
- const q=Number(l.qty),matches=[...inv.values()].filter(x=>!x.lot.openingStock&&String(x.lot.project)===key&&bdPTKey(x.lot.item)===bdPTKey(l.item)&&x.lot.unit===l.unit&&!t.moves.some(m=>m.lot===x.lot.id)&&Number(x.lot.qty)>=q&&(!x.lot.packing||Number.isSafeInteger(q)));
+ const matches=[...inv.values()].filter(x=>{const q=bdBulkRemainingMatch(l,x.lot);return !x.lot.openingStock&&String(x.lot.project)===key&&q!==null&&q>0&&!t.moves.some(m=>m.lot===x.lot.id)&&Number(x.lot.qty)>=q&&(!x.lot.packing||Number.isSafeInteger(q));});
  if(matches.length!==1||t.lots.filter(y=>y.openingStock&&String(y.project)===key&&bdPTKey(y.item)===bdPTKey(l.item)&&y.unit===l.unit).length!==1)continue;
- const target=matches[0].lot;remove.add(l.id);if(target.qty>q)moves.push({id:'preview:'+l.id,lot:target.id,kind:'use',from:key,to:'',qty:target.qty-q,date:todaySaudi()});
+ const target=matches[0].lot,q=bdBulkRemainingMatch(l,target);if(t.lots.filter(y=>y.openingStock&&String(y.project)===key&&bdBulkRemainingMatch(y,target)!==null).length!==1)continue;remove.add(l.id);if(target.qty>q)moves.push({id:'preview:'+l.id,lot:target.id,kind:'use',from:key,to:'',qty:target.qty-q,date:todaySaudi()});
  }
  return {...t,lots:lots.filter(l=>!remove.has(l.id)),moves};
 }
