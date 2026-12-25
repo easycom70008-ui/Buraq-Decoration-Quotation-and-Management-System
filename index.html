@@ -2922,7 +2922,8 @@ start();updateButtons();
 </form></div><details id="bdPTCostDetails"><summary>سامان کے خرچے کی تفصیل / درستگی</summary><p class="note">اصل کوٹیشن آمدنی ہے۔ یہاں ہر خرچ کا ذریعہ دیکھیں۔ صرف غلط یا ڈپلیکیٹ ریکارڈ کو الگ کریں؛ اصل ریکارڈ محفوظ رہے گا اور دوبارہ شامل کیا جا سکے گا۔</p><div id="bdPTCostRows"></div></details><details><summary>غیر منسلک مزدوری درج کریں</summary><p class="note">صرف وہ مزدوری درج کریں جو پہلے پروجیکٹ کی حاضری میں شامل نہیں ہے۔</p><div class="grid"><div><label>رقم (ریال)</label><input id="bdPTLabor" type="number" min="0" step=".01"></div><div><label>تفصیل</label><input id="bdPTLaborNote"></div></div><button onclick="bdPTAddLabor()">محفوظ کریں</button><div id="bdPTLaborRows"></div></details></section>
 <section id="bdPTstock" hidden>
 <div class="bd-bulk-panel">
-<h3>سامان کی خریداری</h3>
+<h3>نیا سامان درج کریں</h3>
+<div class="bd-bulk-actions"><button type="button" class="secondary" onclick="$('bdProjectTools').close();bdBillOpen()">مینول / تصویری بل</button><button type="button" class="secondary" onclick="$('bdProjectTools').close();bdSimpleVoice('purchase')">آواز سے خریداری</button></div>
 <div class="bd-bulk-head"><label>دکان<input id="bdPTVendor" placeholder="دکان کا نام"></label><label>تاریخ<input id="bdPTStockDate" type="date" onchange="bdBulkDate()"><span id="bdBulkDateText" class="bd-bulk-small" dir="ltr"></span></label></div>
 <table class="bd-bulk-table bd-bulk-buy"><thead><tr><th>سامان</th><th>تعداد</th><th>ریٹ</th><th>کل</th><th aria-label="ہٹائیں"></th></tr></thead><tbody id="bdBulkBuyRows"></tbody></table>
 <div class="bd-bulk-actions"><button type="button" class="secondary" onclick="bdBulkAdd()">+ سامان</button><b>کل: <span id="bdBulkTotal" dir="ltr">0</span> ریال</b></div>
@@ -2930,7 +2931,7 @@ start();updateButtons();
 <p id="bdBulkStatus" role="status" class="note"></p>
 <details><summary>پہلے درج خریداری منسلک کریں</summary><select id="bdPTExisting"></select><label>یونٹ (اگر پہلے درج نہیں)</label><select id="bdPTUnit"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option></select><button type="button" onclick="bdBulkLink()">صرف اسٹاک سے منسلک کریں</button></details>
 </div>
-<div class="bd-bulk-panel"><h3>بچا ہوا سامان</h3><label for="bdBulkStockProject">پروجیکٹ</label><select id="bdBulkStockProject" onchange="$('bdPTProject').value=this.value;$('bdPTProject').dispatchEvent(new Event('change'));this.value=$('bdPTProject').value"></select><div id="bdPTStockRows"></div><button type="button" id="bdBulkRemainSave" class="bd-bulk-save" onclick="bdBulkSaveRemaining()">باقی تعداد محفوظ کریں</button><p class="note">باقی تعداد درج کریں؛ استعمال خود حساب ہوگا۔</p></div>
+<div class="bd-bulk-panel"><h3>سامان کا رجسٹر — خرید، استعمال اور باقی</h3><label for="bdBulkStockProject">پروجیکٹ</label><select id="bdBulkStockProject" onchange="$('bdPTProject').value=this.value;$('bdPTProject').dispatchEvent(new Event('change'));this.value=$('bdPTProject').value"></select><div id="bdPTStockRows"></div><button type="button" id="bdBulkRemainSave" class="bd-bulk-save" onclick="bdBulkSaveRemaining()">باقی تعداد محفوظ کریں</button><p class="note">باقی تعداد درج کریں؛ استعمال خود حساب ہوگا۔</p></div>
 <details><summary>دوسرے پروجیکٹ میں منتقلی / ریکارڈ</summary><label>سامان / خریداری</label><select id="bdPTLot"></select><div class="grid"><div><label>مقدار</label><input id="bdPTMoveQty" type="number" min="0" step="any"></div><div><label>عمل</label><select id="bdPTMoveKind" onchange="bdPTMoveFields()"><option value="transfer">دوسرے پروجیکٹ کو منتقل</option></select></div></div><div id="bdPTTargetBox" hidden><label>وصول کرنے والا پروجیکٹ</label><select id="bdPTTarget"></select></div><button onclick="bdPTMove()">محفوظ کریں</button><div id="bdPTMoveRows"></div></details>
 </section>
 <section id="bdPTextra" hidden><div class="summary" id="bdPTFinal" aria-live="polite"></div>
@@ -5596,7 +5597,7 @@ function bdSimpleGroup(group){
   quotation:['کوٹیشن',[
    ['سیلنگ',"bdMenuRoute('ceiling')"],['دیوار',"bdMenuRoute('wall')"],['مشترکہ کوٹیشن',"bdMenuRoute('quote')"],['محفوظ کوٹیشن / نمبر والی کوٹیشن','bdSimpleQuoteSaved()'],['محفوظ ٹھیکہ ریٹ',"bdMenuRoute('safe')"],['کم از کم فائدہ مند رقبہ',"bdMenuRoute('area')"]]],
   materials:['سامان اور مارکیٹ ریٹس',[
-   ['مارکیٹ ریٹس، تمام اقسام اور سیٹنگز','bdMarketHub()'],['سامان کی خریداری اور بل','bdSimplePurchaseHub()'],['اسٹاک، استعمال اور منتقلی',"bdSimplePT('stock')"],['دکانوں کے پرانے ریٹس / موازنہ',"bdSimplePT('prices')"]]],
+   ['مارکیٹ ریٹس، تمام اقسام اور سیٹنگز','bdMarketHub()'],['سامان کا رجسٹر',"bdSimplePT('stock')"],['دکانوں کے پرانے ریٹس / موازنہ',"bdSimplePT('prices')"]]],
   accounts:['آمدنی اور اخراجات',[
    ['روزانہ اخراجات',"bdMenuRoute('expenses')"],['گاڑی کے چکر',"bdMenuRoute('vehicle')"],['مالک سے وصولی',"bdMenuRoute('collection')"],['دکاندار کی ادائیگی / دیگر آمدنی و خرچ','bdSimpleBusiness()'],['اضافی کام / آخری بل',"bdSimplePT('extra')"],['غیر منسلک مزدوری',"bdSimplePT('labor')"],['آواز سے مالی اندراج',"bdSimpleVoice('finance')"]]],
   reports:['تمام رپورٹس',[
@@ -5609,7 +5610,7 @@ function bdSimpleGroup(group){
 }
 function bdSimpleBusiness(kind){bizOpen();const sel=$('bizKind');sel.value=kind||'expense';for(const o of sel.options)o.hidden=kind==='purchase'?o.value!=='purchase':o.value==='purchase';sel.disabled=kind==='purchase';bizFields();bdMenuIsolate('businessPage','bizKind');bdMenuFocus('bizKind');}
 function bdSimplePurchaseHub(){bdMenuHub('سامان کی خریداری اور بل','purchaseHub','<div class="bd-simple-list">'+[['اجتماعی سامان خریداری',"bdSimplePT('stock')"],['مینول / تصویری بل','bdBillOpen()'],['آواز سے سامان خریداری',"bdSimpleVoice('purchase')"]].map(([label,action])=>'<button type="button" class="bd-menu-list-button" onclick="'+esc(action)+'"><span>'+esc(label)+'</span><span>‹</span></button>').join('')+'</div><p class="note">ایک خریداری صرف ایک طریقے سے درج کریں؛ پرانی خریداری اسٹاک سے منسلک کی جا سکتی ہے۔</p>');}
-function bdSimplePT(tab,pid){bdPTOpen(pid);bdPTTab(tab==='labor'?'profit':tab);$('bdProjectTools').dataset.simpleTab=tab;if(tab==='labor'){$('bdPTLabor').closest('details').open=true;$('bdPTHeading').textContent='غیر منسلک مزدوری';}else $('bdPTHeading').textContent=({profit:'پروجیکٹ کا مکمل حساب',stock:'سامان، اسٹاک اور منتقلی',extra:'اضافی کام / آخری بل',prices:'دکانوں کے ریٹس'})[tab]||'پروجیکٹ کا مکمل حساب';}
+function bdSimplePT(tab,pid){bdPTOpen(pid);bdPTTab(tab==='labor'?'profit':tab);$('bdProjectTools').dataset.simpleTab=tab;if(tab==='labor'){$('bdPTLabor').closest('details').open=true;$('bdPTHeading').textContent='غیر منسلک مزدوری';}else $('bdPTHeading').textContent=({profit:'پروجیکٹ کا مکمل حساب',stock:'سامان کا رجسٹر',extra:'اضافی کام / آخری بل',prices:'دکانوں کے ریٹس'})[tab]||'پروجیکٹ کا مکمل حساب';}
 function bdSimpleReportDashboard(){bdLiveOpen();$('bdLiveDashboard').dataset.simpleMode='report';}
 function bdSimpleIndividual(kind){showPage('workersPage');$('attMonth').value=todaySaudi().slice(0,7);openIndividualCorrection(kind);bdMenuIsolate('workersPage','correctionPanel');}
 function bdSimplePaymentCorrection(){bdSimpleIndividual('payment');}
