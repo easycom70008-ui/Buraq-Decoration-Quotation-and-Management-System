@@ -2921,7 +2921,9 @@ start();updateButtons();
 <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="submit" style="flex:1">تخمینہ محفوظ کریں</button><button type="button" class="secondary" onclick="bdPTClearForecast()">تخمینہ ہٹائیں</button></div>
 </form></div><details id="bdPTCostDetails"><summary>سامان کے خرچے کی تفصیل / درستگی</summary><p class="note">اصل کوٹیشن آمدنی ہے۔ یہاں ہر خرچ کا ذریعہ دیکھیں۔ صرف غلط یا ڈپلیکیٹ ریکارڈ کو الگ کریں؛ اصل ریکارڈ محفوظ رہے گا اور دوبارہ شامل کیا جا سکے گا۔</p><div id="bdPTCostRows"></div></details><details><summary>غیر منسلک مزدوری درج کریں</summary><p class="note">صرف وہ مزدوری درج کریں جو پہلے پروجیکٹ کی حاضری میں شامل نہیں ہے۔</p><div class="grid"><div><label>رقم (ریال)</label><input id="bdPTLabor" type="number" min="0" step=".01"></div><div><label>تفصیل</label><input id="bdPTLaborNote"></div></div><button onclick="bdPTAddLabor()">محفوظ کریں</button><div id="bdPTLaborRows"></div></details></section>
 <section id="bdPTstock" hidden>
-<div class="bd-bulk-panel">
+<div style="display:grid;gap:6px;margin:6px 0"><button type="button" onclick="bdBulkView('buy')">＋ نیا سامان درج کریں</button><button type="button" onclick="bdBulkView('history')">محفوظ خریداری کا رجسٹر</button><button type="button" onclick="bdBulkView('remain')">بچا ہوا سامان</button></div>
+<div id="bdBulkHistoryPanel" class="bd-bulk-panel" style="display:none"><h3>محفوظ خریداری کا رجسٹر</h3><div id="bdBulkHistoryRows"></div></div>
+<div id="bdBulkBuyPanel" class="bd-bulk-panel" style="display:none">
 <h3>نیا سامان درج کریں</h3>
 <div class="bd-bulk-actions"><button type="button" class="secondary" onclick="$('bdProjectTools').close();bdBillOpen()">مینول / تصویری بل</button><button type="button" class="secondary" onclick="$('bdProjectTools').close();bdSimpleVoice('purchase')">آواز سے خریداری</button></div>
 <div class="bd-bulk-head"><label>دکان<input id="bdPTVendor" placeholder="دکان کا نام"></label><label>تاریخ<input id="bdPTStockDate" type="date" onchange="bdBulkDate()"><span id="bdBulkDateText" class="bd-bulk-small" dir="ltr"></span></label></div>
@@ -2931,7 +2933,7 @@ start();updateButtons();
 <p id="bdBulkStatus" role="status" class="note"></p>
 <details><summary>پہلے درج خریداری منسلک کریں</summary><select id="bdPTExisting"></select><label>یونٹ (اگر پہلے درج نہیں)</label><select id="bdPTUnit"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option></select><button type="button" onclick="bdBulkLink()">صرف اسٹاک سے منسلک کریں</button></details>
 </div>
-<div class="bd-bulk-panel"><h3>سامان کا رجسٹر — خرید، استعمال اور باقی</h3><label for="bdBulkStockProject">پروجیکٹ</label><select id="bdBulkStockProject" onchange="$('bdPTProject').value=this.value;$('bdPTProject').dispatchEvent(new Event('change'));this.value=$('bdPTProject').value"></select><details id="bdDirectRemain"><summary style="font-weight:bold;color:#08743a;padding:10px 0">＋ بچا ہوا سامان درج کریں</summary><label>سامان کا نام<input id="bdDirectRemainItem" placeholder="مثلاً جبسم بورڈ"></label><div class="grid"><label>باقی تعداد<input id="bdDirectRemainQty" type="number" min="0.000001" step="any" inputmode="decimal"></label><label>یونٹ<select id="bdDirectRemainUnit"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option></select></label></div><button type="button" onclick="bdDirectRemainSave()">بچا ہوا سامان محفوظ کریں</button><p class="note">یہ صرف اسٹاک کا اندراج ہے، نئی خریداری یا خرچ نہیں۔ پہلے سے درج سامان کے لیے نیچے باقی تعداد درست کریں۔</p></details><div id="bdPTStockRows"></div><button type="button" id="bdBulkRemainSave" class="bd-bulk-save" onclick="bdBulkSaveRemaining()">باقی تعداد محفوظ کریں</button><p class="note">باقی تعداد درج کریں؛ استعمال خود حساب ہوگا۔</p></div>
+<div id="bdBulkRemainPanel" class="bd-bulk-panel" style="display:none"><h3>سامان کا رجسٹر — خرید، استعمال اور باقی</h3><label for="bdBulkStockProject">پروجیکٹ</label><select id="bdBulkStockProject" onchange="$('bdPTProject').value=this.value;$('bdPTProject').dispatchEvent(new Event('change'));this.value=$('bdPTProject').value"></select><details id="bdDirectRemain"><summary style="font-weight:bold;color:#08743a;padding:10px 0">＋ بچا ہوا سامان درج کریں</summary><label>سامان کا نام<input id="bdDirectRemainItem" placeholder="مثلاً جبسم بورڈ"></label><div class="grid"><label>باقی تعداد<input id="bdDirectRemainQty" type="number" min="0.000001" step="any" inputmode="decimal"></label><label>یونٹ<select id="bdDirectRemainUnit"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option></select></label></div><button type="button" onclick="bdDirectRemainSave()">بچا ہوا سامان محفوظ کریں</button><p class="note">یہ صرف اسٹاک کا اندراج ہے، نئی خریداری یا خرچ نہیں۔ پہلے سے درج سامان کے لیے نیچے باقی تعداد درست کریں۔</p></details><div id="bdPTStockRows"></div><button type="button" id="bdBulkRemainSave" class="bd-bulk-save" onclick="bdBulkSaveRemaining()">باقی تعداد محفوظ کریں</button><p class="note">باقی تعداد درج کریں؛ استعمال خود حساب ہوگا۔</p></div>
 <details><summary>دوسرے پروجیکٹ میں منتقلی / ریکارڈ</summary><label>سامان / خریداری</label><select id="bdPTLot"></select><div class="grid"><div><label>مقدار</label><input id="bdPTMoveQty" type="number" min="0" step="any"></div><div><label>عمل</label><select id="bdPTMoveKind" onchange="bdPTMoveFields()"><option value="transfer">دوسرے پروجیکٹ کو منتقل</option></select></div></div><div id="bdPTTargetBox" hidden><label>وصول کرنے والا پروجیکٹ</label><select id="bdPTTarget"></select></div><button onclick="bdPTMove()">محفوظ کریں</button><div id="bdPTMoveRows"></div></details>
 </section>
 <section id="bdPTextra" hidden><div class="summary" id="bdPTFinal" aria-live="polite"></div>
@@ -3070,7 +3072,23 @@ function bdPTCostRender(p,t,entries,stock,v){
  add('اسٹاک میں استعمال شدہ سامان کا مجموعہ',v.used);
  for(const x of bdPTInventory(t).values()){const qty=x.used.get(String(p.id))||0;if(qty>0)add('استعمال | '+x.lot.item+' — '+fmt(qty)+' '+x.lot.unit,qty*bdPTNum(x.lot.rate));}
 }
+function bdBulkView(mode){
+ for(const [k,n] of [['buy','Buy'],['history','History'],['remain','Remain']])$('bdBulk'+n+'Panel').style.display=k===mode?'':'none';
+ bdBulkHistoryRender();
+}
+function bdBulkHistoryRender(){
+ const out=$('bdBulkHistoryRows');if(!out)return;out.replaceChildren();const p=bdPTProject();if(!p){out.textContent='پروجیکٹ منتخب کریں۔';return;}
+ const key=String(p.id),t=bdPTData(),rows=bdCostDistinct(db.business?.entries||[]).filter(e=>String(e.project)===key&&e.kind==='purchase').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(!rows.length){out.textContent='اس پروجیکٹ کی محفوظ خریداری نہیں ملی۔';return;}
+ const table=document.createElement('table');table.className='bd-bulk-table';table.innerHTML='<thead><tr><th>سامان / دکان / تاریخ</th><th>تعداد</th><th>ریٹ</th><th>کل</th></tr></thead><tbody></tbody>';
+ for(const e of rows){const tr=table.tBodies[0].insertRow(),cell=tr.insertCell();cell.textContent=e.item||'بل';const sub=document.createElement('span');sub.className='bd-bulk-small';sub.textContent=[e.name,e.date,e.unit].filter(Boolean).join(' · ');cell.append(sub);
+ const lot=t.lots.find(l=>l.entryId===e.id);if(lot){const edit=bdPTAction('✎',()=>bdBulkCorrectLot(lot.id));edit.setAttribute('aria-label','کوریکشن');cell.append(edit);}
+ for(const v of [e.qty,e.rate,e.amount]){const td=tr.insertCell();td.textContent=v==null?'—':bdBulkText(v);td.style.whiteSpace='nowrap';}
+ }
+ out.append(table);const total=document.createElement('p');total.textContent='کل محفوظ خریداری: '+bdBulkMoney(rows.filter(bdIncludedCost).reduce((n,e)=>n+bdPTNum(e.amount),0))+' ریال';out.append(total);
+}
 function bdPTRender(){
+ bdBulkHistoryRender();
  const p=bdPTProject(),t=bdPTData(),entries=db.business?.entries||[],key=p?String(p.id):'',same=x=>String(x.project)===key;
  bdPTSelect($('bdBulkStockProject'),Array.from($('bdPTProject').options).filter(o=>o.value).map(o=>[o.value,o.textContent]),'پروجیکٹ منتخب کریں');$('bdBulkStockProject').value=key;
  bdPTSelect($('bdPTTarget'),db.projects.filter(x=>String(x.id)!==key).map(x=>[x.id,x.site]),'پروجیکٹ منتخب کریں');bdPTMoveFields();bdPTPrices();
