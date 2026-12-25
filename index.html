@@ -3201,13 +3201,31 @@ function bdDirectRemainSave(){
  const lot={id:id(),entryId:'',createdEntry:false,openingStock:true,project:p.id,item,unit,vendor:'بچا ہوا سامان',qty,rate:0,date:todaySaudi()};
  if(bdPTCommit({...t,lots:[...t.lots,lot]})){ $('bdDirectRemainItem').value='';$('bdDirectRemainQty').value='';$('bdDirectRemain').open=false;alert('بچا ہوا سامان محفوظ ہوگیا۔');}
 }
+function bdBulkCorrectLot(uid){
+ const t=bdPTData(),l=t.lots.find(x=>x.id===uid),p=bdPTProject();if(!l||!p)return;
+ const key=String(p.id),inv=bdPTInventory(t).get(uid),available=inv?.balances.get(key)||0,used=inv?.used.get(key)||0;
+ const moved=t.moves.some(m=>m.lot===uid&&m.kind==='transfer');
+ if(moved||String(l.project)!==key){alert('منتقل شدہ سامان کی درستگی کے لیے پہلے منتقلی واپس کریں۔');return;}
+ const name=prompt('سامان کا درست نام',l.item);if(name===null||!name.trim())return;
+ const q=prompt(l.openingStock?'درج شدہ اسٹاک کی درست کل مقدار':'کل خرید کی درست مقدار',String(l.qty));if(q===null)return;
+ const u=prompt('استعمال شدہ کل مقدار',String(used));if(u===null)return;
+ const qty=Number(q),use=Number(u);if(!q.trim()||!u.trim()||!Number.isFinite(qty)||!Number.isFinite(use)||qty<=0||use<0||use>qty||(l.packing&&(!Number.isSafeInteger(qty)||!Number.isSafeInteger(use)))){alert('درست مقدار درج کریں۔');return;}
+ if(l.packing&&qty!==Number(l.qty)){alert('پیکنگ والی خرید کی مقدار بدلنے کے لیے اصل خرید درست کریں۔');return;}
+ const entries=db.business?.entries||[],entry=entries.find(x=>x.id===l.entryId);
+ if(!l.openingStock&&!entry&&qty!==Number(l.qty)){alert('اصل خریداری نہیں ملی؛ خرید کی مقدار تبدیل نہیں کی گئی۔');return;}
+ if(entry&&!l.createdEntry&&qty!==Number(l.qty)){alert('منسلک پرانے بل کی مقدار اصل بل میں درست کریں۔');return;}
+ if(!confirm('درست مقدار: '+qty+'، استعمال: '+use+'، باقی: '+(qty-use)+'۔ محفوظ کریں؟'))return;
+ const moves=t.moves.slice();if(use<used){let reduce=used-use;for(let i=moves.length-1;i>=0&&reduce>1e-8;i--){const m=moves[i];if(m.lot!==uid||m.kind!=='use')continue;const cut=Math.min(reduce,Number(m.qty));reduce-=cut;if(cut>=Number(m.qty)-1e-8)moves.splice(i,1);else moves[i]={...m,qty:Number(m.qty)-cut};}}else if(use>used)moves.push({id:id(),lot:uid,kind:'use',from:key,to:'',qty:use-used,date:todaySaudi()});
+ const nextEntries=entries.map(x=>x.id===l.entryId?{...x,item:name.trim(),qty,amount:qty===Number(l.qty)?x.amount:bdPTRound(qty*Number(l.rate))}:x);
+ bdPTCommit({...t,lots:t.lots.map(x=>x.id===uid?{...x,item:name.trim(),qty}:x),moves},nextEntries);
+}
 function bdBulkRenderRemaining(local,key,t){
  const out=$('bdPTStockRows');out.replaceChildren();$('bdBulkRemainSave').disabled=!local.some(x=>(x.balances.get(key)||0)>0);
  if(!local.length){out.textContent='ابھی کوئی منسلک سامان نہیں۔';return;}
  const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل خرید</th><th>استعمال</th><th>باقی</th></tr></thead><tbody></tbody>';const body=table.tBodies[0];
  for(const x of local){const l=x.lot,available=x.balances.get(key)||0,used=x.used.get(key)||0,tr=body.insertRow();tr.dataset.lot=l.id;tr.dataset.available=available;
   const item=tr.insertCell();item.textContent=l.item;const sub=document.createElement('span');sub.className='bd-bulk-small';sub.textContent=l.unit+' · '+l.date+' · '+l.vendor;item.append(sub);
-  if(String(l.project)===key&&!t.moves.some(m=>m.lot===l.id)){const b=bdPTAction('حذف',()=>bdPTRemoveLot(l.id));b.style.cssText='font-size:10px;padding:2px;margin:2px;color:#b91c1c';item.append(b);}
+  if(String(l.project)===key){const e=bdPTAction('✎',()=>bdBulkCorrectLot(l.id));e.setAttribute('aria-label','کوریکشن');e.style.cssText='font-size:13px;padding:2px 5px;margin:2px;color:#08743a';item.append(e);const b=bdPTAction('حذف',()=>{if(t.moves.some(m=>m.lot===l.id)){alert('حذف سے پہلے استعمال کی کوریکشن صفر کریں اور منتقلی واپس کریں۔');return;}bdPTRemoveLot(l.id);});b.style.cssText='font-size:10px;padding:2px;margin:2px;color:#b91c1c';item.append(b);}
   tr.insertCell().textContent=l.openingStock?'—':bdBulkText(available+used);
   const input=document.createElement('input');input.type='number';input.min='0';input.max=String(Math.max(0,available));input.step=l.packing?'1':'any';input.inputMode=l.packing?'numeric':'decimal';input.value=String(available);input.disabled=available<=0;input.setAttribute('aria-label','باقی '+l.item);const u=tr.insertCell();tr.insertCell().append(input);const update=()=>{const n=Number(input.value),ok=input.value!==''&&input.checkValidity()&&n<=available+1e-8;u.textContent=ok?bdBulkText(used+available-n):'—';};input.oninput=update;update();
  }
