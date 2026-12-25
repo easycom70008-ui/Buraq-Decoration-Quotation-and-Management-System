@@ -2929,7 +2929,7 @@ start();updateButtons();
 <div class="bd-bulk-head"><label>دکان<input id="bdPTVendor" placeholder="دکان کا نام"></label><label>تاریخ<input id="bdPTStockDate" type="date" onchange="bdBulkDate()"><span id="bdBulkDateText" class="bd-bulk-small" dir="ltr"></span></label></div>
 <table class="bd-bulk-table bd-bulk-buy"><thead><tr><th>سامان</th><th>تعداد</th><th>ریٹ</th><th>کل</th><th aria-label="ہٹائیں"></th></tr></thead><tbody id="bdBulkBuyRows"></tbody></table>
 <div class="bd-bulk-actions"><button type="button" class="secondary" onclick="bdBulkAdd()">+ سامان</button><b>کل: <span id="bdBulkTotal" dir="ltr">0</span> ریال</b></div>
-<button type="button" class="bd-bulk-save" onclick="bdBulkSave()">تمام سامان محفوظ کریں</button>
+<button type="button" class="bd-bulk-save" onclick="bdBulkSaveStock()">تمام سامان محفوظ کریں</button>
 <p id="bdBulkStatus" role="status" class="note"></p>
 <details><summary>پہلے درج خریداری منسلک کریں</summary><select id="bdPTExisting"></select><label>یونٹ (اگر پہلے درج نہیں)</label><select id="bdPTUnit"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option></select><button type="button" onclick="bdBulkLink()">صرف اسٹاک سے منسلک کریں</button></details>
 </div>
@@ -3161,23 +3161,24 @@ function bdBulkAdd(){
  trigger.onclick=()=>{
   const d=document.createElement('dialog');d.dir='rtl';d.style.cssText='width:calc(100% - 16px);max-width:460px;max-height:85vh;overflow:auto;padding:8px;border:1px solid #ccc;border-radius:12px;background:white;color:#17251f';d.classList.add('bd-bulk-compact-picker');
   const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n;};
-  const choose=(value,label)=>{pick.value=value;pick.onchange();trigger.textContent=label+' ▾';d.close();};
-  const button=(label,fn)=>{const b=el('button',label);b.type='button';b.style.cssText='padding:5px 2px;font-size:12px;min-width:0;width:100%;white-space:normal';b.onclick=fn;return b;};
-  d.append(el('h3','سامان منتخب کریں'),button('مینول سامان',()=>choose('manual','مینول سامان')));
+  const selected=new Set();const status=el('p','0 سامان منتخب');status.setAttribute('role','status');
+  const choose=(value,label,b)=>{if(value!=='manual'&&selected.has(value))return;let target=tr;if(pick.value||f('qty').value||f('rate').value){target=[...$('bdBulkBuyRows').children].find(row=>!row.querySelector('[data-b="pick"]').value&&!row.querySelector('[data-b="qty"]').value&&!row.querySelector('[data-b="rate"]').value)||bdBulkAdd();}const p=target.querySelector('[data-b="pick"]');p.value=value;p.onchange();p.nextElementSibling.textContent=label+' ▾';if(value!=='manual')selected.add(value);if(b&&value!=='manual'){b.style.background='#dcece3';b.style.color='#075b43';b.disabled=true;b.textContent='✓ '+b.textContent;}status.textContent=selected.size+' سامان منتخب';};
+  const button=(label,fn)=>{const b=el('button',label);b.type='button';b.style.cssText='padding:5px 2px;font-size:12px;min-width:0;width:100%;white-space:normal';b.onclick=()=>fn(b);return b;};
+  const head=el('div');head.style.cssText='position:sticky;top:0;background:white;z-index:3;padding:4px 0';head.append(el('h3','متعدد سامان منتخب کریں'),status,button('مقدار درج کریں / بند کریں',()=>d.close()));d.append(head,button('مینول سامان',b=>choose('manual','مینول سامان',b)));
   const groups=new Map(),gauges=['0.40','0.45','0.50','0.60','0.80'];
   for(const x of bdCatData().filter(bdCatValid)){const k=JSON.stringify([x.brand||'',x.vendor||'']);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);}
   const short=x=>bdCatMetal(x.kind)?[bdCatNames(x.kind),x.type,x.length&&Number(x.length)!==3?x.length+'م':''].filter(Boolean).join(' '):[x.type||bdCatNames(x.kind),x.kind==='board'?bdMatBoardSize(x).width+'×'+bdMatBoardSize(x).length:'',Number(x.packSize)>1?x.packSize+' / ڈبہ':''].filter(Boolean).join(' ');
   for(const [key,items] of groups){d.append(el('h4',JSON.parse(key).filter(Boolean).join(' — ')||'محفوظ ریٹس'));const rows=new Map(),other=[];
    for(const x of items){const g=Number(x.gauge).toFixed(2);if(!bdCatMetal(x.kind)||!gauges.includes(g)){other.push(x);continue;}const k=JSON.stringify([x.kind,x.type,x.length,x.packSize,x.unit]);if(!rows.has(k))rows.set(k,new Map());const row=rows.get(k);if(!row.has(g))row.set(g,[]);row.get(g).push(x);}
    if(rows.size){const t=el('table');t.style.cssText='width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px';const h=el('tr');for(const label of ['سامان',...gauges]){const th=el('th',label);th.style.cssText='padding:3px 0;font-size:10px;text-align:center';h.append(th);}t.append(h);
-    for(const row of rows.values()){const first=[...row.values()][0][0],tr=el('tr');tr.append(el('td',short(first)));for(const g of gauges){const td=el('td');td.style.cssText='padding:2px 0;text-align:center';const xs=row.get(g)||[];if(!xs.length)td.textContent='—';for(const x of xs)td.append(button(bdBulkMoney(x.rate),()=>choose(x.id,short(x)+' '+g)));tr.append(td);}t.append(tr);}d.append(t);}
-   for(const x of other)d.append(button(short(x)+' — '+bdBulkMoney(x.rate),()=>choose(x.id,short(x))));
+    for(const row of rows.values()){const first=[...row.values()][0][0],tr=el('tr');tr.append(el('td',short(first)));for(const g of gauges){const td=el('td');td.style.cssText='padding:2px 0;text-align:center';const xs=row.get(g)||[];if(!xs.length)td.textContent='—';for(const x of xs)td.append(button(bdBulkMoney(x.rate),b=>choose(x.id,short(x)+' '+g,b)));tr.append(td);}t.append(tr);}d.append(t);}
+   for(const x of other)d.append(button(short(x)+' — '+bdBulkMoney(x.rate),b=>choose(x.id,short(x),b)));
   }
-  d.append(button('بند کریں',()=>d.close()));d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+  d.append(button('منتخب سامان کی مقدار درج کریں',()=>d.close()));d.addEventListener('close',()=>{d.remove();const first=[...$('bdBulkBuyRows').children].find(row=>row.querySelector('[data-b="pick"]').value&&!row.querySelector('[data-b="qty"]').value);first?.querySelector('[data-b="qty"]').focus();},{once:true});document.body.append(d);d.showModal();
  };
  for(const k of ['qty','rate','pack','loose','mode','unit','name'])f(k).addEventListener('input',bdBulkRecalc);
  f('remove').onclick=()=>{tr.remove();if(!$('bdBulkBuyRows').children.length)bdBulkAdd();else bdBulkRecalc();};
- $('bdBulkBuyRows').append(tr);bdBulkRecalc();
+ $('bdBulkBuyRows').append(tr);bdBulkRecalc();return tr;
 }
 function bdBulkRead(tr){
  const f=k=>tr.querySelector('[data-b="'+k+'"]'),x=bdCatData().find(y=>y.id===f('pick').value&&bdCatValid(y)),manual=f('pick').value==='manual',qty=Number(f('qty').value),rate=Number(f('rate').value),pack=Number(f('pack').value),mode=f('mode').value,loose=bdPackManual(f('loose').value);
@@ -3192,7 +3193,7 @@ function bdBulkRecalc(){
  let total=0;for(const tr of $('bdBulkBuyRows').children){const r=bdBulkRead(tr);r.f('total').textContent=r.valid?bdBulkMoney(r.amount):'—';r.f('qtyHint').textContent=r.details?(r.details.mode==='units'?'ڈبے':'پیس'):(r.f('pick').value?r.unit:'');r.f('rateHint').textContent=r.details?'فی ڈبہ':'فی یونٹ';if(r.details&&r.valid)r.f('qtyHint').textContent+=(r.details.mode==='units'?'':' · '+r.details.boxes+' ڈبے + '+r.details.remainder);if(r.valid)total+=r.amount;}
  $('bdBulkTotal').textContent=bdBulkMoney(total);
 }
-function bdBulkSave(){
+function bdBulkSaveStock(){
  const p=bdPTProject(),t=bdPTData(),vendor=bdPTVal('Vendor'),date=bdPTVal('StockDate'),rows=[...$('bdBulkBuyRows').children].map(bdBulkRead).filter(r=>!r.empty),entries=db.business?.entries||[];
  if(!p||!vendor||!date||!rows.length||rows.some(r=>!r.valid)){alert('پروجیکٹ، دکان، تاریخ اور تمام قطاروں کی درست تعداد و ریٹ درج کریں۔');return;}
  if(rows.some(r=>r.vendor&&bdPTKey(r.vendor)!==bdPTKey(vendor))&&!confirm('کچھ ریٹس دوسری دکان کے کیٹلاگ سے ہیں۔ کیا درج دکان اور قیمت درست ہیں؟'))return;
