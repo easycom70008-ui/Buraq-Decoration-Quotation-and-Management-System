@@ -3201,6 +3201,16 @@ function bdDirectRemainSave(){
  const lot={id:id(),entryId:'',createdEntry:false,openingStock:true,project:p.id,item,unit,vendor:'بچا ہوا سامان',qty,rate:0,date:todaySaudi()};
  if(bdPTCommit({...t,lots:[...t.lots,lot]})){ $('bdDirectRemainItem').value='';$('bdDirectRemainQty').value='';$('bdDirectRemain').open=false;alert('بچا ہوا سامان محفوظ ہوگیا۔');}
 }
+function bdBulkLinkRemaining(uid){
+ const p=bdPTProject(),t=bdPTData(),key=String(p?.id),inv=bdPTInventory(t),src=inv.get(uid);
+ if(!p||!src?.lot.openingStock||String(src.lot.project)!==key||t.moves.some(m=>m.lot===uid)){alert('صرف غیر منتقل اور غیر استعمال شدہ الگ باقی اسٹاک منسلک ہو سکتا ہے۔');return;}
+ const qty=src.balances.get(key)||0,choices=[...inv.values()].filter(x=>!x.lot.openingStock&&String(x.lot.project)===key&&x.lot.unit===src.lot.unit&&(x.balances.get(key)||0)>=qty&&(!x.lot.packing||Number.isSafeInteger(qty)));
+ if(!choices.length){alert('اسی یونٹ کی محفوظ خریداری نہیں ملی۔ پہلے خریداری محفوظ کریں۔ ڈبے اور پیس الگ یونٹ ہیں۔');return;}
+ const d=document.createElement('dialog');d.dir='rtl';d.style.cssText='width:90%;max-width:420px;padding:12px;border:1px solid #08743a;border-radius:10px';
+ const h=document.createElement('h3');h.textContent='باقی '+src.lot.item+' ('+qty+' '+src.lot.unit+') کس خرید سے منسلک کریں؟';d.append(h);
+ for(const x of choices){const l=x.lot,b=document.createElement('button');b.type='button';b.textContent=l.item+' — '+l.date+' — موجودہ '+bdBulkText(x.balances.get(key));b.onclick=()=>{if(!confirm('تصدیق کریں: '+l.item+' کی باقی مقدار '+qty+' ہے۔ الگ اسٹاک ختم ہو کر اسی خرید سے منسلک ہوگا۔'))return;const now=bdPTData();if(now!==t){alert('ریکارڈ بدل گیا، دوبارہ کھولیں۔');d.close();return;}const diff=(x.balances.get(key)||0)-qty,moves=[...t.moves];if(diff>1e-8)moves.push({id:id(),lot:l.id,kind:'use',from:key,to:'',qty:diff,date:todaySaudi()});if(bdPTCommit({...t,lots:t.lots.filter(y=>y.id!==uid),moves}))d.close();};d.append(b);}
+ const close=document.createElement('button');close.type='button';close.textContent='منسوخ';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+}
 function bdBulkCorrectLot(uid){
  const t=bdPTData(),l=t.lots.find(x=>x.id===uid),p=bdPTProject();if(!l||!p)return;
  const key=String(p.id),inv=bdPTInventory(t).get(uid),available=inv?.balances.get(key)||0,used=inv?.used.get(key)||0;
@@ -3225,7 +3235,7 @@ function bdBulkRenderRemaining(local,key,t){
  const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل خرید</th><th>استعمال</th><th>باقی</th></tr></thead><tbody></tbody>';const body=table.tBodies[0];
  for(const x of local){const l=x.lot,available=x.balances.get(key)||0,used=x.used.get(key)||0,tr=body.insertRow();tr.dataset.lot=l.id;tr.dataset.available=available;
   const item=tr.insertCell();item.textContent=l.item;const sub=document.createElement('span');sub.className='bd-bulk-small';sub.textContent=l.unit+' · '+l.date+' · '+l.vendor;item.append(sub);
-  if(String(l.project)===key){const e=bdPTAction('✎',()=>bdBulkCorrectLot(l.id));e.setAttribute('aria-label','کوریکشن');e.style.cssText='font-size:13px;padding:2px 5px;margin:2px;color:#08743a';item.append(e);const b=bdPTAction('حذف',()=>{if(t.moves.some(m=>m.lot===l.id)){alert('حذف سے پہلے استعمال کی کوریکشن صفر کریں اور منتقلی واپس کریں۔');return;}bdPTRemoveLot(l.id);});b.style.cssText='font-size:10px;padding:2px;margin:2px;color:#b91c1c';item.append(b);}
+  if(String(l.project)===key){const e=bdPTAction('✎',()=>bdBulkCorrectLot(l.id));e.setAttribute('aria-label','کوریکشن');e.classList.add('bd-reg-mini');e.style.cssText='font-size:13px;padding:2px 5px;margin:2px;color:#08743a';item.append(e);if(l.openingStock&&!t.moves.some(m=>m.lot===l.id)){const link=bdPTAction('منسلک',()=>bdBulkLinkRemaining(l.id));link.classList.add('bd-reg-mini');item.append(link);}const b=bdPTAction('حذف',()=>{if(t.moves.some(m=>m.lot===l.id)){alert('حذف سے پہلے استعمال کی کوریکشن صفر کریں اور منتقلی واپس کریں۔');return;}bdPTRemoveLot(l.id);});b.classList.add('bd-reg-mini');b.textContent='×';b.setAttribute('aria-label','حذف');b.style.cssText='font-size:10px;padding:2px;margin:2px;color:#b91c1c';item.append(b);}
   tr.insertCell().textContent=l.openingStock?'—':bdBulkText(available+used);
   const input=document.createElement('input');input.type='number';input.min='0';input.max=String(Math.max(0,available));input.step=l.packing?'1':'any';input.inputMode=l.packing?'numeric':'decimal';input.value=String(available);input.disabled=available<=0;input.setAttribute('aria-label','باقی '+l.item);const u=tr.insertCell();tr.insertCell().append(input);const update=()=>{const n=Number(input.value),ok=input.value!==''&&input.checkValidity()&&n<=available+1e-8;u.textContent=ok?bdBulkText(used+available-n):'—';};input.oninput=update;update();
  }
@@ -5681,6 +5691,14 @@ $('bdLiveDashboard').addEventListener('close',()=>{delete $('bdLiveDashboard').d
 #vehiclePage .bd-vehicle-log :is(th,td):first-child{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;overflow:visible!important}
 #vehiclePage .bd-vehicle-log td:first-child time{display:inline-block!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font:9px Arial,sans-serif!important;direction:ltr!important;unicode-bidi:isolate!important}
 }
+</style>
+<style id="bd-register-compact-fix">
+#bdProjectTools #bdPTstock .bd-bulk-buy td[data-b="total"]{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;font-size:10px!important;direction:ltr!important}
+#bdProjectTools #bdPTstock .bd-bulk-remain{width:100%!important;table-layout:fixed!important}
+#bdProjectTools #bdPTstock .bd-bulk-remain td{padding:3px 1px!important;font-size:12px!important;vertical-align:middle!important}
+#bdProjectTools #bdPTstock .bd-bulk-remain .bd-bulk-small{font-size:9px!important;line-height:1.15!important;margin:0!important}
+#bdProjectTools #bdPTstock .bd-bulk-remain input{height:28px!important;min-height:28px!important;padding:1px!important;font-size:12px!important}
+#bdProjectTools #bdPTstock .bd-bulk-remain button.bd-reg-mini{display:inline-block!important;width:auto!important;min-width:20px!important;height:22px!important;min-height:22px!important;padding:0 3px!important;margin:1px!important;font-size:11px!important;line-height:20px!important;border-radius:4px!important;box-shadow:none!important}
 </style>
 </body>
 </html>
