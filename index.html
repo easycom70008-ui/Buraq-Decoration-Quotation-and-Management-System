@@ -3204,7 +3204,7 @@ function bdDirectRemainSave(){
 function bdBulkLinkRemaining(uid){
  const p=bdPTProject(),t=bdPTData(),key=String(p?.id),inv=bdPTInventory(t),src=inv.get(uid);
  if(!p||!src?.lot.openingStock||String(src.lot.project)!==key||t.moves.some(m=>m.lot===uid)){alert('صرف غیر منتقل اور غیر استعمال شدہ الگ باقی اسٹاک منسلک ہو سکتا ہے۔');return;}
- const qty=src.balances.get(key)||0,choices=[...inv.values()].filter(x=>!x.lot.openingStock&&String(x.lot.project)===key&&x.lot.unit===src.lot.unit&&(x.balances.get(key)||0)>=qty&&(!x.lot.packing||Number.isSafeInteger(qty)));
+ const qty=src.balances.get(key)||0,choices=[...inv.values()].filter(x=>!x.lot.openingStock&&String(x.lot.project)===key&&x.lot.unit===src.lot.unit&&bdBulkRemainingMatch(src.lot,x.lot)===qty&&(x.balances.get(key)||0)>=qty&&(!x.lot.packing||Number.isSafeInteger(qty)));
  if(!choices.length){
  const entries=db.business?.entries||[],linked=new Set(t.lots.map(l=>l.entryId));
  const candidates=entries.filter(e=>String(e.project)===key&&e.kind==='purchase'&&bdIncludedCost(e)&&!bdIsManualBill(e)&&!linked.has(e.id)&&bdPTKey(e.item)===bdPTKey(src.lot.item)&&e.unit===src.lot.unit&&Number(e.qty)>=qty&&Number.isFinite(Number(e.rate))&&Number(e.rate)>=0&&Math.abs(Number(e.amount)-Number(e.qty)*Number(e.rate))<=.02&&e.name&&e.date&&(!e.packing||Number.isSafeInteger(qty)));
@@ -3239,7 +3239,7 @@ function bdBulkCorrectLot(uid){
 }
 function bdBulkPendingLots(t,key){
  const linked=new Set(t.lots.map(l=>l.entryId));
- return bdCostDistinct(db.business?.entries||[]).filter(e=>String(e.project)===key&&e.kind==='purchase'&&bdIncludedCost(e)&&!bdIsManualBill(e)&&!linked.has(e.id)&&e.item&&e.unit&&e.name&&e.date&&Number(e.qty)>0&&Number.isFinite(Number(e.qty))&&Number.isFinite(Number(e.rate))&&Number(e.rate)>=0&&Math.abs(Number(e.amount)-Number(e.qty)*Number(e.rate))<=.02).map(e=>({id:'pending:'+e.id,entryId:e.id,createdEntry:false,project:e.project,item:e.item,unit:e.unit,vendor:e.name,qty:Number(e.qty),rate:Number(e.rate),date:e.date,...(e.packing?{packing:e.packing}:{}),...(e.catalogId?{catalogId:e.catalogId}:{})}));
+ return bdCostDistinct(db.business?.entries||[]).filter(e=>String(e.project)===key&&e.kind==='purchase'&&bdIncludedCost(e)&&!bdIsManualBill(e)&&!linked.has(e.id)&&e.item&&e.name&&e.date&&Number(e.qty)>0&&Number.isFinite(Number(e.qty))&&Number.isFinite(Number(e.rate))&&Number(e.rate)>=0&&Math.abs(Number(e.amount)-Number(e.qty)*Number(e.rate))<=.02).map(e=>({id:'pending:'+e.id,entryId:e.id,createdEntry:false,project:e.project,item:e.item,unit:e.unit||'نامعلوم',vendor:e.name,qty:Number(e.qty),rate:Number(e.rate),date:e.date,...(e.packing?{packing:e.packing}:{}),...(e.catalogId?{catalogId:e.catalogId}:{})}));
 }
 function bdBulkRemainingMatch(open,lot){
  const norm=v=>bdPTKey(v).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ہ');
@@ -3265,9 +3265,9 @@ function bdBulkRenderRemaining(local,key,t){
  const preview=bdBulkPreviewInventory(t,key);local=[...bdPTInventory(preview).values()].filter(x=>String(x.lot.project)===key||x.balances.has(key)||x.used.has(key));
  const out=$('bdPTStockRows');out.replaceChildren();$('bdBulkRemainSave').disabled=!local.length;
  if(!local.length){out.textContent='ابھی کوئی منسلک سامان نہیں۔';return;}
- const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل خرید</th><th>استعمال</th><th>باقی</th></tr></thead><tbody></tbody>';const body=table.tBodies[0];
+ const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل خرید</th><th style="white-space:nowrap;word-break:normal;overflow-wrap:normal">استعمال</th><th>باقی</th></tr></thead><tbody></tbody>';const body=table.tBodies[0];
  for(const x of local){const l=x.lot,available=x.balances.get(key)||0,used=x.used.get(key)||0,tr=body.insertRow();tr.dataset.lot=l.id;tr.dataset.available=available;
-  const item=tr.insertCell();item.textContent=l.item;const sub=document.createElement('span');sub.className='bd-bulk-small';sub.textContent=l.unit+' · '+l.date+' · '+l.vendor;item.append(sub);
+  const item=tr.insertCell();item.textContent=l.item;const sub=document.createElement('span');sub.className='bd-bulk-small';sub.textContent=l.unit+' · '+l.date;item.append(sub);if(l.openingStock){const hint=document.createElement('span');hint.className='bd-bulk-small';hint.textContent='اصل خرید نامعلوم';item.append(hint);}
   if(String(l.project)===key&&!String(l.id).startsWith('pending:')&&t.lots.some(y=>y.id===l.id)){const e=bdPTAction('✎',()=>bdBulkCorrectLot(l.id));e.setAttribute('aria-label','کوریکشن');e.classList.add('bd-reg-mini');e.style.cssText='font-size:13px;padding:2px 5px;margin:2px;color:#08743a';item.append(e);if(l.openingStock&&!t.moves.some(m=>m.lot===l.id)){const link=bdPTAction('منسلک',()=>bdBulkLinkRemaining(l.id));link.classList.add('bd-reg-mini');item.append(link);}const b=bdPTAction('حذف',()=>{if(t.moves.some(m=>m.lot===l.id)){alert('حذف سے پہلے استعمال کی کوریکشن صفر کریں اور منتقلی واپس کریں۔');return;}bdPTRemoveLot(l.id);});b.classList.add('bd-reg-mini');b.textContent='×';b.setAttribute('aria-label','حذف');b.style.cssText='font-size:10px;padding:2px;margin:2px;color:#b91c1c';item.append(b);}
   tr.insertCell().textContent=l.openingStock?'—':bdBulkText(available+used);
   const input=document.createElement('input');input.type='number';input.min='0';input.max=String(Math.max(0,available));input.step=l.packing?'1':'any';input.inputMode=l.packing?'numeric':'decimal';input.value=String(available);input.disabled=available<=0;input.setAttribute('aria-label','باقی '+l.item);const u=tr.insertCell();tr.insertCell().append(input);const update=()=>{const n=Number(input.value),ok=input.value!==''&&input.checkValidity()&&n<=available+1e-8;u.textContent=ok&&(!l.openingStock||used+available-n>0)?bdBulkText(used+available-n):'—';};input.oninput=update;update();
