@@ -2969,7 +2969,11 @@ function bdPTInventory(t){
 }
 function bdPTMaterialSources(p,t,entries,stock,projects){
  const key=String(p.id),linked=new Set(t.lots.map(l=>l.entryId)),uniqueSite=projects.filter(q=>q.site===p.site).length===1;
- return {uniqueSite,purchases:bdCostDistinct(entries).filter(x=>String(x.project)===key&&x.kind==='purchase'&&!linked.has(x.id)),legacy:uniqueSite?bdCostDistinct(stock).filter(x=>x.site===p.site):[]};
+ const actual=bdCostDistinct(entries).filter(x=>String(x.project)===key&&x.kind==='purchase');
+ const old=uniqueSite?bdCostDistinct(stock).filter(x=>x.site===p.site):[];
+ const same=(a,b)=>String(a.date)===String(b.date)&&bdPTKey(a.item)===bdPTKey(b.item)&&Number(a.qty)>0&&Number(a.qty)===Number(b.qty)&&Math.abs(Number(a.amount)-Number(b.qty)*Number(b.rate))<.005;
+ const duplicate=old.filter(b=>actual.filter(a=>bdIncludedCost(a)&&same(a,b)).length===1&&old.filter(c=>String(c.date)===String(b.date)&&bdPTKey(c.item)===bdPTKey(b.item)&&Number(c.qty)===Number(b.qty)&&Number(c.rate)===Number(b.rate)).length===1);
+ return {uniqueSite,purchases:actual.filter(x=>!linked.has(x.id)),legacy:old.filter(x=>!duplicate.includes(x)),duplicate};
 }
 function bdPTTotals(p,t,entries,attendance,workers,vehicle,stock,projects){
  const key=String(p.id),byProject=x=>String(x.project)===key,sum=(a,f)=>a.reduce((v,x)=>v+bdPTNum(f(x)),0);
@@ -2977,7 +2981,7 @@ function bdPTTotals(p,t,entries,attendance,workers,vehicle,stock,projects){
  const uniqueSite=sources.uniqueSite;
  const legacy=sum(sources.legacy.filter(bdIncludedCost),x=>bdPTNum(x.qty)*bdPTNum(x.rate));
  const trips=bdVehicleSum(bdCostVehicleRows(vehicle).filter(x=>bdVehicleProjectMatch(x,p,projects)));
- const inv=[...bdPTInventory(t).values()],used=sum(inv,x=>(x.used.get(key)||0)*bdPTNum(x.lot.rate)),remaining=sum(inv,x=>(x.balances.get(key)||0)*bdPTNum(x.lot.rate));
+ const inv=[...bdPTInventory(t).values()],used=sum(inv,x=>{const e=entries.find(e=>e.id===x.lot.entryId);return e&&!bdIncludedCost(e)?0:(x.used.get(key)||0)*bdPTNum(x.lot.rate);}),remaining=sum(inv,x=>(x.balances.get(key)||0)*bdPTNum(x.lot.rate));
  const earn=bdAttendanceAudit(attendance,workers).included.filter(x=>x.kind!=='payment'&&String(x.projectId)===key).reduce((a,x)=>a+bdPTNum(x.type)*bdAttendanceRate(x,workers.find(w=>String(w.id)===String(x.workerId))?.wage),0);
  const manual=bdPTRound(sum(bdCostDistinct(t.labor).filter(byProject),x=>x.amount)),expenses=bdPTExpenseBreakdown(rows),other=bdPTRound(expenses.daily+expenses.other+expenses.overtime);
  const {base,extra,received,contract,balance}=bdFinalAmounts(p,t.extras),income=sum(rows.filter(x=>x.kind==='income'),x=>x.amount),material=bdPTRound(bought+legacy+used),cost=bdPTRound(material+bdPTRound(earn)+manual+trips+other);
@@ -3068,6 +3072,7 @@ function bdPTCostRender(p,t,entries,stock,v){
  add('غیر منسلک خریداری / دستی بل کا مجموعہ',v.bought);
  for(const x of sources.purchases)add((bdIsManualBill(x)?'مینول بل':'خریداری')+' | '+[x.date,x.item,x.name,x.note].filter(Boolean).join(' — '),bdPTNum(x.amount),x,'purchase');
  add('پرانے سامان کے اندراجات کا مجموعہ',v.legacy);
+ for(const x of sources.duplicate||[])add('اصل خریداری سے یکساں پرانا اندراج — دوبارہ شمار نہیں ہوا | '+[x.date,x.item].join(' — '),0);
  for(const x of sources.legacy)add('پرانا سامان | '+[x.date,x.item].filter(Boolean).join(' — '),bdPTNum(x.qty)*bdPTNum(x.rate),x,'legacy');
  add('اسٹاک میں استعمال شدہ سامان کا مجموعہ',v.used);
  for(const x of bdPTInventory(t).values()){const qty=x.used.get(String(p.id))||0;if(qty>0)add('استعمال | '+x.lot.item+' — '+fmt(qty)+' '+x.lot.unit,qty*bdPTNum(x.lot.rate));}
