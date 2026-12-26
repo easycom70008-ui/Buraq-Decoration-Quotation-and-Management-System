@@ -3256,7 +3256,8 @@ function bdBulkHistoryShortName(e){
 function bdBulkHistoryRender(){
  const out=$('bdBulkHistoryRows');if(!out)return;out.replaceChildren();
  const p=bdPTProject(),key=p?String(p.id):'',t=bdPTData(),projects=db.projects||[];
- const all=bdCostDistinct(db.business?.entries||[]).filter(e=>e.kind==='purchase');
+ // Inventory register is independent of the financial bill ledger.
+ const all=bdCostDistinct(db.business?.entries||[]).filter(e=>e.kind==='purchase'&&!bdIsManualBill(e));
  const rows=all.filter(e=>!p||String(e.project)===key).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  const old=bdCostDistinct(getStockEntries()).filter(e=>!p||e.site===p.site).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  if(!rows.length&&!old.length){out.textContent='محفوظ خریداری نہیں ملی۔';return;}
@@ -3276,7 +3277,7 @@ function bdBulkHistoryRender(){
    const lot=t.lots.find(l=>l.entryId===e.id&&String(l.project)===k);if(lot&&p&&k===key){const edit=bdPTAction('✎',()=>bdBulkCorrectLot(lot.id));edit.setAttribute('aria-label','کوریکشن');cell.append(edit);}
    addCells(tr,[e.qty,e.rate,e.amount]);
   }
-  out.append(table);totalLine('کل محفوظ خریداری',bdPTRound(bdCostBusinessRows(group).filter(bdIncludedCost).reduce((n,e)=>n+bdPTNum(e.amount),0)));
+  out.append(table);totalLine('کل محفوظ خریداری',bdPTRound(group.filter(bdIncludedCost).reduce((n,e)=>n+bdPTNum(e.amount),0)));
  }
  // Read-only original local stock log, kept separate from newer purchase records.
  // Reuse existing exact duplicate check for display; never write or combine totals.
