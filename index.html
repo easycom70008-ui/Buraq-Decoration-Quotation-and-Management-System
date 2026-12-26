@@ -3645,6 +3645,32 @@ function bdBulkRemainingNameCell(cell,l,info){
  cell.textContent=bdBulkRemainingShortName(l);
  cell.title=[l.item,l.unit,l.date,l.vendor,info].filter(Boolean).join(' · ');
 }
+// Remaining-stock valuation is display only; never writes to the purchase or expense records.
+function bdBulkRemainingValue(l,qty,entries){
+ if(!Number.isFinite(qty)||qty<0)return null;
+ if(qty===0)return 0;
+ if(l.openingStock)return null;
+ const knownRate=v=>(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isFinite(Number(v))&&Number(v)>=0;
+ if(!knownRate(l.rate))return null;
+ const entry=l.entryId?entries.find(e=>e.id===l.entryId):null;
+ if(entry&&(entry.kind!=='purchase'||bdIsManualBill(entry)||!knownRate(entry.rate)||Math.abs(Number(entry.rate)-Number(l.rate))>1e-8))return null;
+ if(String(l.id).startsWith('pending:')&&!entry)return null;
+ const value=qty*Number(l.rate);
+ return Number.isFinite(value)&&Number.isSafeInteger(Math.round(value*100))?bdPTRound(value):null;
+}
+function bdBulkRemainingPriceCell(tr,value){
+ const cell=tr.insertCell();cell.className='bd-rem-price';cell.dir='ltr';
+ bdBulkRemainingPriceText(cell,value);return cell;
+}
+function bdBulkRemainingPriceText(cell,value){
+ cell.textContent=value===null?'—':bdBulkMoney(value);
+ cell.title=value===null?'اصل خرید کی قیمت نامعلوم':'';
+}
+function bdBulkRemainingPriceTotal(el,values){
+ const known=values.filter(v=>v!==null),unknown=known.length!==values.length;
+ const amount=known.length?bdBulkMoney(known.reduce((sum,v)=>sum+v,0))+' ریال':'—';
+ el.textContent=(unknown?'معلوم قیمت کا مجموعہ: ':'باقی سامان کی کل قیمت: ')+amount+(unknown?' (کچھ قیمتیں نامعلوم)':'');
+}
 function bdBulkRenderAllProjects(t){
  $('bdBulkRemainStatus').textContent='';
  const out=$('bdPTStockRows');out.replaceChildren();$('bdBulkRemainSave').hidden=true;$('bdBulkRemainSave').style.display='none';
@@ -3658,14 +3684,16 @@ function bdBulkRenderAllProjects(t){
   const p=db.projects.find(x=>String(x.id)===key),h=document.createElement('h3');
   h.textContent=p?.site||p?.owner||'پرانا پروجیکٹ ('+key+')';out.append(h);
   if(p){h.style.cursor='pointer';const b=bdPTAction('تفصیل',()=>{$('bdPTProject').value=key;if(bdBulkProjectChange()){bdPTResetExtra();bdPTRender();}});h.append(' ',b);}
-  const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل خرید</th><th>استعمال</th><th>باقی</th></tr></thead><tbody></tbody>';
+  const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل خرید</th><th>استعمال</th><th>باقی</th><th>قیمت ﷼</th></tr></thead><tbody></tbody>';
+   const entries=db.business?.entries||[],prices=[],total=document.createElement('div');total.className='bd-rem-price-total';
   for(const x of rows){
    const l=x.lot,remaining=x.balances.get(key)||0,used=x.used.get(key)||0,tr=table.tBodies[0].insertRow(),cell=tr.insertCell();
    bdBulkRemainingNameCell(cell,l,l.openingStock?'پرانا اسٹاک — اصل خرید نامعلوم':String(l.project)!==key?'منتقل شدہ اسٹاک':'');
    // Match the existing per-project register, including fully consumed items.
    for(const value of [l.openingStock?'—':bdBulkText(remaining+used),l.openingStock&&used===0?'—':bdBulkText(used),bdBulkText(remaining)])tr.insertCell().textContent=value;
+    const value=bdBulkRemainingValue(l,remaining,entries);prices.push(value);bdBulkRemainingPriceCell(tr,value);
   }
-  if(rows.length)out.append(table);if(history.children.length)out.append(history);
+  if(rows.length){bdBulkRemainingPriceTotal(total,prices);out.append(table,total);}if(history.children.length)out.append(history);
  }
  const note=document.createElement('p');note.className='note';note.textContent=count?'تمام پروجیکٹس کے اصل محفوظ ریکارڈ — صرف دیکھنے کے لیے۔ تبدیلی کے لیے متعلقہ پروجیکٹ کھولیں۔ منتقل شدہ مقدار متعلقہ پروجیکٹ میں دکھائی جاتی ہے۔':'کوئی محفوظ خرید یا اسٹاک نہیں ملا۔ اصل بیک اپ تلاش کریں؛ نیا اندراج نہ بنائیں۔';out.append(note);
 }
@@ -3675,7 +3703,8 @@ function bdBulkRenderRemaining(local,key,t){
  const preview=bdBulkPreviewInventory(t,key),inv=bdPTInventory(preview);local=[...inv.values()].filter(x=>String(x.lot.project)===key||x.balances.has(key)||x.used.has(key)).sort((a,b)=>Number(!!b.lot.openingStock)-Number(!!a.lot.openingStock));
  const out=$('bdPTStockRows');out.replaceChildren();$('bdBulkRemainSave').disabled=!local.length;
  if(!local.length){out.textContent='اس پروجیکٹ میں ابھی کوئی سامان نہیں۔';out.append(bdBulkOtherStock(t,key));return;}
- const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل خرید</th><th style="white-space:nowrap;word-break:normal;overflow-wrap:normal">استعمال</th><th>باقی</th></tr></thead><tbody></tbody>';const body=table.tBodies[0];
+ const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل خرید</th><th style="white-space:nowrap;word-break:normal;overflow-wrap:normal">استعمال</th><th>باقی</th><th>قیمت ﷼</th></tr></thead><tbody></tbody>';const body=table.tBodies[0];
+  const entries=db.business?.entries||[],prices=[],total=document.createElement('div');total.className='bd-rem-price-total';
  for(const x of local){const l=x.lot,available=x.balances.get(key)||0,used=x.used.get(key)||0,tr=body.insertRow();tr.dataset.lot=l.id;tr.dataset.available=available;
    const item=tr.insertCell(),uncertain=bdBulkOpeningUncertain(l,inv,key);
    const info=l.openingStock?(uncertain?'مماثل خرید موجود ہے؛ منسلک یا الگ اسٹاک کی تصدیق کریں۔':'پرانا اسٹاک — اصل خرید نامعلوم'):'';
@@ -3693,9 +3722,11 @@ function bdBulkRenderRemaining(local,key,t){
     const b=action('حذف',()=>{if(t.moves.some(m=>m.lot===l.id)){alert('حذف سے پہلے استعمال کی کوریکشن صفر کریں اور منتقلی واپس کریں۔');return;}bdPTRemoveLot(l.id);});b.setAttribute('aria-label','حذف');
    }
   tr.insertCell().textContent=l.openingStock?'—':bdBulkText(available+used);
-  const input=document.createElement('input');input.type='number';input.min='0';input.max=String(Math.max(0,available));input.step=l.packing?'1':'any';input.inputMode=l.packing?'numeric':'decimal';input.value=String(available);input.disabled=available<=0||bdBulkOpeningUncertain(l,inv,key);input.setAttribute('aria-label','باقی '+l.item);const u=tr.insertCell();tr.insertCell().append(input);const update=()=>{const n=Number(input.value),ok=input.value!==''&&input.checkValidity()&&n<=available+1e-8;u.textContent=ok&&(!l.openingStock||used+available-n>0)?bdBulkText(used+available-n):'—';};input.oninput=()=>{$('bdBulkRemainStatus').textContent='';update();};update();
+  const input=document.createElement('input');input.type='number';input.min='0';input.max=String(Math.max(0,available));input.step=l.packing?'1':'any';input.inputMode=l.packing?'numeric':'decimal';input.value=String(available);input.disabled=available<=0||bdBulkOpeningUncertain(l,inv,key);input.setAttribute('aria-label','باقی '+l.item);const u=tr.insertCell();tr.insertCell().append(input);const price=bdBulkRemainingPriceCell(tr,null),i=prices.length;prices.push(null);
+   const update=()=>{const n=Number(input.value),ok=input.value!==''&&input.checkValidity()&&n<=available+1e-8;u.textContent=ok&&(!l.openingStock||used+available-n>0)?bdBulkText(used+available-n):'—';
+    prices[i]=ok?bdBulkRemainingValue(l,n,entries):null;bdBulkRemainingPriceText(price,prices[i]);bdBulkRemainingPriceTotal(total,prices);};input.oninput=()=>{$('bdBulkRemainStatus').textContent='';update();};update();
  }
- out.append(table,bdBulkOtherStock(t,key));
+ out.append(table,total,bdBulkOtherStock(t,key));
 }
 function bdBulkSaveRemaining(){
  const status=$('bdBulkRemainStatus'),p=bdPTProject();status.textContent='';if(!p){status.textContent='پروجیکٹ منتخب کریں۔';return;}const original=bdPTData(),key=String(p.id),t=bdBulkPreviewInventory(original,key),inv=bdPTInventory(t),moves=[];
@@ -6175,6 +6206,13 @@ html body table.bd-bulk-remain .bd-bulk-small{display:block!important;font-size:
 html body table.bd-bulk-remain td button.bd-reg-mini{display:inline-block!important;width:auto!important;min-width:22px!important;max-width:none!important;height:22px!important;min-height:22px!important;padding:0 3px!important;margin:1px!important;font-size:11px!important;line-height:20px!important;border-radius:4px!important;box-shadow:none!important}
 html body table.bd-bulk-remain td button[aria-label="حذف"]{color:#b91c1c!important;background:#fee2e2!important}
 html body table.bd-bulk-remain td input[type=number]{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;height:28px!important;min-height:28px!important;padding:1px!important;margin:0!important;font-size:12px!important;text-align:center!important}
+</style>
+<style id="bd-remaining-price-layout">
+#bdProjectTools #bdPTstock table.bd-bulk-remain th:nth-child(1){width:32%!important}
+#bdProjectTools #bdPTstock table.bd-bulk-remain th:nth-child(2),#bdProjectTools #bdPTstock table.bd-bulk-remain th:nth-child(3),#bdProjectTools #bdPTstock table.bd-bulk-remain th:nth-child(4){width:16%!important}
+#bdProjectTools #bdPTstock table.bd-bulk-remain th:nth-child(5){width:20%!important}
+#bdProjectTools #bdPTstock table.bd-bulk-remain td.bd-rem-price{direction:ltr;font-variant-numeric:tabular-nums;overflow-wrap:anywhere!important;font-size:11px!important}
+#bdProjectTools #bdPTstock .bd-rem-price-total{padding:7px 2px;font-size:12px;font-weight:bold;color:#075b43;text-align:right}
 </style>
 <style id="bd-opening-stock-unit-layout">
 /* Opening-stock RTL row: 50/17/23/10 percent of available track width (after gaps). */
