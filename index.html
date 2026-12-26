@@ -5855,5 +5855,13 @@ html body table.bd-bulk-remain td button.bd-reg-mini{display:inline-block!import
 html body table.bd-bulk-remain td button[aria-label="حذف"]{color:#b91c1c!important;background:#fee2e2!important}
 html body table.bd-bulk-remain td input[type=number]{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;height:28px!important;min-height:28px!important;padding:1px!important;margin:0!important;font-size:12px!important;text-align:center!important}
 </style>
+<style id="bd-opening-stock-unit-layout">
+/* Opening-stock rows only: keep the complete unit visible beside quantity. */
+#bdProjectTools #bdDirectRemainRows .bd-rem-row{grid-template-columns:minmax(0,1.6fr) minmax(48px,.85fr) minmax(82px,1.2fr) 32px!important;gap:4px}
+#bdProjectTools #bdDirectRemainRows .bd-rem-row > :is(input,select,button){box-sizing:border-box;width:100%!important;min-width:0!important;margin:0!important}
+#bdProjectTools #bdDirectRemainRows .bd-rem-row > input{padding-inline:4px!important}
+#bdProjectTools #bdDirectRemainRows select[data-rem="unit"]{padding-inline:4px!important;font-size:13px!important;white-space:nowrap}
+#bdProjectTools #bdDirectRemainRows .bd-rem-row > button{padding:4px!important}
+</style>
 </body>
 </html>
