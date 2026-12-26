@@ -3403,8 +3403,16 @@ function bdBulkRecalc(){
  $('bdBulkTotal').textContent=bdBulkMoney(total);
 }
 function bdBulkSaveStock(){
- const p=bdPTProject(),t=bdPTData(),vendor=bdPTVal('Vendor'),date=bdPTVal('StockDate'),rows=[...$('bdBulkBuyRows').children].map(bdBulkRead).filter(r=>!r.empty),entries=db.business?.entries||[];
- if(!p||!vendor||!date||!rows.length||rows.some(r=>!r.valid)){alert('پروجیکٹ، دکان، تاریخ اور تمام قطاروں کی درست تعداد و ریٹ درج کریں۔');return;}
+ const p=bdPTProject(),t=bdPTData(),vendor=bdPTVal('Vendor'),date=bdPTVal('StockDate'),entries=db.business?.entries||[],box=$('bdBulkBuyRows');
+ const pending=[...box.children].map(tr=>({...bdBulkRead(tr),tr})).filter(r=>!r.empty);
+ // A catalog selection with no quantity is not a purchase yet. Keep it in the form.
+ const waiting=pending.filter(r=>r.catalogId&&!r.f('qty').value&&!r.f('qty').validity.badInput);
+ const rows=pending.filter(r=>!waiting.includes(r));
+ if(!p||!vendor||!date){alert('پروجیکٹ، دکان اور تاریخ منتخب کریں۔');return;}
+ if(!rows.length){alert('کم از کم ایک سامان کی تعداد اور ریٹ درج کریں۔');return;}
+ const invalid=rows.find(r=>!r.valid);
+ if(invalid){alert((invalid.item||'سامان')+' کی درست تعداد اور ریٹ درج کریں۔');invalid.f(!invalid.f('qty').value?'qty':!invalid.f('rate').value?'rate':'qty').focus();return;}
+ if(waiting.length&&!confirm(rows.length+' مکمل سامان محفوظ کریں؟ '+waiting.length+' بغیر تعداد والے سامان ابھی محفوظ نہیں ہوں گے اور فارم میں رہیں گے۔'))return;
  if(rows.some(r=>r.vendor&&bdPTKey(r.vendor)!==bdPTKey(vendor))&&!confirm('کچھ ریٹس دوسری دکان کے کیٹلاگ سے ہیں۔ کیا درج دکان اور قیمت درست ہیں؟'))return;
  const nextEntries=[...entries],lots=[...t.lots];
  for(const r of rows){
@@ -3413,7 +3421,12 @@ function bdBulkSaveStock(){
   lots.push({id:id(),entryId,createdEntry:true,project:p.id,item:r.item,unit:r.unit,vendor,qty:r.qty,rate:r.rate,date,...meta});
   nextEntries.push({id:entryId,project:p.id,kind:'purchase',item:r.item,name:vendor,qty:r.qty,rate:r.rate,amount:r.amount,unit:r.unit,date,note:'سامان اسٹاک',photo:'',...meta});
  }
- if(bdPTCommit({...t,lots},nextEntries)){ $('bdBulkBuyRows').replaceChildren();bdBulkAdd();$('bdBulkStatus').textContent=rows.length+' سامان محفوظ ہوگئے۔';bdBulkView('history');$('bdBulkBuyPanel').scrollIntoView({block:'start'});}
+ if(bdPTCommit({...t,lots},nextEntries)){
+  for(const r of rows)r.tr.remove();
+  if(!box.children.length)bdBulkAdd();else bdBulkRecalc();
+  $('bdBulkStatus').textContent=rows.length+' سامان محفوظ ہوگئے۔'+(waiting.length?' '+waiting.length+' سامان کی تعداد ابھی باقی ہے۔':'');
+  bdBulkView('history');$('bdBulkBuyPanel').scrollIntoView({block:'start'});
+ }
 }
 function bdBulkLink(){
  const p=bdPTProject(),t=bdPTData(),entries=db.business?.entries||[],uid=bdPTVal('Existing'),x=entries.find(e=>e.id===uid&&String(e.project)===String(p?.id)&&e.kind==='purchase'&&bdIncludedCost(e)&&!bdIsManualBill(e));
