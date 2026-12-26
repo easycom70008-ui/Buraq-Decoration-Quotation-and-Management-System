@@ -2146,12 +2146,18 @@ function bdCostDistinct(rows,eligible=()=>true){
  const seen=new Set(),canonical=x=>x&&typeof x==='object'?(Array.isArray(x)?x.map(canonical):Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])]))):x;
  return rows.filter(x=>{if(!eligible(x)||x.id==null||x.id==='')return true;const key=JSON.stringify(canonical(x));if(seen.has(key))return false;seen.add(key);return true;});
 }
-function bdCostBusinessRows(rows){return bdCostDistinct(rows);}
+function bdCostBusinessRows(rows){
+ const distinct=bdCostDistinct(rows),purchases=distinct.filter(x=>x.kind==='purchase');
+ if(!purchases.length||typeof bdPTBillCoverage!=='function')return distinct;
+ const t=bdPTData(),entries=db.business?.entries||rows,projects=db.projects||[],coverage=new Map();
+ for(const key of new Set(purchases.map(x=>String(x.project)))){const matches=projects.filter(p=>String(p.id)===key);if(matches.length===1)coverage.set(key,bdPTBillCoverage(matches[0],t,entries));}
+ return distinct.filter(x=>x.kind!=='purchase'||!coverage.get(String(x.project))?.has(x.id));
+}
 function bdCostVehicleRows(rows){return bdCostDistinct(rows).filter(bdIncludedCost);}
 function bdPTExpenseBreakdown(rows){
  const keys=['breakfast','lunch','dinner','water','tea','other'],cents=n=>Math.round(bdPTNum(n)*100),totals=Object.fromEntries(keys.map(k=>[k,0]));
  let daily=0,unclassified=0,other=0,overtime=0;
- for(const x of bdCostBusinessRows(rows).filter(bdIncludedCost)){
+ for(const x of bdCostDistinct(rows).filter(bdIncludedCost)){
   if(x.kind==='overtime'){overtime+=cents(x.amount);continue;}
   if(x.kind!=='expense')continue;
   if(x.dailyExpenseV1!==true){other+=cents(x.amount);continue;}
@@ -3056,7 +3062,37 @@ function bdPTMaterialSources(p,t,entries,stock,projects){
  return {uniqueSite,purchases:actual.filter(x=>!linked.has(x.id)),legacy:old.filter(x=>!duplicate.includes(x)),duplicate};
 }
 // A manual bill and its explicitly confirmed item details are one purchase.
-// Keep the purchase/stock rows unchanged; only the originating project's cost is deduplicated.
+// Keep purchase/stock rows unchanged; only cost calculations are deduplicated.
+// The user confirmed this exact historical Fila purchase from the register screenshot.
+// Do not infer relationships for any other bill by name, date or similar amount alone.
+function bdPTConfirmedFilaCoverage(p,t,rows,coverage,ambiguous){
+ const key=String(p.id),name=bdPTKey(p.site).replace(/[يى]/g,'ی');
+ if(name!=='فیلا')return;
+ const purchases=rows.filter(x=>String(x.project)===key&&x.kind==='purchase');
+ const unique=x=>x.id!=null&&x.id!==''&&rows.filter(y=>y.id===x.id).length===1;
+ const bills=purchases.filter(x=>bdIsManualBill(x)&&Number(x.amount)===905);
+ if(bills.length!==1)return;
+ const bill=bills[0];
+ if(!unique(bill)||!bdIncludedCost(bill)||t.lots.some(l=>l.entryId===bill.id))return;
+ // Explicit saved relationships (including an explicitly cleared one) take precedence.
+ if((Array.isArray(t.billCoverage)?t.billCoverage:[]).some(l=>String(l.project)===key&&l.billId===bill.id))return;
+ const details=[
+  [/(?:^|[\s—])رنر(?=$|[\s(/])/u,70,4.98,348.60],
+  [/(?:^|[\s—])اسٹڈ(?=$|[\s(/])/u,25,6.25,156.25],
+  [/(?:^|[\s—])رطوب[ہهة](?=$|[\s(/])/u,24,15.76,378.24],
+  [/(?:^|[\s—])مسمار(?=$|[\s(/])/u,1000,0.022,22]
+ ];
+ const confirmed=[];
+ for(const [item,qty,rate,amount] of details){
+  const matches=purchases.filter(x=>!bdIsManualBill(x)&&item.test(bdPTKey(x.item))&&Number(x.qty)===qty&&Number(x.rate)===rate&&Number(x.amount)===amount);
+  if(matches.length!==1)return;
+  const row=matches[0];
+  if(!unique(row)||!bdIncludedCost(row)||coverage.has(row.id)||ambiguous.has(row.id))return;
+  confirmed.push(row);
+ }
+ if(new Set(confirmed.map(x=>x.id)).size!==details.length)return;
+ for(const row of confirmed)coverage.set(row.id,bill.id);
+}
 function bdPTBillCoverage(p,t,entries){
  const key=String(p.id),rows=bdCostDistinct(entries),byId=uid=>rows.filter(x=>x.id===uid&&uid!=null&&uid!=='');
  const candidates=new Map(),ambiguous=new Set();
@@ -3072,6 +3108,7 @@ function bdPTBillCoverage(p,t,entries){
   }
  }
  for(const uid of ambiguous)candidates.delete(uid);
+ bdPTConfirmedFilaCoverage(p,t,rows,candidates,ambiguous);
  return candidates;
 }
 function bdPTBillCoverageEdit(p,bill){
@@ -3092,7 +3129,8 @@ function bdPTBillCoverageEdit(p,bill){
   if(current!==t&&db.business?.projectToolsV1){alert('ریکارڈ بدل گیا ہے۔ دوبارہ کھولیں۔');d.close();return;}
   if(!confirm(ids.length?'تصدیق کریں: منتخب سامان اسی دستی بل میں شامل ہے۔ خرچ صرف ایک بار شمار ہوگا۔':'اس بل سے سامان کا تعلق ہٹا دیں؟'))return;
   const billCoverage=(Array.isArray(t.billCoverage)?t.billCoverage:[]).filter(l=>!(String(l.project)===key&&l.billId===bill.id));
-  if(ids.length)billCoverage.push({project:p.id,billId:bill.id,entryIds:ids});
+  // An empty selection also records the user's decision not to link this bill.
+  billCoverage.push({project:p.id,billId:bill.id,entryIds:ids});
   if(bdPTCommit({...t,billCoverage}))d.close();
  });
  d.append(save,bdPTAction('منسوخ',()=>d.close()));d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
@@ -3238,7 +3276,7 @@ function bdBulkHistoryRender(){
    const lot=t.lots.find(l=>l.entryId===e.id&&String(l.project)===k);if(lot&&p&&k===key){const edit=bdPTAction('✎',()=>bdBulkCorrectLot(lot.id));edit.setAttribute('aria-label','کوریکشن');cell.append(edit);}
    addCells(tr,[e.qty,e.rate,e.amount]);
   }
-  out.append(table);totalLine('کل محفوظ خریداری',group.filter(bdIncludedCost).reduce((n,e)=>n+bdPTNum(e.amount),0));
+  out.append(table);totalLine('کل محفوظ خریداری',bdPTRound(bdCostBusinessRows(group).filter(bdIncludedCost).reduce((n,e)=>n+bdPTNum(e.amount),0)));
  }
  // Read-only original local stock log, kept separate from newer purchase records.
  // Reuse existing exact duplicate check for display; never write or combine totals.
