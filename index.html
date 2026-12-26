@@ -3377,21 +3377,25 @@ function bdBulkCatalogName(x){return (bdCatMetal(x.kind)?bdCatNames(x.kind):x.ty
 // User-defined stock names are separate from supplier rates and actual purchases.
 function bdStockItems(){const items=db.business?.stockItemCatalogV1;return Array.isArray(items)?items:[];}
 function bdStockItemFind(value){return bdStockItems().find(x=>x.id===value);}
+function bdStockItemPackUnit(unit){return ['ڈبہ','پیکٹ','بیگ','بنڈل'].includes(unit);}
+function bdStockItemPackSize(x){return bdStockItemPackUnit(x?.unit)&&Number.isSafeInteger(x?.packSize)&&x.packSize>0?x.packSize:1;}
+function bdStockItemSpec(x){return bdStockItemPackSize(x)>1?x.packSize+' عدد / '+x.unit:x.unit;}
 function bdStockItemRefreshNames(){
  const list=$('bdStockItemNames');if(!list)return;
- list.replaceChildren();for(const x of bdStockItems()){const o=document.createElement('option');o.value=x.name;o.label=x.unit;list.append(o);}
+ list.replaceChildren();for(const x of bdStockItems()){const o=document.createElement('option');o.value=x.name;o.label=bdStockItemSpec(x);list.append(o);}
 }
 function bdStockItemRemainUnit(input){
- const x=bdStockItems().find(r=>bdPTKey(r.name)===bdPTKey(input.value));if(x)input.closest('.bd-rem-row').querySelector('[data-rem=unit]').value=x.unit;
+ const x=bdStockItems().find(r=>bdPTKey(r.name)===bdPTKey(input.value));if(x)input.closest('.bd-rem-row').querySelector('[data-rem=unit]').value=bdStockItemPackSize(x)>1?'عدد':x.unit;
 }
-function bdStockItemSave(name,unit,rawRate,editId){
+function bdStockItemSave(name,unit,rawRate,editId,rawPack=''){
  name=name.trim().replace(/\s+/g,' ');rawRate=rawRate.trim();
- const rate=rawRate===''?null:Number(rawRate);
+ const rate=rawRate===''?null:Number(rawRate),packText=String(rawPack??'').trim(),packSize=packText===''?null:Number(packText);
+ if(packSize!==null&&(!bdStockItemPackUnit(unit)||!Number.isSafeInteger(packSize)||packSize<1))return {error:'فی ڈبہ / پیکٹ عدد مثبت مکمل تعداد ہونی چاہیے۔'};
  if(!name||!['عدد','ڈبہ','میٹر','م²','کلو','بنڈل','بیگ','پیکٹ','لیٹر'].includes(unit)||(rate!==null&&(!Number.isFinite(rate)||rate<0)))return {error:'نام، اکائی اور درست اختیاری ریٹ درج کریں۔'};
  const old=bdStockItems(),existing=editId?old.find(x=>x.id===editId):null;
  if(editId&&!existing)return {error:'یہ سامان اب فہرست میں موجود نہیں ہے۔'};
  if(old.some(x=>x.id!==editId&&bdPTKey(x.name)===bdPTKey(name)))return {error:'یہ سامان پہلے سے محفوظ ہے۔'};
- const record=existing?{...existing,name,unit,rate}:{id:'stock-custom:'+id(),name,unit,rate};
+ const record=existing?{...existing,name,unit,rate,packSize}:{id:'stock-custom:'+id(),name,unit,rate,packSize};
  const prev=db.business;db.business={...(prev||{entries:[],quotes:[]}),stockItemCatalogV1:existing?old.map(x=>x.id===editId?record:x):[...old,record]};
  try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){db.business=prev;return {error:'سامان محفوظ نہیں ہوا۔ فون کی اسٹوریج چیک کریں۔'};}
  return {record};
@@ -3399,11 +3403,12 @@ function bdStockItemSave(name,unit,rawRate,editId){
 function bdStockItemOpen(onSaved,editId){
  const existing=editId?bdStockItemFind(editId):null;if(editId&&!existing)return;
  const d=document.createElement('dialog');d.dir='rtl';d.className='bd-stock-item-dialog';
- d.innerHTML='<form><h3>نیا سامان</h3><label>نام<input name="item" required maxlength="100" placeholder="مثلاً وائر کلپ"></label><label>اکائی<select name="unit"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option><option>پیکٹ</option><option>لیٹر</option></select></label><label>خریداری ریٹ (اختیاری)<input name="rate" type="number" min="0" step="any" inputmode="decimal" placeholder="ریال فی اکائی"></label><p role="status" class="note"></p><div style="display:flex;gap:5px"><button type="submit" style="flex:1">محفوظ کریں</button><button type="button" class="secondary">بند کریں</button></div></form>';
+ d.innerHTML='<form><h3>نیا سامان</h3><label>نام<input name="item" required maxlength="100" placeholder="مثلاً وائر کلپ"></label><label>اکائی<select name="unit"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option><option>پیکٹ</option><option>لیٹر</option></select></label><label data-pack-label>فی ڈبہ / پیکٹ عدد (اختیاری)<input name="packSize" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 180"></label><label>خریداری ریٹ (اختیاری)<input name="rate" type="number" min="0" step="any" inputmode="decimal" placeholder="ریال فی اکائی"></label><p role="status" class="note"></p><div style="display:flex;gap:5px"><button type="submit" style="flex:1">محفوظ کریں</button><button type="button" class="secondary">بند کریں</button></div></form>';
  const form=d.querySelector('form');let saved=null;
- if(existing){form.querySelector('h3').textContent='سامان کی اصلاح';form.elements.namedItem('item').value=existing.name;form.elements.namedItem('unit').value=existing.unit;form.elements.namedItem('rate').value=existing.rate??'';}
+ if(existing){form.querySelector('h3').textContent='سامان کی اصلاح';form.elements.namedItem('item').value=existing.name;form.elements.namedItem('unit').value=existing.unit;form.elements.namedItem('rate').value=existing.rate??'';form.elements.namedItem('packSize').value=existing.packSize??'';}
+ const unitField=form.elements.namedItem('unit'),packField=form.elements.namedItem('packSize');const refreshPack=()=>{const show=bdStockItemPackUnit(unitField.value);form.querySelector('[data-pack-label]').hidden=!show;packField.disabled=!show;};unitField.onchange=refreshPack;refreshPack();
  form.querySelector('[type=button]').onclick=()=>d.close();
- form.onsubmit=e=>{e.preventDefault();const result=bdStockItemSave(form.elements.namedItem('item').value,form.elements.namedItem('unit').value,form.elements.namedItem('rate').value,editId);if(result.error){form.querySelector('[role=status]').textContent=result.error;return;}saved=result.record;d.close();};
+ form.onsubmit=e=>{e.preventDefault();const result=bdStockItemSave(form.elements.namedItem('item').value,form.elements.namedItem('unit').value,form.elements.namedItem('rate').value,editId,packField.disabled?'':packField.value);if(result.error){form.querySelector('[role=status]').textContent=result.error;return;}saved=result.record;d.close();};
  d.addEventListener('close',()=>{d.remove();if(saved){bdStockItemRefreshNames();onSaved?.(saved);}},{once:true});document.body.append(d);d.showModal();form.elements.namedItem('item').focus();
 }
 // Only update unsaved selections; saved purchases and stock lots keep their original values.
@@ -3413,22 +3418,43 @@ function bdStockItemRefreshDrafts(previous,record){
   const f=k=>row.querySelector('[data-b="'+k+'"]'),p=f('pick');
   const option=[...p.options].find(o=>o.value===record.id);if(option)option.textContent=record.name;
   if(p.value!==record.id)continue;
-  p.nextElementSibling.textContent=record.name+' ▾';f('spec').textContent=record.unit;
+  p.nextElementSibling.textContent=record.name+' ▾';
+  // Do not silently reinterpret an entered quantity after a packaging correction.
+  if(f('qty').value&&(bdStockItemPackSize(previous)!==bdStockItemPackSize(record)||previous.unit!==record.unit)){continue;}
+  f('spec').textContent=bdStockItemSpec(record);f('unit').value=record.unit;f('pack').value=bdStockItemPackSize(record);f('pack').readOnly=true;f('options').hidden=bdStockItemPackSize(record)<=1;
   const input=f('rate');
   if(!input.validity.badInput&&(previous.rate==null?input.value==='':input.value!==''&&Number(input.value)===Number(previous.rate)))input.value=record.rate??'';
  }
  bdBulkRecalc();
 }
+// Existing supplier catalogue entries keep their identities and specifications; only the future rate changes.
+function bdBulkMarketRateSave(uid,raw){
+ const old=bdCatData(),existing=old.find(x=>x.id===uid&&bdCatValid(x)),rate=Number(raw);
+ if(!existing||String(raw).trim()===''||!Number.isFinite(rate)||rate<=0)return {error:'درست مثبت ریٹ درج کریں۔'};
+ const record={...existing,rate};if(!bdCatValid(record))return {error:'درست ریٹ درج کریں۔'};
+ const prev=db.business;db.business={...prev,materialCatalogV1:old.map(x=>x===existing?record:x)};
+ try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){db.business=prev;return {error:'ریٹ محفوظ نہیں ہوا۔ فون کی اسٹوریج چیک کریں۔'};}
+ return {record,previous:existing};
+}
+function bdBulkMarketRateOpen(uid,onSaved){
+ const x=bdCatData().find(r=>r.id===uid&&bdCatValid(r));if(!x)return;
+ const d=document.createElement('dialog');d.dir='rtl';d.className='bd-stock-item-dialog';
+ d.innerHTML='<form><h3>ریٹ کی اصلاح</h3><p data-label></p><label>نیا ریٹ (ریال)<input name="rate" type="number" min="0.000001" step="any" required inputmode="decimal"></label><p role="status" class="note"></p><div style="display:flex;gap:5px"><button type="submit" style="flex:1">محفوظ کریں</button><button type="button" class="secondary">بند کریں</button></div></form>';
+ const form=d.querySelector('form'),input=form.elements.namedItem('rate');form.querySelector('[data-label]').textContent=bdCatLabel(x);input.value=x.rate;
+ let saved=null;form.querySelector('[type=button]').onclick=()=>d.close();
+ form.onsubmit=e=>{e.preventDefault();const result=bdBulkMarketRateSave(uid,input.value);if(result.error){form.querySelector('[role=status]').textContent=result.error;return;}saved=result;d.close();};
+ d.addEventListener('close',()=>{d.remove();if(!saved)return;for(const row of $('bdBulkBuyRows').children){const p=row.querySelector('[data-b=pick]'),o=[...p.options].find(o=>o.value===uid),r=row.querySelector('[data-b=rate]');if(o)o.textContent=bdBulkCatalogName(saved.record)+' · '+bdBulkMoney(saved.record.rate);if(p.value===uid&&!r.validity.badInput&&r.value!==''&&Number(r.value)===saved.previous.rate)r.value=saved.record.rate;}bdBulkRecalc();onSaved?.(saved.record);},{once:true});document.body.append(d);d.showModal();input.focus();
+}
 function bdBulkAdd(){
- const tr=document.createElement('tr');tr.innerHTML='<td><select data-b="pick" aria-label="سامان"><option value="">سامان چنیں</option><option value="manual">مینول سامان</option></select><input data-b="name" placeholder="نام" aria-label="مینول سامان" hidden><select data-b="unit" aria-label="یونٹ" hidden><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option><option>لیٹر</option></select><span data-b="spec" class="bd-bulk-small"></span><details data-b="options" class="bd-bulk-options" hidden><summary>پیکنگ</summary><label>فی ڈبہ عدد<input data-b="pack" type="number" min="1" step="1" value="1"></label><label>تعداد<select data-b="mode"><option value="mixed">ڈبے + کھلے پیس</option><option value="boxes">صرف مکمل ڈبے</option><option value="units">ڈبوں کی تعداد</option></select></label><label>کھلا پیس ریٹ<input data-b="loose" type="number" min="0" step="any" placeholder="خودکار"></label></details></td><td><input data-b="qty" type="number" min="0.000001" step="any" inputmode="decimal" aria-label="تعداد"><span data-b="qtyHint" class="bd-bulk-small"></span></td><td><input data-b="rate" type="number" min="0" step="any" inputmode="decimal" aria-label="ریٹ"><span data-b="rateHint" class="bd-bulk-small"></span></td><td data-b="total" class="bd-bulk-number">—</td><td><button type="button" data-b="remove" class="bd-bulk-delete" aria-label="قطار ہٹائیں">×</button></td>';
+ const tr=document.createElement('tr');tr.innerHTML='<td><select data-b="pick" aria-label="سامان"><option value="">سامان چنیں</option><option value="manual">مینول سامان</option></select><input data-b="name" placeholder="نام" aria-label="مینول سامان" hidden><select data-b="unit" aria-label="یونٹ" hidden><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option><option>پیکٹ</option><option>لیٹر</option></select><span data-b="spec" class="bd-bulk-small"></span><details data-b="options" class="bd-bulk-options" hidden><summary>پیکنگ</summary><label>فی ڈبہ عدد<input data-b="pack" type="number" min="1" step="1" value="1"></label><label>تعداد<select data-b="mode"><option value="mixed">ڈبے + کھلے پیس</option><option value="boxes">صرف مکمل ڈبے</option><option value="units">ڈبوں کی تعداد</option></select></label><label>کھلا پیس ریٹ<input data-b="loose" type="number" min="0" step="any" placeholder="خودکار"></label></details></td><td><input data-b="qty" type="number" min="0.000001" step="any" inputmode="decimal" aria-label="تعداد"><span data-b="qtyHint" class="bd-bulk-small"></span></td><td><input data-b="rate" type="number" min="0" step="any" inputmode="decimal" aria-label="ریٹ"><span data-b="rateHint" class="bd-bulk-small"></span></td><td data-b="total" class="bd-bulk-number">—</td><td><button type="button" data-b="remove" class="bd-bulk-delete" aria-label="قطار ہٹائیں">×</button></td>';
  const f=k=>tr.querySelector('[data-b="'+k+'"]');
  for(const x of bdCatData().filter(bdCatValid).sort((a,b)=>bdBulkCatalogName(a).localeCompare(bdBulkCatalogName(b))))f('pick').add(new Option(bdBulkCatalogName(x)+' · '+bdBulkMoney(x.rate),x.id));
  for(const x of bdStockItems())f('pick').add(new Option(x.name,x.id));
  f('pick').onchange=()=>{
   const custom=bdStockItemFind(f('pick').value);
-  const x=bdCatData().find(y=>y.id===f('pick').value&&bdCatValid(y)),manual=f('pick').value==='manual',size=x?bdMatPack(x,bdPackKind(x.kind)?bdMatDefaults()[x.kind]:1):1;
-  f('name').hidden=f('unit').hidden=!manual;f('name').value='';f('unit').value='عدد';f('spec').textContent=custom?custom.unit:x?(size>1?size+' فی ڈبہ':bdMatUnit(x)):'';
-  f('rate').value=custom?(custom.rate??''):x?x.rate:'';f('pack').value=size;f('pack').readOnly=!!x;f('mode').value='mixed';f('loose').value='';f('options').hidden=!(manual||size>1);f('options').open=false;
+  const x=bdCatData().find(y=>y.id===f('pick').value&&bdCatValid(y)),manual=f('pick').value==='manual',size=custom?bdStockItemPackSize(custom):x?bdMatPack(x,bdPackKind(x.kind)?bdMatDefaults()[x.kind]:1):1;
+  f('name').hidden=f('unit').hidden=!manual;f('name').value='';f('unit').value=custom?custom.unit:'عدد';f('spec').textContent=custom?bdStockItemSpec(custom):x?(size>1?size+' فی ڈبہ':bdMatUnit(x)):'';
+  f('rate').value=custom?(custom.rate??''):x?x.rate:'';f('pack').value=size;f('pack').readOnly=!!(x||custom);f('mode').value='mixed';f('loose').value='';f('options').hidden=!(manual||size>1);f('options').open=false;
   if(x?.vendor&&!bdPTVal('Vendor'))$('bdPTVendor').value=x.vendor;
   bdBulkRecalc();
  };
@@ -3443,7 +3469,7 @@ function bdBulkAdd(){
   const customList=el('div');const addCustom=button('＋ نیا سامان',()=>bdStockItemOpen(record=>{choose(record.id,record.name);drawCustom();}));addCustom.className='secondary bd-stock-item-add';addCustom.style.cssText='';
   const drawCustom=()=>{customList.replaceChildren();for(const x of bdStockItems()){
    const row=el('div');row.className='bd-stock-item-row';
-   const b=button(x.name+' · '+x.unit+(x.rate===null?'':' · '+bdBulkMoney(x.rate)),b=>choose(x.id,x.name,b));if(selected.has(x.id)){b.disabled=true;b.textContent='✓ '+b.textContent;b.style.background='#dcece3';b.style.color='#075b43';}
+   const b=button(x.name+' · '+bdStockItemSpec(x)+(x.rate===null?'':' · '+bdBulkMoney(x.rate)),b=>choose(x.id,x.name,b));if(selected.has(x.id)){b.disabled=true;b.textContent='✓ '+b.textContent;b.style.background='#dcece3';b.style.color='#075b43';}
    const edit=button('✎',()=>bdStockItemOpen(record=>{bdStockItemRefreshDrafts(x,record);drawCustom();},x.id));edit.className='secondary bd-stock-item-edit';edit.setAttribute('aria-label',x.name+' کی اصلاح');edit.title='اصلاح';
    row.append(b,edit);customList.append(row);
   }};
@@ -3451,11 +3477,12 @@ function bdBulkAdd(){
   const groups=new Map(),gauges=['0.40','0.45','0.50','0.60','0.80'];
   for(const x of bdCatData().filter(bdCatValid)){const k=JSON.stringify([x.brand||'',x.vendor||'']);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);}
   const short=x=>bdCatMetal(x.kind)?[bdCatNames(x.kind),x.type,x.length&&Number(x.length)!==3?x.length+'م':''].filter(Boolean).join(' '):[x.type||bdCatNames(x.kind),x.kind==='board'?bdMatBoardSize(x).width+'×'+bdMatBoardSize(x).length:'',Number(x.packSize)>1?x.packSize+' / ڈبہ':''].filter(Boolean).join(' ');
+  const marketEdit=(x,b,label,compact=false)=>{const edit=button('✎',()=>bdBulkMarketRateOpen(x.id,record=>{b.textContent=(selected.has(x.id)?'✓ ':'')+label(record);}));edit.className='secondary '+(compact?'bd-stock-matrix-edit':'bd-stock-item-edit');edit.setAttribute('aria-label',bdCatLabel(x)+' ریٹ کی اصلاح');edit.title='ریٹ کی اصلاح';return edit;};
   for(const [key,items] of groups){d.append(el('h4',JSON.parse(key).filter(Boolean).join(' — ')||'محفوظ ریٹس'));const rows=new Map(),other=[];
    for(const x of items){const g=Number(x.gauge).toFixed(2);if(!bdCatMetal(x.kind)||!gauges.includes(g)){other.push(x);continue;}const k=JSON.stringify([x.kind,x.type,x.length,x.packSize,x.unit]);if(!rows.has(k))rows.set(k,new Map());const row=rows.get(k);if(!row.has(g))row.set(g,[]);row.get(g).push(x);}
    if(rows.size){const t=el('table');t.style.cssText='width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px';const h=el('tr');for(const label of ['سامان',...gauges]){const th=el('th',label);th.style.cssText='padding:3px 0;font-size:10px;text-align:center';h.append(th);}t.append(h);
-    for(const row of rows.values()){const first=[...row.values()][0][0],tr=el('tr');tr.append(el('td',short(first)));for(const g of gauges){const td=el('td');td.style.cssText='padding:2px 0;text-align:center';const xs=row.get(g)||[];if(!xs.length)td.textContent='—';for(const x of xs)td.append(button(bdBulkMoney(x.rate),b=>choose(x.id,short(x)+' '+g,b)));tr.append(td);}t.append(tr);}d.append(t);}
-   for(const x of other)d.append(button(short(x)+' — '+bdBulkMoney(x.rate),b=>choose(x.id,short(x),b)));
+    for(const row of rows.values()){const first=[...row.values()][0][0],tr=el('tr');tr.append(el('td',short(first)));for(const g of gauges){const td=el('td');td.style.cssText='padding:2px 0;text-align:center';const xs=row.get(g)||[];if(!xs.length)td.textContent='—';for(const x of xs){const b=button(bdBulkMoney(x.rate),b=>choose(x.id,short(x)+' '+g,b));td.append(b,marketEdit(x,b,r=>bdBulkMoney(r.rate),true));}tr.append(td);}t.append(tr);}d.append(t);}
+   for(const x of other){const row=el('div');row.className='bd-stock-item-row';const label=r=>short(r)+' — '+bdBulkMoney(r.rate),b=button(label(x),b=>choose(x.id,short(x),b));row.append(b,marketEdit(x,b,label));d.append(row);}
   }
   d.append(button('منتخب سامان کی مقدار درج کریں',()=>d.close()));d.addEventListener('close',()=>{d.remove();const first=[...$('bdBulkBuyRows').children].find(row=>row.querySelector('[data-b="pick"]').value&&!row.querySelector('[data-b="qty"]').value);first?.querySelector('[data-b="qty"]').focus();},{once:true});document.body.append(d);d.showModal();
  };
@@ -3466,15 +3493,15 @@ function bdBulkAdd(){
 function bdBulkRead(tr){
  const f=k=>tr.querySelector('[data-b="'+k+'"]'),x=bdCatData().find(y=>y.id===f('pick').value&&bdCatValid(y)),manual=f('pick').value==='manual',qty=Number(f('qty').value),rate=Number(f('rate').value),pack=Number(f('pack').value),mode=f('mode').value,loose=bdPackManual(f('loose').value);
  const custom=bdStockItemFind(f('pick').value);
- const item=custom?custom.name:x?bdCatLabel({...x,vendor:''}):f('name').value.trim(),unit=custom?custom.unit:x?(['board','rod'].includes(x.kind)||bdCatMetal(x.kind)?'عدد':bdMatUnit(x)):f('unit').value;
- const packed=pack>1;let actual=qty,amount=bdPTRound(qty*rate),details=null;
- if(packed){const pieces=mode==='units'?qty*pack:qty,plan=bdPackPlan(pieces,pack,rate,mode==='boxes'?'boxes':'mixed',loose);actual=plan.boxes*pack+plan.remainder;amount=plan.total;details={packSize:pack,boxes:plan.boxes,remainder:plan.remainder,boxRate:rate,looseRate:plan.looseRate,mode};}
+ const item=custom?custom.name:x?bdCatLabel({...x,vendor:''}):f('name').value.trim(),unit=custom?f('unit').value:x?(['board','rod'].includes(x.kind)||bdCatMetal(x.kind)?'عدد':bdMatUnit(x)):f('unit').value;
+ const packed=pack>1,packUnit=custom?f('unit').value:'ڈبہ';let actual=qty,amount=bdPTRound(qty*rate),details=null;
+ if(packed){const pieces=mode==='units'?qty*pack:qty,plan=bdPackPlan(pieces,pack,rate,mode==='boxes'?'boxes':'mixed',loose);actual=plan.boxes*pack+plan.remainder;amount=plan.total;details={packSize:pack,boxes:plan.boxes,remainder:plan.remainder,boxRate:rate,looseRate:plan.looseRate,mode,...(custom?{packUnit}:{})};}
  const empty=!f('pick').value&&!f('qty').value&&!f('rate').value;
  const valid=!!(x||manual||custom)&&!!item&&!!f('qty').value&&!!f('rate').value&&Number.isFinite(qty)&&qty>0&&Number.isFinite(rate)&&rate>=0&&Number.isSafeInteger(pack)&&pack>=1&&(!packed||(Number.isSafeInteger(qty)&&Number.isSafeInteger(actual)&&f('loose').checkValidity()))&&Number.isFinite(amount)&&Number.isFinite(actual)&&actual>0;
  return {empty,valid,item,unit:packed?'عدد':unit,qty:actual,rate:packed?amount/actual:rate,amount,details,catalogId:custom?.id||x?.id||'',vendor:x?.vendor||'',f};
 }
 function bdBulkRecalc(){
- let total=0;for(const tr of $('bdBulkBuyRows').children){const r=bdBulkRead(tr);r.f('total').textContent=r.valid?bdBulkMoney(r.amount):'—';r.f('qtyHint').textContent=r.details?(r.details.mode==='units'?'ڈبے':'پیس'):(r.f('pick').value?r.unit:'');r.f('rateHint').textContent=r.details?'فی ڈبہ':'فی یونٹ';if(r.details&&r.valid)r.f('qtyHint').textContent+=(r.details.mode==='units'?'':' · '+r.details.boxes+' ڈبے + '+r.details.remainder);if(r.valid)total+=r.amount;}
+ let total=0;for(const tr of $('bdBulkBuyRows').children){const r=bdBulkRead(tr);r.f('total').textContent=r.valid?bdBulkMoney(r.amount):'—';r.f('qtyHint').textContent=r.details?(r.details.mode==='units'?(r.details.packUnit||'ڈبے'):'پیس'):(r.f('pick').value?r.unit:'');r.f('rateHint').textContent=r.details?'فی '+(r.details.packUnit||'ڈبہ'):'فی یونٹ';if(r.details&&r.valid)r.f('qtyHint').textContent+=(r.details.mode==='units'?'':' · '+r.details.boxes+' '+(r.details.packUnit||'ڈبے')+' + '+r.details.remainder);if(r.valid)total+=r.amount;}
  $('bdBulkTotal').textContent=bdBulkMoney(total);
 }
 function bdBulkSaveStock(){
@@ -6288,6 +6315,10 @@ html body table.bd-bulk-remain td input[type=number]{display:block!important;wid
 .bd-bulk-compact-picker .bd-stock-item-row{display:flex;align-items:center;gap:5px}
 .bd-bulk-compact-picker .bd-stock-item-row>button:first-child{flex:1;min-width:0!important;width:auto!important;overflow-wrap:anywhere}
 .bd-bulk-compact-picker button.bd-stock-item-edit{flex:0 0 32px;width:32px!important;min-width:32px!important;max-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;font-size:18px!important;line-height:1!important}
+</style>
+<style id="bd-stock-pack-editor-layout">
+.bd-stock-item-dialog [data-pack-label][hidden]{display:none!important}
+dialog.bd-bulk-compact-picker table td button.bd-stock-matrix-edit{height:20px!important;min-height:20px!important;max-height:20px!important;font-size:12px!important;background:#e3efe8!important;color:#075b43!important}
 </style>
 </body>
 </html>
