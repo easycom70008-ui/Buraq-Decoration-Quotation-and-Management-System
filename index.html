@@ -2034,7 +2034,8 @@ function clearVehicleCalc(){bdVehicleResetEdit();if($('vehicleDate'))$('vehicleD
 function restoreVehicleCalc(){try{const v=JSON.parse(localStorage.getItem('vehicle_calc_v1')||'{}');if($('vehicleDriver'))$('vehicleDriver').value=v.driver||'';if($('vehicleRate'))$('vehicleRate').value=v.rate||0;if($('vehicleTrips'))$('vehicleTrips').value=v.trips||1;if($('vehicleDate'))$('vehicleDate').value=todaySaudi();if($('vehicleSite'))$('vehicleSite').value=v.site||'';vehicleCalc()}catch(e){}}
 function getVehicleLogs(){try{const rows=JSON.parse(localStorage.getItem('vehicle_trip_logs_v1')||'[]');return Array.isArray(rows)?rows:[]}catch(e){return []}}
 function bdVehicleSiteKey(v){return String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ');}
-function bdVehicleProjectMatch(x,p,projects){if(!p)return false;if(x.projectId!=null&&x.projectId!=='')return String(x.projectId)===String(p.id);const key=bdVehicleSiteKey(x.site);return !!key&&key===bdVehicleSiteKey(p.site)&&projects.filter(q=>bdVehicleSiteKey(q.site)===key).length===1;}
+function bdVehicleLegacySiteKey(v){return bdVehicleSiteKey(v).replace(/[\u064B-\u065F\u0670\u0640\u200C\u200D\u200E\u200F]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک');}
+function bdVehicleProjectMatch(x,p,projects){if(!p)return false;if(x.projectId!=null&&x.projectId!=='')return String(x.projectId)===String(p.id);const key=bdVehicleLegacySiteKey(x.site);return !!key&&key===bdVehicleLegacySiteKey(p.site)&&projects.filter(q=>bdVehicleLegacySiteKey(q.site)===key).length===1;}
 function bdVehicleAmount(x){const rate=Number(x.rate),trips=Number(x.trips);if(x.rate!=null&&String(x.rate).trim()!==''&&Number.isFinite(rate)&&rate>=0&&Number.isSafeInteger(trips)&&trips>=1)return Math.round(rate*trips*100)/100;const total=Number(x.total);return Number.isFinite(total)&&total>=0?total:0;}
 function bdVehicleSum(rows){return Math.round(rows.reduce((n,x)=>n+Math.round(bdVehicleAmount(x)*100),0))/100;}
 function bdVehicleVisibleRows(){const p=bdOrgProject(window.bdMenuVehicleProject);return getVehicleLogs().filter(x=>!window.bdMenuVehicleProject||bdVehicleProjectMatch(x,p,db.projects));}
@@ -2158,7 +2159,7 @@ function bdCostBusinessRows(rows){
 function bdReportStockDetail(x,lots=bdPTData().lots||[]){
  if(x.kind!=='purchase'||bdIsManualBill(x))return false;
  if(String(x.note||'').trim()==='سامان اسٹاک')return true;
- return x.id!=null&&x.id!==''&&lots.some(l=>l.entryId!=null&&String(l.entryId)===String(x.id)&&l.createdEntry!==false);
+ return x.id!=null&&x.id!==''&&lots.some(l=>l.entryId!=null&&String(l.entryId)===String(x.id)&&String(l.project)===String(x.project)&&l.createdEntry!==false);
 }
 function bdReportBusinessRows(rows){
  const lots=bdPTData().lots||[];
@@ -3181,17 +3182,23 @@ function bdPTBillCoverageEdit(p,bill){
 }
 function bdPTTotals(p,t,entries,attendance,workers,vehicle,stock,projects){
  const key=String(p.id),byProject=x=>String(x.project)===key,sum=(a,f)=>a.reduce((v,x)=>v+bdPTNum(f(x)),0);
- const sources=bdPTMaterialSources(p,t,entries,stock,projects),rows=bdCostDistinct(entries).filter(byProject),covered=bdPTBillCoverage(p,t,entries),bought=sum(sources.purchases.filter(x=>bdIncludedCost(x)&&!covered.has(x.id)),x=>x.amount);
+ const sources=bdPTMaterialSources(p,t,entries,stock,projects),rows=bdCostDistinct(entries).filter(byProject),covered=bdPTBillCoverage(p,t,entries);
+ // Financial bills/purchases and the inventory register are separate ledgers.
+ // A stock movement, remaining-stock entry or register-created detail is not a second financial purchase.
+ // Preserve the existing stock-only calculation for projects without a financial manual bill.
+ const separateStock=rows.some(x=>bdIsManualBill(x)&&bdIncludedCost(x)&&bdPTNum(x.amount)>0);
+ const financialPurchases=(separateStock?rows.filter(x=>x.kind==='purchase'&&!bdReportStockDetail(x,t.lots)):sources.purchases).filter(x=>!covered.has(x.id));
+ const bought=bdPTRound(sum(financialPurchases.filter(bdIncludedCost),x=>x.amount));
  const uniqueSite=sources.uniqueSite;
- const legacy=sum(sources.legacy.filter(bdIncludedCost),x=>bdPTNum(x.qty)*bdPTNum(x.rate));
+ const legacy=separateStock?0:sum(sources.legacy.filter(bdIncludedCost),x=>bdPTNum(x.qty)*bdPTNum(x.rate));
  const trips=bdVehicleSum(bdCostVehicleRows(vehicle).filter(x=>bdVehicleProjectMatch(x,p,projects)));
- const inv=[...bdPTInventory(t).values()],used=sum(inv,x=>{const e=entries.find(e=>e.id===x.lot.entryId);return (e&&!bdIncludedCost(e))||covered.has(x.lot.entryId)?0:(x.used.get(key)||0)*bdPTNum(x.lot.rate);}),remaining=sum(inv,x=>(x.balances.get(key)||0)*bdPTNum(x.lot.rate));
+ const inv=[...bdPTInventory(t).values()],used=separateStock?0:sum(inv,x=>{const e=entries.find(e=>e.id===x.lot.entryId);return (e&&!bdIncludedCost(e))||covered.has(x.lot.entryId)?0:(x.used.get(key)||0)*bdPTNum(x.lot.rate);}),remaining=sum(inv,x=>(x.balances.get(key)||0)*bdPTNum(x.lot.rate));
  const earn=bdAttendanceAudit(attendance,workers).included.filter(x=>x.kind!=='payment'&&String(x.projectId)===key).reduce((a,x)=>a+bdPTNum(x.type)*bdAttendanceRate(x,workers.find(w=>String(w.id)===String(x.workerId))?.wage),0);
  const manual=bdPTRound(sum(bdCostDistinct(t.labor).filter(byProject),x=>x.amount)),expenses=bdPTExpenseBreakdown(rows),other=bdPTRound(expenses.daily+expenses.other+expenses.overtime);
  const {base,extra,received,contract,balance}=bdFinalAmounts(p,t.extras),income=sum(rows.filter(x=>x.kind==='income'),x=>x.amount),material=bdPTRound(bought+legacy+used),cost=bdPTRound(material+bdPTRound(earn)+manual+trips+other);
  const attendanceConflicts=bdAttendanceAudit(attendance,workers).conflicts.filter(g=>g.rows.some(a=>String(a.projectId)===key)).length;
  const unassigned=attendance.filter(x=>x.kind!=='payment'&&!x.projectId&&(p.workers||[]).includes(x.workerId)&&bdPTNum(x.type)>0).length;
- return {base,extra,contract,received,balance,income,bought,legacy,used,remaining,material:bdPTRound(material),earn:bdPTRound(earn),manual,trips,other,expenses,cost:bdPTRound(cost),profit:bdPTRound(contract+income-cost),unassigned,uniqueSite,attendanceConflicts};
+ return {base,extra,contract,received,balance,income,bought,legacy,used,remaining,separateStock,material:bdPTRound(material),earn:bdPTRound(earn),manual,trips,other,expenses,cost:bdPTRound(cost),profit:bdPTRound(contract+income-cost),unassigned,uniqueSite,attendanceConflicts};
 }
 function bdPTOpen(pid){
  const box=$('bdProjectTools');delete box.dataset.simpleTab;$('bdPTHeading').textContent='پروجیکٹ کا مکمل حساب';bdPTSelect($('bdPTProject'),db.projects.map(p=>[p.id,p.site||p.owner]),'پروجیکٹ منتخب کریں');if(pid!=null)$('bdPTProject').value=String(pid);else if(!$('bdPTProject').value&&db.projects.length===1)$('bdPTProject').value=String(db.projects[0].id);
@@ -3204,7 +3211,7 @@ function bdPTAction(label,fn){const b=document.createElement('button');b.type='b
 function bdPTRows(el,rows,describe,remove){el.replaceChildren();for(const x of rows){const d=document.createElement('div');d.style.cssText='padding:5px;border-bottom:1px solid #cce2d2;display:flex;align-items:center;justify-content:space-between;gap:5px';const l=document.createElement('span');l.textContent=describe(x);d.append(l);if(remove)d.append(bdPTAction('حذف',()=>remove(x)));el.append(d);}}
 function bdPTSetCost(source,uid,excluded){
  const p=bdPTProject(),t=bdPTData();if(!p)return;
- const entries=db.business?.entries||[],stock=getStockEntries(),sources=bdPTMaterialSources(p,t,entries,stock,db.projects),matches=(source==='purchase'?sources.purchases:sources.legacy).filter(x=>x.id===uid);
+ const entries=db.business?.entries||[],stock=getStockEntries(),sources=bdPTMaterialSources(p,t,entries,stock,db.projects),matches=(source==='purchase'?bdCostDistinct(entries).filter(x=>x.kind==='purchase'&&String(x.project)===String(p.id)):sources.legacy).filter(x=>x.id===uid);
  if(matches.length!==1||uid==null){alert('یہ ریکارڈ منفرد نہیں ہے؛ خودکار درستگی نہیں ہوئی۔');return;}
  const row=matches[0];if(excluded===!bdIncludedCost(row))return;
  const amount=source==='purchase'?bdPTNum(row.amount):bdPTNum(row.qty)*bdPTNum(row.rate);
@@ -3273,6 +3280,7 @@ function bdPTCostRender(p,t,entries,stock,v){
   const line=document.createElement('div');line.textContent=label+' — '+money(amount)+' ریال'+(row&&!bdIncludedCost(row)?' (خرچ سے الگ)':'');div.append(line);
   if(row){div.append(bdPTAction(bdIncludedCost(row)?'غلط خرچ الگ کریں':'خرچ واپس شامل کریں',()=>bdPTSetCost(source,row.id,bdIncludedCost(row))));if(source==='purchase'&&bdIsManualBill(row)&&bdIncludedCost(row))div.append(bdPTAction('اسی بل میں شامل سامان',()=>bdPTBillCoverageEdit(p,row)));}out.append(div);
  };
+ if(!v.separateStock){
  add('غیر منسلک خریداری / دستی بل کا مجموعہ',v.bought);
  for(const x of sources.purchases)add((bdIsManualBill(x)?'مینول بل':'خریداری')+' | '+[x.date,x.item,x.name,x.note].filter(Boolean).join(' — ')+(covered.has(x.id)?' — دستی بل میں شامل، دوبارہ شمار نہیں':''),covered.has(x.id)?0:bdPTNum(x.amount),x,'purchase');
  add('پرانے سامان کے اندراجات کا مجموعہ',v.legacy);
@@ -3280,6 +3288,16 @@ function bdPTCostRender(p,t,entries,stock,v){
  for(const x of sources.legacy)add('پرانا سامان | '+[x.date,x.item].filter(Boolean).join(' — '),bdPTNum(x.qty)*bdPTNum(x.rate),x,'legacy');
  add('اسٹاک میں استعمال شدہ سامان کا مجموعہ',v.used);
  for(const x of bdPTInventory(t).values()){const qty=x.used.get(String(p.id))||0;if(qty>0)add('استعمال | '+x.lot.item+' — '+fmt(qty)+' '+x.lot.unit+(covered.has(x.lot.entryId)?' — دستی بل میں شامل، دوبارہ شمار نہیں':'') ,covered.has(x.lot.entryId)?0:qty*bdPTNum(x.lot.rate));}
+  return;
+ }
+ add('حقیقی مالی خریداری / دستی بل کا مجموعہ',v.bought);
+ for(const x of bdCostDistinct(entries).filter(x=>x.kind==='purchase'&&String(x.project)===String(p.id))){
+  const detail=bdReportStockDetail(x,t.lots),linked=covered.has(x.id),label=(bdIsManualBill(x)?'مینول بل':'خریداری')+' | '+[x.date,x.item,x.name,x.note].filter(Boolean).join(' — ');
+  if(detail||linked)add(label+' — '+(linked?'دستی بل میں شامل':'سامان رجسٹر میں الگ')+'، دوبارہ شمار نہیں',0);
+  else add(label,bdPTNum(x.amount),x,'purchase');
+ }
+ for(const x of [...sources.legacy,...sources.duplicate])add('پرانا سامان رجسٹر (مالی خرچ میں شامل نہیں) | '+[x.date,x.item].filter(Boolean).join(' — '),0);
+ for(const x of bdPTInventory(t).values()){const qty=x.used.get(String(p.id))||0;if(qty>0)add('اسٹاک کا استعمال (مالی خرچ میں شامل نہیں) | '+x.lot.item+' — '+fmt(qty)+' '+x.lot.unit,0);}
 }
 function bdBulkView(mode){
  const purchase=mode!=='remain';
@@ -3350,7 +3368,7 @@ function bdPTRender(){
  const v=bdPTTotals(p,t,entries,db.attendance,db.workers,getVehicleLogs(),getStockEntries(),db.projects);
  const amount=x=>money(x)+' ریال';
  bdPTCostRender(p,t,entries,getStockEntries(),v);bdPTForecastRender(p,t,v);
- $('bdPTProfitRows').innerHTML=[['اصل طے شدہ کوٹیشن',v.base],['اضافی منظور شدہ کام',v.extra],['کل طے شدہ آمدنی',v.contract],['دیگر درج آمدنی',v.income],['سامان کی لاگت (استعمال + غیر منسلک خریداری)',v.material],['مزدوری (منسلک حاضری)',v.earn],['غیر منسلک مزدوری',v.manual],...bdPTExpenseLines(v),['کل درج شدہ لاگت',v.cost],[v.profit>=0?'آمدنی منہا موجودہ لاگت (باقی خرچ کے بغیر)':'موجودہ لاگت کا نقصان (باقی خرچ کے بغیر)',Math.abs(v.profit)],['بچا ہوا سامان (خریداری قیمت)',v.remaining],['مالک سے وصولی',v.received],['وصولی اور دیگر آمدنی منہا درج لاگت',v.received+v.income-v.cost]].map(x=>bdPTLine(x[0],amount(x[1]))).join('')+'<p class="note">یہ موجودہ درج شدہ لاگت اور طے شدہ آمدنی پر مبنی تخمینہ ہے، حتمی اکاؤنٹنگ منافع نہیں؛ ٹیکس کی علیحدہ تطبیق اور غیر درج اخراجات حساب میں نہیں۔ منسلک حاضری موجودہ اجرت سے شمار ہوتی ہے؛ ادائیگی دوبارہ شامل نہیں۔ پرانے الگ خریداری اور اسٹاک اندراجات دو بار نہ درج کریں۔'+(v.unassigned?' غیر منسلک حاضری: '+v.unassigned+' اندراج؛ صرف متعلقہ مزدوری دستی شامل کریں۔':'')+(!v.uniqueSite?' ایک جیسے پروجیکٹ نام کی وجہ سے پرانے نام والے گاڑی/سامان اندراجات شامل نہیں۔':'')+'</p>';
+ $('bdPTProfitRows').innerHTML=[['اصل طے شدہ کوٹیشن',v.base],['اضافی منظور شدہ کام',v.extra],['کل طے شدہ آمدنی',v.contract],['دیگر درج آمدنی',v.income],[v.separateStock?'سامان کا حقیقی مالی خرچ':'سامان کی لاگت (استعمال + غیر منسلک خریداری)',v.material],['مزدوری (منسلک حاضری)',v.earn],['غیر منسلک مزدوری',v.manual],...bdPTExpenseLines(v),['کل درج شدہ لاگت',v.cost],[v.profit>=0?'آمدنی منہا موجودہ لاگت (باقی خرچ کے بغیر)':'موجودہ لاگت کا نقصان (باقی خرچ کے بغیر)',Math.abs(v.profit)],['بچا ہوا سامان (خریداری قیمت)',v.remaining],['مالک سے وصولی',v.received],['وصولی اور دیگر آمدنی منہا درج لاگت',v.received+v.income-v.cost]].map(x=>bdPTLine(x[0],amount(x[1]))).join('')+'<p class="note">یہ موجودہ درج شدہ لاگت اور طے شدہ آمدنی پر مبنی تخمینہ ہے، حتمی اکاؤنٹنگ منافع نہیں؛ ٹیکس کی علیحدہ تطبیق اور غیر درج اخراجات حساب میں نہیں۔ منسلک حاضری موجودہ اجرت سے شمار ہوتی ہے؛ ادائیگی دوبارہ شامل نہیں۔ پرانے الگ خریداری اور اسٹاک اندراجات دو بار نہ درج کریں۔'+(v.unassigned?' غیر منسلک حاضری: '+v.unassigned+' اندراج؛ صرف متعلقہ مزدوری دستی شامل کریں۔':'')+(!v.uniqueSite?' ایک جیسے پروجیکٹ نام کی وجہ سے پرانے نام والے گاڑی/سامان اندراجات شامل نہیں۔':'')+'</p>';
  $('bdPTFinal').innerHTML=[['اصل کوٹیشن',v.base],['اضافی کام',v.extra],['آخری بل',v.contract],['وصولی',v.received],[v.balance>=0?'بقایا':'زائد وصولی',Math.abs(v.balance)]].map(x=>bdPTLine(x[0],amount(x[1]))).join('');
  bdPTRows($('bdPTLaborRows'),t.labor.filter(same),x=>x.date+' — '+x.note+' — '+amount(x.amount),x=>bdPTDelete('labor',x.id));
  bdPTExtraRows(t.extras.filter(same));
@@ -5314,7 +5332,7 @@ function bdProjectExpenseAudit(box,p,v){
    const tr=body.insertRow();
    const date=tr.insertCell();date.className='bd-exp-audit-num';const raw=String(x.date??'');const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);date.textContent=match?match[3]+'/'+match[2]+'/'+match[1].slice(-2):raw;
    const detail=tr.insertCell();
-   const label=source==='vehicle'?['گاڑی',x.driver].filter(Boolean).join(' — '):x.dailyExpenseV1===true?'روزانہ اخراجات':x.kind==='overtime'?'اوور ٹائم':'دیگر خرچ';
+   const label=source==='vehicle'?['گاڑی',x.driver,(Number.isSafeInteger(Number(x.trips))&&Number(x.trips)>0?String(x.trips)+' چکر':'')].filter(Boolean).join(' — '):x.dailyExpenseV1===true?'روزانہ اخراجات':x.kind==='overtime'?'اوور ٹائم':'دیگر خرچ';
    const title=document.createElement('b');title.textContent=label;detail.append(title);
    // Compact only the generated category amounts; retain free-text notes unchanged.
    let description=x.note||'';
