@@ -3513,6 +3513,26 @@ function bdBulkRegisterRows(t,key){
  const inv=bdPTInventory(bdBulkPreviewInventory(t,key));
  return [...inv.values()].filter(x=>String(x.lot.project)===key||x.balances.has(key)||x.used.has(key));
 }
+// Display only: keep the original lot name and metadata unchanged.
+function bdBulkRemainingShortName(l){
+ const full=String(l.item||'سامان').trim(),parts=full.split(/\s+—\s+/);
+ const names=['حریق اور رطوبہ','آسو سیمنٹ بورڈ','سیمنٹ بورڈ','سیلنگ مسمار','دیوار مسمار','سیلنگ پاسنر','دیوار پاسنر','سیلنگ فاسنر','دیوار فاسنر','ڈبل زاویہ','وائر کلپ','رطوبہ بورڈ','حریق بورڈ','عادی بورڈ','رنر','اسٹڈ','جسر','اومیگا','زاویہ','سیخ','ٹیوب','شیڈو','رطوبہ','حریق','عادی','مسمار','پاسنر','فاسنر','بورڈ'];
+ for(const part of parts){
+  for(const name of names){
+   if(!part.startsWith(name))continue;
+   const rest=part.slice(name.length).trim();
+   if(rest&&!/^(?:\(?\s*[\d۰-۹٠-٩]|\/)/.test(rest))continue;
+   return ({'رطوبہ':'رطوبہ بورڈ','حریق':'حریق بورڈ','عادی':'عادی بورڈ','حریق اور رطوبہ':'حریق اور رطوبہ بورڈ','سیلنگ مسمار':'مسمار'})[name]||name;
+  }
+ }
+ // Other catalog types have a trailing specification in parentheses; manual names stay intact.
+ if(l.catalogId){const label=parts.find(p=>/\s*\([^)]*\)$/.test(p));if(label)return label.replace(/\s*\([^)]*\)$/,'').trim()||full;}
+ return full;
+}
+function bdBulkRemainingNameCell(cell,l,info){
+ cell.textContent=bdBulkRemainingShortName(l);
+ cell.title=[l.item,l.unit,l.date,l.vendor,info].filter(Boolean).join(' · ');
+}
 function bdBulkRenderAllProjects(t){
  const out=$('bdPTStockRows');out.replaceChildren();$('bdBulkRemainSave').hidden=true;$('bdBulkRemainSave').style.display='none';
  const keys=new Set(db.projects.map(p=>String(p.id)));
@@ -3528,7 +3548,7 @@ function bdBulkRenderAllProjects(t){
   const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل خرید</th><th>استعمال</th><th>باقی</th></tr></thead><tbody></tbody>';
   for(const x of rows){
    const l=x.lot,remaining=x.balances.get(key)||0,used=x.used.get(key)||0,tr=table.tBodies[0].insertRow(),cell=tr.insertCell();
-   cell.textContent=l.item;const sub=document.createElement('span');sub.className='bd-bulk-small';sub.textContent=[l.unit,l.date,l.openingStock?'پرانا اسٹاک — اصل خرید نامعلوم':String(l.project)!==key?'منتقل شدہ اسٹاک':''].filter(Boolean).join(' · ');cell.append(sub);
+   bdBulkRemainingNameCell(cell,l,l.openingStock?'پرانا اسٹاک — اصل خرید نامعلوم':String(l.project)!==key?'منتقل شدہ اسٹاک':'');
    // Match the existing per-project register, including fully consumed items.
    for(const value of [l.openingStock?'—':bdBulkText(remaining+used),l.openingStock&&used===0?'—':bdBulkText(used),bdBulkText(remaining)])tr.insertCell().textContent=value;
   }
@@ -3543,7 +3563,7 @@ function bdBulkRenderRemaining(local,key,t){
  if(!local.length){out.textContent='اس پروجیکٹ میں ابھی کوئی سامان نہیں۔';out.append(bdBulkOtherStock(t,key));return;}
  const table=document.createElement('table');table.className='bd-bulk-table bd-bulk-remain';table.innerHTML='<thead><tr><th>سامان</th><th>کل خرید</th><th style="white-space:nowrap;word-break:normal;overflow-wrap:normal">استعمال</th><th>باقی</th></tr></thead><tbody></tbody>';const body=table.tBodies[0];
  for(const x of local){const l=x.lot,available=x.balances.get(key)||0,used=x.used.get(key)||0,tr=body.insertRow();tr.dataset.lot=l.id;tr.dataset.available=available;
-  const item=tr.insertCell();item.textContent=l.item;const sub=document.createElement('span');sub.className='bd-bulk-small';sub.textContent=l.unit+' · '+l.date;item.append(sub);if(l.openingStock){const hint=document.createElement('span');hint.className='bd-bulk-small';hint.textContent=bdBulkOpeningUncertain(l,inv,key)?'پرانا اسٹاک — مماثل خرید؛ تصدیق ضروری':'پرانا اسٹاک — اصل خرید نامعلوم';item.append(hint);}
+  const item=tr.insertCell();bdBulkRemainingNameCell(item,l,l.openingStock?'پرانا اسٹاک — اصل خرید نامعلوم':'');if(l.openingStock){const hint=document.createElement('span');hint.className='bd-bulk-small';hint.textContent=bdBulkOpeningUncertain(l,inv,key)?'پرانا اسٹاک — مماثل خرید؛ تصدیق ضروری':'پرانا اسٹاک — اصل خرید نامعلوم';item.append(hint);}
   if(String(l.project)===key&&!String(l.id).startsWith('pending:')&&t.lots.some(y=>y.id===l.id)){const e=bdPTAction('✎',()=>bdBulkCorrectLot(l.id));e.setAttribute('aria-label','کوریکشن');e.classList.add('bd-reg-mini');e.style.cssText='font-size:13px;padding:2px 5px;margin:2px;color:#08743a';item.append(e);if(l.openingStock&&!t.moves.some(m=>m.lot===l.id)){const link=bdPTAction('منسلک',()=>bdBulkLinkRemaining(l.id));link.classList.add('bd-reg-mini');item.append(link);}if(l.openingStock&&bdBulkOpeningUncertain(l,inv,key))item.append(bdPTAction('الگ اسٹاک',()=>bdBulkConfirmSeparate(l.id)));const b=bdPTAction('حذف',()=>{if(t.moves.some(m=>m.lot===l.id)){alert('حذف سے پہلے استعمال کی کوریکشن صفر کریں اور منتقلی واپس کریں۔');return;}bdPTRemoveLot(l.id);});b.classList.add('bd-reg-mini');b.textContent='×';b.setAttribute('aria-label','حذف');b.style.cssText='font-size:10px;padding:2px;margin:2px;color:#b91c1c';item.append(b);}
   tr.insertCell().textContent=l.openingStock?'—':bdBulkText(available+used);
   const input=document.createElement('input');input.type='number';input.min='0';input.max=String(Math.max(0,available));input.step=l.packing?'1':'any';input.inputMode=l.packing?'numeric':'decimal';input.value=String(available);input.disabled=available<=0||bdBulkOpeningUncertain(l,inv,key);input.setAttribute('aria-label','باقی '+l.item);const u=tr.insertCell();tr.insertCell().append(input);const update=()=>{const n=Number(input.value),ok=input.value!==''&&input.checkValidity()&&n<=available+1e-8;u.textContent=ok&&(!l.openingStock||used+available-n>0)?bdBulkText(used+available-n):'—';};input.oninput=update;update();
