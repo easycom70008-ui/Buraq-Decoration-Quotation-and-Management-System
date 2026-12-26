@@ -3055,13 +3055,55 @@ function bdPTMaterialSources(p,t,entries,stock,projects){
  const duplicate=old.filter(b=>actual.filter(a=>bdIncludedCost(a)&&same(a,b)).length===1&&old.filter(c=>String(c.date)===String(b.date)&&bdPTKey(c.item)===bdPTKey(b.item)&&Number(c.qty)===Number(b.qty)&&Number(c.rate)===Number(b.rate)).length===1);
  return {uniqueSite,purchases:actual.filter(x=>!linked.has(x.id)),legacy:old.filter(x=>!duplicate.includes(x)),duplicate};
 }
+// A manual bill and its explicitly confirmed item details are one purchase.
+// Keep the purchase/stock rows unchanged; only the originating project's cost is deduplicated.
+function bdPTBillCoverage(p,t,entries){
+ const key=String(p.id),rows=bdCostDistinct(entries),byId=uid=>rows.filter(x=>x.id===uid&&uid!=null&&uid!=='');
+ const candidates=new Map(),ambiguous=new Set();
+ for(const link of (Array.isArray(t.billCoverage)?t.billCoverage:[])){
+  if(String(link.project)!==key||!Array.isArray(link.entryIds))continue;
+  const bills=byId(link.billId);
+  if(bills.length!==1||String(bills[0].project)!==key||!bdIsManualBill(bills[0])||!bdIncludedCost(bills[0])||bdPTNum(bills[0].amount)<=0||t.lots.some(l=>l.entryId===link.billId))continue;
+  for(const uid of link.entryIds){
+   const xs=byId(uid);
+   if(xs.length!==1||String(xs[0].project)!==key||xs[0].kind!=='purchase'||bdIsManualBill(xs[0])||!bdIncludedCost(xs[0]))continue;
+   if(candidates.has(uid)&&candidates.get(uid)!==link.billId)ambiguous.add(uid);
+   else candidates.set(uid,link.billId);
+  }
+ }
+ for(const uid of ambiguous)candidates.delete(uid);
+ return candidates;
+}
+function bdPTBillCoverageEdit(p,bill){
+ const t=bdPTData(),entries=bdCostDistinct(db.business?.entries||[]),key=String(p.id),coverage=bdPTBillCoverage(p,t,entries);
+ const rows=entries.filter(x=>x.id!=null&&x.id!==''&&entries.filter(y=>y.id===x.id).length===1&&String(x.project)===key&&x.kind==='purchase'&&!bdIsManualBill(x)&&bdIncludedCost(x)&&(!coverage.has(x.id)||coverage.get(x.id)===bill.id));
+ const d=document.createElement('dialog');d.dir='rtl';d.style.cssText='width:90%;max-width:460px;max-height:85vh;overflow:auto;padding:12px;border:1px solid #08743a;border-radius:12px;background:#f4faf6;color:#12452d';
+ const h=document.createElement('h3');h.textContent='اسی دستی بل میں شامل سامان';d.append(h);
+ const note=document.createElement('p');note.textContent=bill.date+' — '+money(bill.amount)+' ریال۔ صرف اسی بل کا سامان منتخب کریں، الگ خریداری نہیں۔ اصل بل اور اسٹاک محفوظ رہیں گے۔';d.append(note);
+ const picks=[];
+ for(const x of rows){
+  const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #cce2d2';
+  const input=document.createElement('input');input.type='checkbox';input.style.cssText='width:20px;height:20px;flex:none';input.checked=coverage.get(x.id)===bill.id;
+  const span=document.createElement('span');span.textContent=[x.item,x.date,'تعداد '+x.qty,money(x.amount)+' ریال'].filter(Boolean).join(' — ');label.append(input,span);d.append(label);picks.push({x,input});
+ }
+ const total=document.createElement('p'),update=()=>{total.textContent='منتخب سامان کی رقم: '+money(picks.filter(r=>r.input.checked).reduce((n,r)=>n+bdPTNum(r.x.amount),0))+' ریال';};for(const r of picks)r.input.onchange=update;update();d.append(total);
+ const save=bdPTAction('تعلق محفوظ کریں',()=>{
+  const ids=picks.filter(r=>r.input.checked).map(r=>r.x.id),current=bdPTData();
+  if(current!==t&&db.business?.projectToolsV1){alert('ریکارڈ بدل گیا ہے۔ دوبارہ کھولیں۔');d.close();return;}
+  if(!confirm(ids.length?'تصدیق کریں: منتخب سامان اسی دستی بل میں شامل ہے۔ خرچ صرف ایک بار شمار ہوگا۔':'اس بل سے سامان کا تعلق ہٹا دیں؟'))return;
+  const billCoverage=(Array.isArray(t.billCoverage)?t.billCoverage:[]).filter(l=>!(String(l.project)===key&&l.billId===bill.id));
+  if(ids.length)billCoverage.push({project:p.id,billId:bill.id,entryIds:ids});
+  if(bdPTCommit({...t,billCoverage}))d.close();
+ });
+ d.append(save,bdPTAction('منسوخ',()=>d.close()));d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+}
 function bdPTTotals(p,t,entries,attendance,workers,vehicle,stock,projects){
  const key=String(p.id),byProject=x=>String(x.project)===key,sum=(a,f)=>a.reduce((v,x)=>v+bdPTNum(f(x)),0);
- const sources=bdPTMaterialSources(p,t,entries,stock,projects),rows=bdCostDistinct(entries).filter(byProject),bought=sum(sources.purchases.filter(bdIncludedCost),x=>x.amount);
+ const sources=bdPTMaterialSources(p,t,entries,stock,projects),rows=bdCostDistinct(entries).filter(byProject),covered=bdPTBillCoverage(p,t,entries),bought=sum(sources.purchases.filter(x=>bdIncludedCost(x)&&!covered.has(x.id)),x=>x.amount);
  const uniqueSite=sources.uniqueSite;
  const legacy=sum(sources.legacy.filter(bdIncludedCost),x=>bdPTNum(x.qty)*bdPTNum(x.rate));
  const trips=bdVehicleSum(bdCostVehicleRows(vehicle).filter(x=>bdVehicleProjectMatch(x,p,projects)));
- const inv=[...bdPTInventory(t).values()],used=sum(inv,x=>{const e=entries.find(e=>e.id===x.lot.entryId);return e&&!bdIncludedCost(e)?0:(x.used.get(key)||0)*bdPTNum(x.lot.rate);}),remaining=sum(inv,x=>(x.balances.get(key)||0)*bdPTNum(x.lot.rate));
+ const inv=[...bdPTInventory(t).values()],used=sum(inv,x=>{const e=entries.find(e=>e.id===x.lot.entryId);return (e&&!bdIncludedCost(e))||covered.has(x.lot.entryId)?0:(x.used.get(key)||0)*bdPTNum(x.lot.rate);}),remaining=sum(inv,x=>(x.balances.get(key)||0)*bdPTNum(x.lot.rate));
  const earn=bdAttendanceAudit(attendance,workers).included.filter(x=>x.kind!=='payment'&&String(x.projectId)===key).reduce((a,x)=>a+bdPTNum(x.type)*bdAttendanceRate(x,workers.find(w=>String(w.id)===String(x.workerId))?.wage),0);
  const manual=bdPTRound(sum(bdCostDistinct(t.labor).filter(byProject),x=>x.amount)),expenses=bdPTExpenseBreakdown(rows),other=bdPTRound(expenses.daily+expenses.other+expenses.overtime);
  const {base,extra,received,contract,balance}=bdFinalAmounts(p,t.extras),income=sum(rows.filter(x=>x.kind==='income'),x=>x.amount),material=bdPTRound(bought+legacy+used),cost=bdPTRound(material+bdPTRound(earn)+manual+trips+other);
@@ -3143,19 +3185,19 @@ function bdPTClearForecast(){
 function bdPTCostRender(p,t,entries,stock,v){
  const out=$('bdPTCostRows');out.replaceChildren();
  if(!p)return;
- const sources=bdPTMaterialSources(p,t,entries,stock,db.projects);
+ const sources=bdPTMaterialSources(p,t,entries,stock,db.projects),covered=bdPTBillCoverage(p,t,entries);
  const add=(label,amount,row,source)=>{
   const div=document.createElement('div');div.className='summary';div.style.cssText='margin:4px 0;padding:6px;overflow-wrap:anywhere';
   const line=document.createElement('div');line.textContent=label+' — '+money(amount)+' ریال'+(row&&!bdIncludedCost(row)?' (خرچ سے الگ)':'');div.append(line);
-  if(row)div.append(bdPTAction(bdIncludedCost(row)?'غلط خرچ الگ کریں':'خرچ واپس شامل کریں',()=>bdPTSetCost(source,row.id,bdIncludedCost(row))));out.append(div);
+  if(row){div.append(bdPTAction(bdIncludedCost(row)?'غلط خرچ الگ کریں':'خرچ واپس شامل کریں',()=>bdPTSetCost(source,row.id,bdIncludedCost(row))));if(source==='purchase'&&bdIsManualBill(row)&&bdIncludedCost(row))div.append(bdPTAction('اسی بل میں شامل سامان',()=>bdPTBillCoverageEdit(p,row)));}out.append(div);
  };
  add('غیر منسلک خریداری / دستی بل کا مجموعہ',v.bought);
- for(const x of sources.purchases)add((bdIsManualBill(x)?'مینول بل':'خریداری')+' | '+[x.date,x.item,x.name,x.note].filter(Boolean).join(' — '),bdPTNum(x.amount),x,'purchase');
+ for(const x of sources.purchases)add((bdIsManualBill(x)?'مینول بل':'خریداری')+' | '+[x.date,x.item,x.name,x.note].filter(Boolean).join(' — ')+(covered.has(x.id)?' — دستی بل میں شامل، دوبارہ شمار نہیں':''),covered.has(x.id)?0:bdPTNum(x.amount),x,'purchase');
  add('پرانے سامان کے اندراجات کا مجموعہ',v.legacy);
  for(const x of sources.duplicate||[])add('اصل خریداری سے یکساں پرانا اندراج — دوبارہ شمار نہیں ہوا | '+[x.date,x.item].join(' — '),0);
  for(const x of sources.legacy)add('پرانا سامان | '+[x.date,x.item].filter(Boolean).join(' — '),bdPTNum(x.qty)*bdPTNum(x.rate),x,'legacy');
  add('اسٹاک میں استعمال شدہ سامان کا مجموعہ',v.used);
- for(const x of bdPTInventory(t).values()){const qty=x.used.get(String(p.id))||0;if(qty>0)add('استعمال | '+x.lot.item+' — '+fmt(qty)+' '+x.lot.unit,qty*bdPTNum(x.lot.rate));}
+ for(const x of bdPTInventory(t).values()){const qty=x.used.get(String(p.id))||0;if(qty>0)add('استعمال | '+x.lot.item+' — '+fmt(qty)+' '+x.lot.unit+(covered.has(x.lot.entryId)?' — دستی بل میں شامل، دوبارہ شمار نہیں':'') ,covered.has(x.lot.entryId)?0:qty*bdPTNum(x.lot.rate));}
 }
 function bdBulkView(mode){
  const purchase=mode!=='remain';
