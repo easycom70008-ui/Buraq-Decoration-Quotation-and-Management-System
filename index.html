@@ -5878,8 +5878,8 @@ html body table.bd-bulk-remain td button[aria-label="حذف"]{color:#b91c1c!impo
 html body table.bd-bulk-remain td input[type=number]{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;height:28px!important;min-height:28px!important;padding:1px!important;margin:0!important;font-size:12px!important;text-align:center!important}
 </style>
 <style id="bd-opening-stock-unit-layout">
-/* Keep opening-stock controls on one RTL row; the item receives all spare width. */
-#bdDirectRemainRows .bd-rem-row{grid-template-columns:minmax(0,1fr) 54px 70px 30px!important;gap:4px!important}
+/* Opening-stock RTL row: 50/17/23/10 percent of available track width (after gaps). */
+#bdDirectRemainRows .bd-rem-row{grid-template-columns:minmax(0,50fr) minmax(0,17fr) minmax(0,23fr) minmax(0,10fr)!important;gap:4px!important}
 #bdDirectRemainRows .bd-rem-row > :is(input,select,button){box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;height:38px!important;min-height:38px!important;font-size:14px!important}
 #bdDirectRemainRows .bd-rem-row > input{padding:4px 5px!important}
 #bdDirectRemainRows input[data-rem="qty"]{text-align:center;appearance:textfield;-moz-appearance:textfield}
