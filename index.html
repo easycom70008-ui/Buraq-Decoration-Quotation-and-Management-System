@@ -3165,6 +3165,14 @@ function bdBulkView(mode){
  $('bdBulkRemainingTab').setAttribute('aria-pressed',String(!purchase));
  if(mode==='buy')$('bdBulkBuyPanel').open=true;
 }
+function bdBulkHistoryShortName(e){
+ const full=String(e.item||'بل');
+ // Shorten catalog-generated labels for this table only; leave manual names intact.
+ const parts=full.split(' — ');
+ const isCatalog=!!e.catalogId||/^(?:رنر|اسٹڈ|جسر|اومیگا|زاویہ|سیخ|ٹیوب|ڈبل زاویہ|شیڈو|عادی|رطوبہ|حریق|سیمنٹ بورڈ|مسمار|پاسنر|بورڈ)(?:\s|\(|$)/.test(parts[1]||'');
+ if(!isCatalog)return full;
+ return (parts.length>1?parts.slice(1).join(' — '):full).replace(/(\d)\s+(mm|m|سم|م)(?=\s|\/|\)|$)/g,'$1$2').replace(/\s*\/\s*/g,'/').trim();
+}
 function bdBulkHistoryRender(){
  const out=$('bdBulkHistoryRows');if(!out)return;out.replaceChildren();
  const p=bdPTProject(),key=p?String(p.id):'',t=bdPTData(),projects=db.projects||[];
@@ -3180,10 +3188,11 @@ function bdBulkHistoryRender(){
  for(const [k,group] of groups){
   const project=projects.find(q=>String(q.id)===k);
   if(!p)heading(project?.site||project?.owner||(k?'پرانا پروجیکٹ ('+k+')':'بغیر پروجیکٹ کی خریداری'));
-  const table=makeTable();
+  const table=makeTable();table.tHead.rows[0].cells[0].textContent='سامان';
   for(const e of group){
-   const tr=table.tBodies[0].insertRow(),cell=tr.insertCell();cell.textContent=e.item||'بل';
-   const sub=document.createElement('span');sub.className='bd-bulk-small';sub.textContent=[e.name,e.date,e.unit,bdIncludedCost(e)?'':'خرچ سے الگ'].filter(Boolean).join(' · ');cell.append(sub);
+   const tr=table.tBodies[0].insertRow(),cell=tr.insertCell();cell.textContent=bdBulkHistoryShortName(e);
+   cell.title=[e.item||'بل',e.name,e.date,e.unit].filter(Boolean).join(' · ');
+   if(!bdIncludedCost(e)){const sub=document.createElement('span');sub.className='bd-bulk-small';sub.textContent='خرچ سے الگ';cell.append(sub);}
    const lot=t.lots.find(l=>l.entryId===e.id&&String(l.project)===k);if(lot&&p&&k===key){const edit=bdPTAction('✎',()=>bdBulkCorrectLot(lot.id));edit.setAttribute('aria-label','کوریکشن');cell.append(edit);}
    addCells(tr,[e.qty,e.rate,e.amount]);
   }
