@@ -1106,6 +1106,7 @@ function bdMenuRoute(route){
 }
 
 function renderManager(){
+ if(typeof bdRecoverConfirmedManualBill==='function')bdRecoverConfirmedManualBill();
  const chosen=new Set([...$('pWorkers').querySelectorAll('input:checked')].map(o=>o.value)); $('pWorkers').innerHTML=db.workers.map(w=>`<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:auto" value="${esc(w.id)}" ${chosen.has(w.id)?'checked':''} onchange="showProjectWorkerNames()">${esc(w.name)}</label>`).join('');showProjectWorkerNames();$('attWorker').innerHTML=db.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');$('payWorker').innerHTML=db.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');
  const month=$('attMonth')?.value||todaySaudi().slice(0,7);const current=db.attendance.filter(a=>a.date.startsWith(month));
  const monthlyRows=db.workers.map(w=>({w,t:workerTotals(w,month)}));
@@ -2778,7 +2779,7 @@ function bdBillRows(){return (bizData().entries||[]).filter(x=>String(x.project)
 function bdManualBillRestorePlan(entries,pid,uid){
  const matches=bdCostDistinct(entries).filter(x=>String(x.project)===String(pid)&&x.id===uid);
  if(uid==null||uid===''||matches.length!==1||!bdIsManualBill(matches[0])||bdIncludedCost(matches[0])||bdPTNum(matches[0].amount)<=0)return null;
- const bill=matches[0];return {bill,entries:entries.map(x=>String(x.project)===String(pid)&&x.id===uid?{...x,bdExcludedCost:false}:x)};
+ const bill=matches[0];return {bill,entries:entries.map(x=>String(x.project)===String(pid)&&x.id===uid?{...x,bdExcludedCost:false,bdManualBillExclusionConfirmed:false}:x)};
 }
 function bdManualBillRestore(pid,uid){
  const plan=bdManualBillRestorePlan(db.business?.entries||[],pid,uid);if(!plan){alert('یہ بل منفرد نہیں یا پہلے سے خرچ میں شامل ہے۔');return;}
@@ -2786,8 +2787,8 @@ function bdManualBillRestore(pid,uid){
  if(bdExpenseCommit(plan.entries)){if($('bdBillDialog')?.open)bdBillRender();}
 }
 function bdProjectManualBillNotice(box,p,v){
- if(!v.excludedManual&&v.separateStock)return;
- const row=document.createElement('p');row.className='note';row.textContent=v.excludedManual?'دستی بل خرچ سے الگ ہے۔ اصل بل کی تصدیق کریں۔':'کوئی شامل شدہ دستی بل نہیں؛ رجسٹر کی خرید اور استعمال کی لاگت الگ ہیں۔';
+ if(!v.excludedManual)return;
+ const row=document.createElement('p');row.className='note';row.textContent='دستی بل خرچ میں شامل نہیں۔';
  const button=bdPTAction('دستی بل دیکھیں',()=>bdBillOpen(p.id));row.append(' ',button);box.insertBefore(row,box.children[1]||null);
 }
 function bdBillPaymentFields(){const credit=$('bdBillPayment').value==='credit';$('bdBillVendorBox').hidden=!credit;$('bdBillVendor').required=credit;}
@@ -3206,6 +3207,40 @@ function bdPTBillCoverage(p,t,entries){
  bdPTConfirmedFilaCoverage(p,t,rows,candidates,ambiguous);
  return candidates;
 }
+// Recover only the already user-confirmed historical bill, using the existing exact
+// coverage evidence and stable project/record IDs. Never guess a new bill or amount.
+function bdConfirmedManualBillRepair(data){
+ const entries=data.business?.entries,projects=data.projects||[],t=data.business?.projectToolsV1||{lots:[]};
+ if(!Array.isArray(entries)||!Array.isArray(t.lots)||!entries.some(x=>bdIsManualBill(x)&&!bdIncludedCost(x)&&!x.bdManualBillExclusionConfirmed))return null;
+ const distinct=bdCostDistinct(entries),siteKey=p=>bdPTKey(p.site).replace(/[يى]/g,'ی');
+ const plans=[];
+ for(const p of projects){
+  if(p.id==null||p.id===''||projects.filter(q=>String(q.id)===String(p.id)).length!==1||projects.filter(q=>siteKey(q)===siteKey(p)).length!==1)continue;
+  const rows=distinct.filter(x=>String(x.project)===String(p.id));
+  for(const bill of rows.filter(x=>bdIsManualBill(x)&&!bdIncludedCost(x)&&!x.bdManualBillExclusionConfirmed)){
+   const plan=bdManualBillRestorePlan(entries,p.id,bill.id);if(!plan)continue;
+   const restored=bdCostDistinct(plan.entries).filter(x=>String(x.project)===String(p.id)),coverage=new Map();
+   // The existing historical matcher verifies the already-confirmed exact purchase details.
+   const links=Array.isArray(t.billCoverage)?t.billCoverage:[];
+   const historical={...t,billCoverage:links.filter(l=>!(String(l.project)===String(p.id)&&l.billId===bill.id))};
+   bdPTConfirmedFilaCoverage(p,historical,restored,coverage,new Set());
+   if(!coverage.size||![...coverage.values()].every(uid=>uid===bill.id))continue;
+   const effective=bdPTBillCoverage(p,t,plan.entries);
+   if([...coverage].some(([uid,owner])=>effective.get(uid)!==owner))continue;
+   // Do not revive a second financial bill for the same documented purchase.
+   if(rows.some(x=>x.id!==bill.id&&bdIsManualBill(x)&&bdIncludedCost(x)&&x.date===bill.date&&bdPTRound(x.amount)===bdPTRound(bill.amount)))continue;
+   plans.push(plan.entries);
+  }
+ }
+ return plans.length===1?plans[0]:null;
+}
+function bdRecoverConfirmedManualBill(){
+ const entries=bdConfirmedManualBillRepair(db);if(!entries)return false;
+ const before=db.business;
+ db.business={...before,entries};
+ try{localStorage.setItem(STORE,JSON.stringify(db));return true;}catch(e){db.business=before;return false;}
+}
+document.addEventListener('DOMContentLoaded',()=>{if(bdRecoverConfirmedManualBill())renderManager();});
 function bdPTBillCoverageEdit(p,bill){
  const t=bdPTData(),entries=bdCostDistinct(db.business?.entries||[]),key=String(p.id),coverage=bdPTBillCoverage(p,t,entries);
  const rows=entries.filter(x=>x.id!=null&&x.id!==''&&entries.filter(y=>y.id===x.id).length===1&&String(x.project)===key&&x.kind==='purchase'&&!bdIsManualBill(x)&&bdIncludedCost(x)&&(!coverage.has(x.id)||coverage.get(x.id)===bill.id));
@@ -3279,8 +3314,8 @@ function bdPTSetCost(source,uid,excluded){
  if(matches.length!==1||uid==null){alert('یہ ریکارڈ منفرد نہیں ہے؛ خودکار درستگی نہیں ہوئی۔');return;}
  const row=matches[0];if(excluded===!bdIncludedCost(row))return;
  const amount=source==='purchase'?bdPTNum(row.amount):bdPTNum(row.qty)*bdPTNum(row.rate);
- if(!confirm((excluded?'صرف اس صورت میں خرچ سے الگ کریں جب یہ حقیقی خرچ نہیں یا ڈپلیکیٹ ہے۔':'اس ریکارڈ کو دوبارہ اصل خرچ میں شامل کریں؟')+' '+money(amount)+' ریال۔ اصل ریکارڈ حذف نہیں ہوگا۔'))return;
- const changed={...row,bdExcludedCost:excluded};if(source==='purchase'){bdPTCommit(t,entries.map(x=>x===row?changed:x));}
+ if(!confirm((excluded?(bdIsManualBill(row)?'صرف ڈپلیکیٹ یا غلط بل الگ کریں۔ اصل دستی بل حقیقی خرچ میں شامل رہنا چاہیے۔':'صرف اس صورت میں خرچ سے الگ کریں جب یہ حقیقی خرچ نہیں یا ڈپلیکیٹ ہے۔'):'اس ریکارڈ کو دوبارہ اصل خرچ میں شامل کریں؟')+' '+money(amount)+' ریال۔ اصل ریکارڈ حذف نہیں ہوگا۔'))return;
+ const changed={...row,bdExcludedCost:excluded,...(source==='purchase'&&bdIsManualBill(row)?{bdManualBillExclusionConfirmed:excluded}:{})};if(source==='purchase'){bdPTCommit(t,entries.map(x=>(bdIsManualBill(row)?String(x.project)===String(p.id)&&x.id===row.id:x===row)?changed:x));}
  else{try{localStorage.setItem('buraq_stock_entries_v1',JSON.stringify(stock.map(x=>x===row?changed:x)));}catch(e){alert('درستگی محفوظ نہیں ہوئی۔');return;}renderStockEntries();bdPTRender();}
  try{if($('bizTotals'))bizRender();if($('bdLiveCards'))bdLiveRender();if($('bdAccountCards'))bdAccountRender();if($('bdBillDialog')?.open)bdBillRender();}catch(e){console.warn('cost report refresh',e);}
 }
@@ -3342,7 +3377,7 @@ function bdPTCostRender(p,t,entries,stock,v){
  const add=(label,amount,row,source)=>{
   const div=document.createElement('div');div.className='summary';div.style.cssText='margin:4px 0;padding:6px;overflow-wrap:anywhere';
   const line=document.createElement('div');line.textContent=label+' — '+money(amount)+' ریال'+(row&&!bdIncludedCost(row)?' (خرچ سے الگ)':'');div.append(line);
-  if(row){div.append(bdPTAction(bdIncludedCost(row)?'غلط خرچ الگ کریں':'خرچ واپس شامل کریں',()=>bdPTSetCost(source,row.id,bdIncludedCost(row))));if(source==='purchase'&&bdIsManualBill(row)&&bdIncludedCost(row))div.append(bdPTAction('اسی بل میں شامل سامان',()=>bdPTBillCoverageEdit(p,row)));}out.append(div);
+  if(row){div.append(bdPTAction(bdIncludedCost(row)?(bdIsManualBill(row)?'ڈپلیکیٹ بل الگ کریں':'غلط خرچ الگ کریں'):'خرچ واپس شامل کریں',()=>bdPTSetCost(source,row.id,bdIncludedCost(row))));if(source==='purchase'&&bdIsManualBill(row)&&bdIncludedCost(row))div.append(bdPTAction('اسی بل میں شامل سامان',()=>bdPTBillCoverageEdit(p,row)));}out.append(div);
  };
  if(!v.separateStock){
  add('غیر منسلک خریداری / دستی بل کا مجموعہ',v.bought);
