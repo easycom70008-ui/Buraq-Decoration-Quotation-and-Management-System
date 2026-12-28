@@ -873,9 +873,22 @@ function openIndividualCorrection(kind,onlyWorker){
  };if(window.bdMenuCurrentPage==='workersPage')bdMenuIsolate('workersPage','correctionPanel');box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 // Attendance audit is read-only: duplicate day entries never remove payments or saved records.
-function bdAttendanceRate(a,fallback){const v=Number(a.bdMergedWage??a.wage??fallback);return Number.isFinite(v)&&v>=0?v:0;}
-// Preserve the last known effective wage before a worker's profile rate changes.
-function bdFreezeWorkerWages(records,worker){return records.map(a=>a.kind!=='payment'&&String(a.workerId)===String(worker.id)&&a.bdMergedWage==null&&a.wage==null?{...a,wage:bdAttendanceRate(a,worker.wage)}:a);}
+// Zero is the default for a not-yet-configured wage. Only positive snapshots lock the historical rate.
+function bdAttendanceRate(a,fallback){
+ for(const raw of [a.bdMergedWage,a.wage,fallback]){
+  const v=Number(raw);if(Number.isFinite(v)&&v>0)return v;
+ }
+ return 0;
+}
+// Preserve the last known positive effective wage before a worker's profile rate changes.
+function bdFreezeWorkerWages(records,worker){
+ return records.map(a=>{
+  if(a.kind==='payment'||String(a.workerId)!==String(worker.id)||bdAttendanceRate(a,0)>0)return a;
+  const wage=bdAttendanceRate(a,worker.wage);
+  if(!wage)return a;
+  return {...a,wage,...(a.bdMergedWage!=null?{bdMergedWage:wage}:{})};
+ });
+}
 function bdAttendanceAudit(records,workers){
  const rates=new Map(workers.map(w=>[String(w.id),w.wage])),groups=new Map(),included=[],duplicates=[],conflicts=[];
  for(const a of records){
