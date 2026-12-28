@@ -829,16 +829,17 @@ function savePaymentAndMessage(){
 }
 function bdOwnerPaymentMessage(p,amount){
  const t=bdFinalAmounts(p),stamp=saudiStamp(),balance=Math.max(0,t.balance),extra=Math.max(0,-t.balance);
+ const receiptMoney=v=>money(v).replace(/\.00$/,'');
  const paidInFull=t.contract>0&&t.received>0&&t.balance<=0;
  const title=paidInFull?'تأكيد السداد الكامل':'تأكيد الاستلام والتفاصيل المالية';
  const name=String(p.owner||'').trim();
  const greeting=name?'السيد '+name+' المحترم، السلام عليكم ورحمة الله وبركاته.':'السلام عليكم ورحمة الله وبركاته.';
- const intro=paidInFull?'✅ تم استلام كامل المبلغ المستحق لمشروعكم.':'ثقتكم وسام نعتز به، والتزامنا بالجودة عهد نحرص على الوفاء به.';
- const lines=['*براق ديكوراشن*','*'+title+'*','',greeting,'',intro,'','• المشروع: '+p.site,'• إجمالي قيمة العقد: '+money(t.contract)+' ريال'];
- if(amount!==undefined)lines.push('• الدفعة المستلمة اليوم: '+money(amount)+' ريال');
- lines.push('• إجمالي المبالغ المستلمة: '+money(t.received)+' ريال','• المبلغ المتبقي: '+money(balance)+' ريال');
- if(extra>0)lines.push('• المبلغ الزائد: '+money(extra)+' ريال، يُحتسب في الحساب القادم.');
- lines.push('','📅 '+stamp.date.replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3/$2/$1')+' | '+stamp.time+' (بتوقيت السعودية)','','نشكر لكم ثقتكم وتعاونكم، ويشرّفنا أن نخدمكم مجدداً في أعمالكم القادمة.','','*الجودة عنواننا، والثقة رأس مالنا.*','','_براق ديكوراشن_ 🤝');
+ const intro=paidInFull?'تم استلام كامل المبلغ المستحق لمشروعكم.':'ثقتكم وسام نعتز به، والتزامنا بالجودة عهد نحرص على الوفاء به.';
+ const lines=['*براق ديكوراشن*','*'+title+'*','',greeting,'',intro,'','• المشروع: '+p.site,'• إجمالي قيمة العقد: '+receiptMoney(t.contract)+' ريال'];
+ if(amount!==undefined)lines.push('• الدفعة المستلمة اليوم: '+receiptMoney(amount)+' ريال');
+ lines.push('• إجمالي المبالغ المستلمة: '+receiptMoney(t.received)+' ريال','• المبلغ المتبقي: '+receiptMoney(balance)+' ريال');
+ if(extra>0)lines.push('• المبلغ الزائد: '+receiptMoney(extra)+' ريال، يُحتسب في الحساب القادم.');
+ lines.push('','التاريخ: '+stamp.date.replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3/$2/$1')+' | '+stamp.time+' (بتوقيت السعودية)','','نشكر لكم ثقتكم وتعاونكم، ويشرّفنا أن نخدمكم مجدداً في أعمالكم القادمة.','','*الجودة عنواننا، والثقة رأس مالنا.*','','_براق ديكوراشن_');
  return lines.join('\n');
 }
 function recordOwnerCollection(pid){
