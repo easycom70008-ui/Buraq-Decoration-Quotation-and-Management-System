@@ -2077,14 +2077,14 @@ function driveSessionInfo(){try{return JSON.parse(localStorage.getItem(DRIVE_SES
 function driveNoteSession(info){try{localStorage.setItem(DRIVE_SESSION_KEY,JSON.stringify(info))}catch{}}
 function driveTokenValid(){return !!googleDriveToken&&Date.now()<driveExpiry-60000;}
 // Browser GIS access tokens are temporary; request a new one only on a user gesture.
-function driveNeedsConsent(){return !!googleDriveToken&&!driveVisibleScope;}
+function driveNeedsConsent(){const info=driveSessionInfo(),clientId=($('googleClientId')?.value||localStorage.getItem('google_drive_client_id_v1')||'').trim();return (!!googleDriveToken&&!driveVisibleScope)||(info?.clientId===clientId&&info?.missingScope===true);}
 function driveInvalidate(reason='reset'){googleDriveToken=null;driveExpiry=0;driveVisibleScope=false;driveNoteSession({reason});bdRefreshDriveStatus();}
 function driveAccountMessage(){
  if(driveTokenValid())return driveVisibleScope?'Drive بیک اپ اجازت فعال ہے، ٹوکن '+new Date(driveExpiry).toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'})+' تک۔':'My Drive کی اجازت نہیں ملی؛ دونوں اجازتیں دیں۔';
  const info=driveSessionInfo(),reason=info?.reason;
  if(reason==='401')return 'Google نے ٹوکن رد کیا (401)؛ دوبارہ منسلک کریں۔';
- if(reason==='scope')return 'Drive کی ضروری اجازت نہیں ملی؛ دوبارہ منسلک کریں۔';
- if((googleDriveToken&&driveExpiry)||(info?.expiresAt&&Date.now()>=info.expiresAt-60000))return 'Drive ٹوکن کی مدت ختم؛ دوبارہ منسلک کریں۔ سابقہ اجازت برقرار ہو تو نئی رضامندی ضروری نہیں۔';
+ if(reason==='scope'||info?.missingScope===true)return 'Drive کی دونوں اجازتیں مکمل نہیں ہوئیں؛ Google اکاؤنٹ منسلک کرکے دونوں اجازتیں دیں۔';
+ if((googleDriveToken&&driveExpiry)||(info?.expiresAt&&Date.now()>=info.expiresAt-60000))return 'Drive کا عارضی ٹوکن ختم ہوگیا، یہ اجازت منسوخ ہونے کی تصدیق نہیں ہے۔ Google اکاؤنٹ منسلک کریں؛ عام طور پر دوبارہ رضامندی ضروری نہیں۔';
  if(info?.expiresAt)return 'ایپ دوبارہ کھلی؛ عارضی ٹوکن میموری سے ختم ہوگیا۔ Google اکاؤنٹ منسلک کریں۔';
  return 'Drive کا عارضی ٹوکن فعال نہیں؛ Google اکاؤنٹ منسلک کریں۔';
 }
@@ -2094,7 +2094,7 @@ function driveDailyDue(){const last=localStorage.getItem('buraq_drive_last');con
 function driveCheckResponse(res,message){if(res.status===401){driveInvalidate('401');throw Error('Drive کا عارضی ٹوکن ختم یا رد ہوگیا۔ Google اکاؤنٹ منسلک کریں؛ اس کوشش کا بیک اپ تصدیق نہیں ہوا۔');}if(res.status===403)throw Error(message+' (403): Google Drive کی اجازت یا API سیٹنگ چیک کریں۔ بیک اپ کی تصدیق نہیں ہوئی۔');if(!res.ok)throw Error(message+': '+res.status);}
 function bdRefreshDriveStatus(){const e=$('googleAccountStatus');if(e)e.textContent=driveAccountMessage();const last=$('bdDriveLast');if(last){const v=driveVisibleRecord();last.textContent='My Drive پر تصدیق شدہ بیک اپ (اس فون پر): '+(v?.verified&&v.at&&!isNaN(Date.parse(v.at))?new Date(v.at).toLocaleString('en-GB',{timeZone:'Asia/Riyadh'})+' | '+v.name:'ابھی تصدیق نہیں ہوئی');if(v?.verified&&v.id&&v.at){const link=document.createElement('a');link.href='https://drive.google.com/open?id='+encodeURIComponent(v.id);link.target='_blank';link.rel='noopener noreferrer';link.textContent=' | Drive فائل کھولیں';last.appendChild(link);}}} function driveStatus(msg){const e=$('googleDriveStatus');if(e)e.textContent=msg;bdRefreshDriveStatus();} document.addEventListener('DOMContentLoaded',bdRefreshDriveStatus);setInterval(bdRefreshDriveStatus,15000);
 function saveGoogleClientId(){const id=($('googleClientId')?.value||'').trim();if(!id||!id.endsWith('.apps.googleusercontent.com')){alert('درست Google OAuth Web Client ID درج کریں۔');return}if(id!==localStorage.getItem('google_drive_client_id_v1'))driveInvalidate();localStorage.setItem('google_drive_client_id_v1',id);driveStatus('Client ID محفوظ ہوگئی۔ اب Google اکاؤنٹ سے منسلک کریں۔')}
-function loadGoogleIdentity(){if(window.google?.accounts?.oauth2)return Promise.resolve();if(driveIdentityPending)return driveIdentityPending;driveIdentityPending=new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>window.google?.accounts?.oauth2?resolve():reject(Error('Google سائن اِن دستیاب نہیں۔'));sc.onerror=()=>{sc.remove();reject(Error('Google سائن اِن لائبریری لوڈ نہیں ہوئی؛ انٹرنیٹ چیک کریں۔'));};document.head.appendChild(sc)}).finally(()=>{driveIdentityPending=null});return driveIdentityPending;}
+function loadGoogleIdentity(){if(window.google?.accounts?.oauth2)return Promise.resolve();if(driveIdentityPending)return driveIdentityPending;driveIdentityPending=new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';let finished=false;const finish=(error)=>{if(finished)return;finished=true;clearTimeout(timer);sc.onload=sc.onerror=null;if(error){sc.remove();reject(error);}else resolve();};const timer=setTimeout(()=>finish(Error('Google سائن اِن لوڈ نہیں ہوا؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔')),15000);sc.onload=()=>finish(window.google?.accounts?.oauth2?null:Error('Google سائن اِن دستیاب نہیں۔'));sc.onerror=()=>finish(Error('Google سائن اِن لائبریری لوڈ نہیں ہوئی؛ انٹرنیٹ چیک کریں۔'));document.head.appendChild(sc)}).finally(()=>{driveIdentityPending=null});return driveIdentityPending;}
 function googleDriveSignIn(forceConsent=false){
  if(drivePending)return drivePending;
  const clientId=($('googleClientId')?.value||localStorage.getItem('google_drive_client_id_v1')||'').trim();
@@ -2104,16 +2104,18 @@ function googleDriveSignIn(forceConsent=false){
   // Google requires a user gesture for its token flow. Never try to open a popup from an automatic timer.
   if(navigator.userActivation&&!navigator.userActivation.isActive){reject(Error('Google اجازت کے لیے دوبارہ Google اکاؤنٹ منسلک کریں یا بیک اپ محفوظ کریں دبائیں۔'));return;}
   const oauth=window.google.accounts.oauth2;
-  googleTokenClient=oauth.initTokenClient({client_id:clientId,scope:DRIVE_APP_SCOPE+' '+DRIVE_FILE_SCOPE,callback:resp=>{
-   if(resp.error||!resp.access_token){reject(Error(resp.error||'Google اجازت نہیں ملی'));return;}
-   if(!oauth.hasGrantedAllScopes(resp,DRIVE_APP_SCOPE)){driveInvalidate('scope');reject(Error('Google Drive بیک اپ کی اجازت نہیں ملی۔ دوبارہ اجازت دیں۔'));return;}
+  let finished=false;const finish=(error,token)=>{if(finished)return;finished=true;clearTimeout(timer);if(error)reject(error);else resolve(token);};const timer=setTimeout(()=>finish(Error('Google اجازت کی ونڈو کا وقت ختم ہوگیا؛ دوبارہ منسلک کریں۔')),180000);
+  try{googleTokenClient=oauth.initTokenClient({client_id:clientId,scope:DRIVE_APP_SCOPE+' '+DRIVE_FILE_SCOPE,callback:resp=>{
+   if(finished)return;
+   if(resp.error||!resp.access_token){finish(Error(resp.error||'Google اجازت نہیں ملی'));return;}
+   if(!oauth.hasGrantedAllScopes(resp,DRIVE_APP_SCOPE)){driveInvalidate('scope');driveNoteSession({reason:'scope',clientId,missingScope:true});finish(Error('Google Drive بیک اپ کی اجازت نہیں ملی۔ دوبارہ اجازت دیں۔'));return;}
    const seconds=Number(resp.expires_in);
-   if(!Number.isFinite(seconds)||seconds<=60){driveInvalidate('expiry');reject(Error('Google سے قابل استعمال ٹوکن کی مدت نہیں ملی؛ دوبارہ منسلک کریں۔'));return;}
+   if(!Number.isFinite(seconds)||seconds<=60){driveInvalidate('expiry');finish(Error('Google سے قابل استعمال ٹوکن کی مدت نہیں ملی؛ دوبارہ منسلک کریں۔'));return;}
    googleDriveToken=resp.access_token;driveExpiry=Date.now()+seconds*1000;driveVisibleScope=oauth.hasGrantedAllScopes(resp,DRIVE_FILE_SCOPE);
-   driveNoteSession({expiresAt:driveExpiry});
-   driveStatus(driveVisibleScope?'Google اکاؤنٹ منسلک ہوگیا۔ خودکار بیک اپ فعال ہو تو زیر التوا بیک اپ کی کوشش ہوگی۔':'پرانا بیک اپ بحال ہوسکتا ہے، لیکن My Drive کی نئی اجازت ضروری ہے۔ Google اکاؤنٹ منسلک کریں اور دونوں اجازتیں دیں۔');resolve(googleDriveToken);
-  },error_callback:e=>reject(Error(e.type==='popup_failed_to_open'?'Google اجازت کی ونڈو نہیں کھلی۔ دوبارہ Google اکاؤنٹ منسلک کریں دبائیں۔':e.type||'Google سائن اِن مکمل نہیں ہوا'))});
-  googleTokenClient.requestAccessToken({prompt:forceConsent?'consent':''});
+   driveNoteSession({expiresAt:driveExpiry,clientId,missingScope:!driveVisibleScope});
+   driveStatus(driveVisibleScope?'Google اکاؤنٹ منسلک ہوگیا۔ خودکار بیک اپ فعال ہو تو زیر التوا بیک اپ کی کوشش ہوگی۔':'پرانا بیک اپ بحال ہوسکتا ہے، لیکن My Drive کی نئی اجازت ضروری ہے۔ Google اکاؤنٹ منسلک کریں اور دونوں اجازتیں دیں۔');finish(null,googleDriveToken);
+  },error_callback:e=>finish(Error(e.type==='popup_failed_to_open'?'Google اجازت کی ونڈو نہیں کھلی۔ دوبارہ Google اکاؤنٹ منسلک کریں دبائیں۔':e.type||'Google سائن اِن مکمل نہیں ہوا'))});
+  googleTokenClient.requestAccessToken({prompt:forceConsent?'consent':''});}catch(e){finish(e);}
  });
  // When ready, invoke requestAccessToken synchronously within the click, not after a network await.
  drivePending=(window.google?.accounts?.oauth2?request():loadGoogleIdentity().then(request)).finally(()=>{drivePending=null;driveNextTry=0;});
@@ -2290,7 +2292,7 @@ function driveAutoStatus(){const enabled=localStorage.getItem('buraq_drive_auto'
 function driveAutoToggleChanged(on){if(on)localStorage.setItem('buraq_drive_auto','1');else localStorage.removeItem('buraq_drive_auto');driveAutoStatus();if(on&&navigator.onLine&&(!driveTokenValid()||!driveVisibleScope)){googleDriveSignIn(driveNeedsConsent()).then(()=>driveAutoTick()).catch(e=>driveStatus(e.message));return;}driveAutoTick();}
 let driveNextTry=0;
 function driveAutoTick(){driveAutoStatus();if(localStorage.getItem('buraq_drive_auto')!=='1'||driveBusy||drivePending||driveAutoBlocked||!navigator.onLine||!driveTokenValid()||!driveVisibleScope||Date.now()<driveNextTry)return;if(!driveDailyDue()&&driveSignature()===localStorage.getItem('buraq_drive_signature'))return;driveNextTry=Date.now()+30000;googleDriveBackup(true);}
-setInterval(driveAutoTick,5000);window.addEventListener('online',()=>{driveNextTry=0;if(localStorage.getItem('buraq_drive_auto')==='1')loadGoogleIdentity().catch(()=>{});driveAutoTick()});window.addEventListener('focus',driveAutoTick);window.addEventListener('pageshow',driveAutoTick);document.addEventListener('visibilitychange',driveAutoTick);if(localStorage.getItem('buraq_drive_auto')==='1'&&navigator.onLine)loadGoogleIdentity().catch(()=>{});driveAutoStatus();
+setInterval(driveAutoTick,5000);window.addEventListener('online',()=>{driveNextTry=0;if(localStorage.getItem('buraq_drive_auto')==='1')loadGoogleIdentity().catch(()=>{});driveAutoTick()});window.addEventListener('focus',driveAutoTick);window.addEventListener('pageshow',driveAutoTick);document.addEventListener('visibilitychange',driveAutoTick);if(navigator.onLine)loadGoogleIdentity().catch(()=>{});driveAutoStatus();
 </script><style id="monthly-attendance-compact-final">
 #attendanceTable#attendanceTable h3{color:#fff!important;-webkit-text-fill-color:#fff!important;padding:5px 8px!important;font-size:14px!important;line-height:1.4!important}
 #attendanceTable#attendanceTable .attendance-grid{width:max-content!important;min-width:0!important;border-collapse:separate!important;border-spacing:0!important}
