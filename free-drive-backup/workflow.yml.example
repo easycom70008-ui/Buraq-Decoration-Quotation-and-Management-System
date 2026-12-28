@@ -1,0 +1,42 @@
+# INACTIVE EXAMPLE. Copy into .github/workflows/drive-backup.yml ONLY in a
+# separate PRIVATE repository, after explicit approval and test-account setup.
+name: Buraq verified Drive backup
+on:
+  workflow_dispatch:
+  # Do not uncomment until owner approves real scheduled backups:
+  # schedule:
+  #   - cron: '17 21 * * *' # 00:17 Saudi time next day
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: buraq-drive-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: github.event.repository.private == true && github.ref == 'refs/heads/main' && vars.BURAQ_BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2, review/update pin before activation
+        with:
+          persist-credentials: false
+      - name: Local synthetic tests
+        run: |
+          node --version
+          node -e "if (+process.versions.node.split('.')[0] < 22) process.exit(1)"
+          npm test
+          npm run check
+      - name: Verified backup
+        env:
+          BURAQ_BACKUP_ENABLED: ${{ vars.BURAQ_BACKUP_ENABLED }}
+          BURAQ_PRIVATE_REPO_ID: ${{ vars.BURAQ_PRIVATE_REPO_ID }}
+          BURAQ_WIF_PROVIDER: ${{ vars.BURAQ_WIF_PROVIDER }}
+          BURAQ_READ_SERVICE_ACCOUNT: ${{ vars.BURAQ_READ_SERVICE_ACCOUNT }}
+          BURAQ_FIREBASE_PROJECT: ${{ vars.BURAQ_FIREBASE_PROJECT }}
+          BURAQ_OWNER_UID: ${{ secrets.BURAQ_OWNER_UID }}
+          BURAQ_GOOGLE_SUBJECT: ${{ secrets.BURAQ_GOOGLE_SUBJECT }}
+          BURAQ_DRIVE_CLIENT_ID: ${{ secrets.BURAQ_DRIVE_CLIENT_ID }}
+          BURAQ_DRIVE_CLIENT_SECRET: ${{ secrets.BURAQ_DRIVE_CLIENT_SECRET }}
+          BURAQ_DRIVE_REFRESH_TOKEN: ${{ secrets.BURAQ_DRIVE_REFRESH_TOKEN }}
+        run: node runner.js

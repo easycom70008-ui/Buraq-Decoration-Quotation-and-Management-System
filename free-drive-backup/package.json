@@ -1,0 +1,1 @@
+{"name":"buraq-free-drive-backup","private":true,"version":"0.1.0","engines":{"node":">=22"},"scripts":{"test":"node --test *.test.js","check":"node --check runner.js && node --check core.js"}}
