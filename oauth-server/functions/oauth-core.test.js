@@ -1,0 +1,19 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {makeBroker,SCOPE}=require('./oauth-core');
+const identity={uid:'firebase-owner',sub:'google-owner'};
+function fixture(){
+ const records=new Map(),calls=[];
+ let next={access_token:'new-access',refresh_token:'original-refresh',expires_in:3600,scope:SCOPE},sub=identity.sub,status=200;
+ const fetcher=async(url,options)=>{calls.push({url,options});if(url.includes('userinfo'))return {ok:true,json:async()=>({sub})};return {ok:status===200,json:async()=>next};};
+ const store={get:async uid=>records.get(uid),put:async(uid,r)=>records.set(uid,r),rotate:async(uid,expected,r)=>{if(records.get(uid)?.cipher===expected)records.set(uid,r);}};
+ const broker=makeBroker({clientId:'test-client',clientSecret:'fake-secret',key:Buffer.alloc(32,42),origin:'https://example.test',fetcher,store});
+ return {broker,records,calls,next:(n,s=200)=>{next=n;status=s;},sub:s=>{sub=s;}};
+}
+test('link stores encrypted refresh token and never returns it to browser',async()=>{const f=fixture(),r=await f.broker.link(identity,'fake-code');assert.equal(r.access_token,'new-access');assert.equal(r.refresh_token,undefined);assert.ok(!JSON.stringify(f.records.get(identity.uid)).includes('original-refresh'));assert.equal(f.calls[0].options.body.get('redirect_uri'),'https://example.test');});
+test('expired access token renews without code or consent; original refresh token retained',async()=>{const f=fixture();await f.broker.link(identity,'fake-code');const before=f.records.get(identity.uid).cipher;f.next({access_token:'renewed-access',expires_in:3600});assert.equal((await f.broker.refresh(identity)).access_token,'renewed-access');assert.equal(f.calls.at(-1).options.body.get('refresh_token'),'original-refresh');assert.equal(f.records.get(identity.uid).cipher,before);});
+test('wrong Google account and missing scopes cannot overwrite existing token',async()=>{const f=fixture();await f.broker.link(identity,'fake-code');const before=f.records.get(identity.uid).cipher;f.sub('wrong');await assert.rejects(f.broker.link(identity,'fake-code'),{code:'wrong_google_account'});f.sub(identity.sub);f.next({access_token:'x',refresh_token:'y',expires_in:3600,scope:'openid'});await assert.rejects(f.broker.link(identity,'fake-code'),{code:'missing_scope'});assert.equal(f.records.get(identity.uid).cipher,before);});
+test('revocation requires reconnect; existing encrypted token is not deleted',async()=>{const f=fixture();await f.broker.link(identity,'fake-code');const before=f.records.get(identity.uid).cipher;f.next({error:'invalid_grant'},400);await assert.rejects(f.broker.refresh(identity),{code:'reconnect_required'});assert.equal(f.records.get(identity.uid).cipher,before);});
+test('another Firebase account cannot refresh owner token',async()=>{const f=fixture();await f.broker.link(identity,'fake-code');await assert.rejects(f.broker.refresh({uid:'attacker',sub:identity.sub}),{code:'reconnect_required'});await assert.rejects(f.broker.refresh({...identity,sub:'someone-else'}),{code:'reconnect_required'});});
+test('rotation is stored encrypted and works on following refresh',async()=>{const f=fixture();await f.broker.link(identity,'fake-code');f.next({access_token:'a',expires_in:3600,refresh_token:'rotated'});await f.broker.refresh(identity);f.next({access_token:'b',expires_in:3600});await f.broker.refresh(identity);assert.equal(f.calls.at(-1).options.body.get('refresh_token'),'rotated');assert.ok(!JSON.stringify(f.records.get(identity.uid)).includes('rotated'));});
+test('missing refresh token does not overwrite previous link',async()=>{const f=fixture();await f.broker.link(identity,'fake-code');const before=f.records.get(identity.uid).cipher;f.next({access_token:'a',expires_in:3600,scope:SCOPE});await assert.rejects(f.broker.link(identity,'fake-code'),{code:'refresh_token_missing'});assert.equal(f.records.get(identity.uid).cipher,before);});

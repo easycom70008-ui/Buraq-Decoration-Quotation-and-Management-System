@@ -1,0 +1,12 @@
+{
+  "functions": {
+    "source": "functions",
+    "codebase": "drive-oauth",
+    "ignore": [
+      "node_modules",
+      ".git",
+      "*.local",
+      "*.test.js"
+    ]
+  }
+}
