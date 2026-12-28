@@ -1,0 +1,17 @@
+{
+  "functions": [
+    {
+      "source": "oauth-backup-server",
+      "codebase": "oauth-backup",
+      "ignore": [
+        "node_modules",
+        ".git",
+        ".env*",
+        ".secret.local",
+        "firebase-debug.log*",
+        "core.test.js",
+        "README.md"
+      ]
+    }
+  ]
+}
