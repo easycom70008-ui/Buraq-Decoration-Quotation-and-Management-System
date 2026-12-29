@@ -8,41 +8,94 @@
   function parse(text) {
     const t=digits(text).replace(/\r/g,'');
     const lines=t.split('\n').map(s=>s.trim()).filter(Boolean);
-    function values(label, value) {
-      const out=[];
-      for(let i=0;i<lines.length;i++){
-        const m=lines[i].match(label); if(!m)continue;
-        const rest=lines[i].slice(m[0].length).replace(/^\s*[:：-]?\s*/,'');
-        const found=(rest || lines[i+1] || '').match(value);
-        if(found)out.push(found[1]);
+    // Match complete field labels before reading values. In particular, “Sender bank”
+    // and “Beneficiary bank” are not person names, even without punctuation.
+    const label = words => new RegExp('^(?:'+words+')(?=\\s|[:：-]|$)\\s*','i');
+    const bankLabel=label('sender bank(?: name)?|sending bank(?: name)?|remitter bank(?: name)?|from bank|بنك المرسل|اسم بنك المرسل|البنك المرسل|البنك المحول منه|بنك المحول');
+    const receiverBankLabel=label('beneficiary bank(?: name)?|recipient bank(?: name)?|receiver bank(?: name)?|receiving bank(?: name)?|to bank|بنك المستفيد|اسم بنك المستفيد|بنك المستلم|البنك المستفيد|البنك المحول إليه');
+    const senderLabel=label('sender account holder(?: name)?|sender account name|sender name|remitter name|from name|sender|remitter|اسم صاحب حساب المرسل|اسم صاحب الحساب المرسل|اسم حساب المرسل|اسم المرسل|اسم المحول|المرسل|المحول');
+    const receiverLabel=label('beneficiary account holder(?: name)?|recipient account holder(?: name)?|receiver account holder(?: name)?|beneficiary account name|recipient account name|receiver account name|beneficiary name|recipient name|receiver name|beneficiary|recipient|receiver|اسم صاحب حساب المستفيد|اسم صاحب حساب المستلم|اسم حساب المستفيد|اسم المستفيد|اسم المستلم|المستفيد|المستلم');
+    const amountLabel=label('transfer amount|amount transferred|transaction amount|amount|المبلغ المحول|مبلغ التحويل|مبلغ العملية|المبلغ|رقم کی مقدار');
+    const currencyLabel=label('transfer currency|transaction currency|currency|عملة التحويل|عملة العملية|العملة|کرنسی');
+    const refLabel=label('transaction reference(?: number)?|reference(?: number| no\\.)?|transaction id|رقم المرجع|الرقم المرجعي|رقم العملية|رقم الحوالة');
+    const dateLabel=label('transfer date|transaction date|date|تاريخ التحويل|تاريخ العملية|التاريخ');
+    const otherLabel=label('(?:sender|remitter|beneficiary|recipient|receiver|receiving|from|to) (?:bank|account(?: number| no\\.| no| iban)?|iban|swift|bic|address|phone|id|country)|(?:bank|account)(?: name| number| no\\.| no| holder(?: name)?)?|iban|swift|bic|fee(?:s)?|transfer fee|balance|available balance|total|exchange rate|status|purpose|description|time|رقم حساب(?: المرسل| المستفيد| المستلم)?|حساب المرسل|حساب المستفيد|حساب المستلم|رقم الآيبان|الآيبان|ايبان|رقم الحساب|اسم البنك|البنك|اسم صاحب الحساب|الرسوم|رسوم التحويل|الرصيد|الإجمالي|سعر الصرف|الحالة|الغرض|الوقت');
+    function field(line){
+      // Explicit labels precede broad person labels, and unrelated fields never
+      // become the value of an empty name, date, reference or amount field.
+      for(const re of [bankLabel,receiverBankLabel,amountLabel,currencyLabel,refLabel,dateLabel]){
+        const m=line.match(re);if(m)return {re,match:m[0]};
       }
-      const unique=[...new Set(out)];return unique.length===1?unique[0]:'';
+      // A specific account-holder/name label must win over the generic account
+      // label; an account number/IBAN must win over the bare person label.
+      for(const re of [senderLabel,receiverLabel]){
+        const m=line.match(re);
+        if(m && !/^(?:sender|remitter|beneficiary|recipient|receiver|المرسل|المحول|المستفيد|المستلم)$/i.test(m[0].trim()))return {re,match:m[0]};
+      }
+      for(const re of [otherLabel,senderLabel,receiverLabel]){
+        const m=line.match(re);if(m)return {re,match:m[0]};
+      }
+      return null;
     }
-    // Never infer Saudi currency from a bare number or ambiguous “riyal”.
-    const amountLabel=/^(?:transfer amount|amount transferred|transaction amount|amount|المبلغ المحول|مبلغ التحويل|مبلغ العملية|المبلغ|رقم کی مقدار)(?=\s|[:：-]|$)\s*/i;
-    const currencyLabel=/^(?:transfer currency|transaction currency|currency|عملة التحويل|عملة العملية|العملة|کرنسی)(?=\s|[:：-]|$)\s*/i;
-    function entries(label){
+    function entries(re){
       return lines.flatMap((line,i)=>{
-        const m=line.match(label);if(!m)return [];
-        const inline=line.slice(m[0].length).replace(/^\s*[:：]?\s*/,'').replace(/^[-–—]\s+/,'').trim();
-        return [{raw:inline||lines[i+1]||'',following:lines[i+(inline?1:2)]||''}];
+        const f=field(line);if(f?.re!==re)return [];
+        const inline=line.slice(f.match.length).replace(/^\s*[:：]?\s*/,'').replace(re===amountLabel?/^[-–—]\s+/:/^[-–—]\s*/,'').trim();
+        const next=lines[i+1]||'';
+        const raw=inline||(!field(next)?next:'');
+        const nextIndex=i+(inline||!raw?1:2);
+        return [{raw, nextIndex}];
       });
+    }
+    function values(re,value){
+      const out=entries(re).map(({raw})=>raw.match(value)?.[1]).filter(Boolean);
+      const unique=[...new Set(out)];return unique.length===1?unique[0]:'';
     }
     function currencyOf(token){
       const v=String(token||'').normalize('NFKC').toLowerCase().replace(/[\u0640\u064b-\u065f\u200e\u200f\u061c]/g,'').trim().replace(/[\s.]+/g,'');
       if(!v||/^(?:ريال|ریال|riyal|rial|riyals|rials)$/.test(v))return 'unknown';
       if(/^(?:sar|(?:saudiriyals?|saudirials?|رس|ريالسعودي|ريالسعودية|الريالسعودي|الريالالسعودي|ریالسعودی|سعودیریال)(?:\(sar\))?)$/.test(v))return 'sar';
-      return 'foreign'; // explicit but unsupported/ambiguous token: do not guess.
+      return 'foreign'; // an explicit non-SAR token is never converted.
     }
-    const currencies=entries(currencyLabel).map(x=>currencyOf(x.raw));
-    const explicitForeign=raw=>/(?:USD|EUR|AED|QAR|OMR|KWD|BHD|GBP|INR|PKR|EGP|JOD|TRY|CAD|AUD|JPY|CNY|دولار|درهم|دينار|جنيه|روبيه|روبية|ريال قطري|ريال عماني|ريال يمني|ريال إيراني|[$€£₹])/i.test(raw);
-    const amounts=entries(amountLabel).map(({raw,following})=>{
-      const followingCurrency=currencyOf(following)==='sar'?'sar':
-        /^(?:USD|EUR|AED|QAR|OMR|KWD|BHD|GBP|INR|PKR|EGP|JOD|TRY|CAD|AUD|JPY|CNY|دولار(?: أمريكي)?|درهم(?: إماراتي)?|دينار|ريال (?:قطري|عماني|يمني|إيراني)|[$€£₹])$/i.test(following)?'foreign':'unknown';
-      // Match the whole field, including currency on either side: USD/$/AED/دولار must not be dropped.
+    // Treat any isolated three-letter code after an amount as a currency marker,
+    // including unsupported codes (CHF, SEK, XYZ, etc.). Do not rely on a short
+    // hard-coded currency list, or interpret other labelled fields as currency.
+    const foreignWord=/(?:\b(?:dollars?|euros?|pounds?|dirhams?|dinars?|rupees?|francs?|yen|yuan|krona|kronor|krone|baht|ringgit|rupiah|peso(?:s)?|lira|ruble(?:s)?|rands?)\b|دولار|درهم|دينار|جنيه|روبيه|روبية|فرنك|يورو|ليرة|ين ياباني|ريال\s+(?:قطري|عماني|يمني|إيراني)|[\p{Sc}])/iu;
+    function adjacentCurrency(line){
+      if(!line||field(line))return null;
+      const c=currencyOf(line);
+      if(c==='sar'||c==='unknown')return c;
+      if(foreignWord.test(line))return 'foreign';
+      // Also recognize adjacent code pairs or code+amount lines, such as
+      // 'CHF/SAR', 'CHF 100' and '100 CHF'. A different labelled field
+      // or an unrelated prose line terminates this currency context.
+      const codes=line.match(/(?<![A-Za-z])[A-Za-z]{3}(?![A-Za-z])/g)||[];
+      if(codes.length&&/^[\s\d.,:/()+\-A-Za-z]+$/.test(line)&&!/[A-Za-z]{4,}/.test(line)){
+        if(codes.some(code=>code.toLowerCase()!=='sar'))return 'foreign';
+        // A second numeric SAR amount is not proof of the first amount's currency.
+        return /\d/.test(line)?null:'sar';
+      }
+      return null;
+    }
+    function followingCurrencies(start){
+      const out=[];
+      for(let i=start;i<lines.length;i++){
+        const c=adjacentCurrency(lines[i]);if(c===null)break;out.push(c);
+      }
+      return out;
+    }
+    const currencies=entries(currencyLabel).flatMap(({raw,nextIndex})=>[currencyOf(raw),...followingCurrencies(nextIndex)]);
+    const amounts=entries(amountLabel).map(({raw,nextIndex})=>{
+      const following=followingCurrencies(nextIndex);
+      // Match the full amount field including both sides, including negative
+      // or malformed values; never drop a foreign code to recover a bare number.
       const m=raw.match(/^([^0-9]*?)([0-9]+(?:,[0-9]{3})*(?:\.\d{1,2})?)\s*([^0-9]*)$/);
-      if(!m)return {currency:explicitForeign(raw)||followingCurrency==='foreign'?'foreign':'unknown',amount:''};
-      const markers=[currencyOf(m[1]),currencyOf(m[3]),followingCurrency];
+      if(!m){
+        const tokens=raw.match(/(?<![A-Za-z])[A-Za-z]{3}(?![A-Za-z])/g)||[];
+        const hasForeign=foreignWord.test(raw)||tokens.some(c=>c.toLowerCase()!=='sar');
+        return {currency:hasForeign||following.includes('foreign')?'foreign':'unknown',amount:''};
+      }
+      const markers=[currencyOf(m[1]),currencyOf(m[3]),...following];
       const currency=markers.includes('foreign')?'foreign':markers.includes('sar')||currencies.includes('sar')?'sar':'unknown';
       const n=Number(m[2].replace(/,/g,''));
       return {currency,amount:Number.isFinite(n)&&n>0&&n*100<=Number.MAX_SAFE_INTEGER?String(n):''};
@@ -51,16 +104,17 @@
     const uniqueAmounts=[...new Set(amounts.map(x=>x.amount).filter(Boolean))];
     const currency=foreign?'foreign':amounts.length&&amounts.every(x=>x.currency==='sar')?'sar':'unknown';
     const amount=currency==='sar'&&uniqueAmounts.length===1&&amounts.every(x=>x.amount)?uniqueAmounts[0]:'';
-    const ref=values(/^(?:transaction reference(?: number)?|reference(?: number| no\.)?|transaction id|رقم المرجع|الرقم المرجعي|رقم العملية|رقم الحوالة)\s*/i,/^([\p{L}\p{N}][\p{L}\p{N}\p{Dash_Punctuation} ]{3,119})$/iu);
-    const rawDate=values(/^(?:transfer date|transaction date|date|تاريخ التحويل|تاريخ العملية|التاريخ)\s*/i,/^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})(?:\s|$)/);
+    const ref=values(refLabel,/^([\p{L}\p{N}][\p{L}\p{N}\p{Dash_Punctuation} ]{3,119})$/iu);
+    const rawDate=values(dateLabel,/^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})(?:\s|$)/);
     let date='';
     if(rawDate){let a=rawDate.split(/[-/.]/);if(a[0].length===4)date=[a[0],a[1].padStart(2,'0'),a[2].padStart(2,'0')].join('-');else if(+a[0]>12)date=[a[2],a[1].padStart(2,'0'),a[0].padStart(2,'0')].join('-');else if(+a[1]>12)date=[a[2],a[0].padStart(2,'0'),a[1].padStart(2,'0')].join('-');
       if(date){const d=new Date(date+'T00:00:00Z');if(isNaN(d)||d.toISOString().slice(0,10)!==date||+date.slice(0,4)<2000)date='';}}
     const name=/^([^\d:][^:]{1,99})$/;
+    const person=/^([^\d:][^\d:]{1,99})$/;
     return {amount,date,ref,currency,
-      bank:values(/^(?:sender bank|sending bank|بنك المرسل|البنك المرسل|البنك المحول منه)\s*/i,name),
-      sender:values(/^(?:sender(?: name)?|remitter(?: name)?|from name|اسم المرسل|اسم المحول|المرسل)\s*/i,name),
-      receiver:values(/^(?:beneficiary(?: name)?|recipient(?: name)?|receiver(?: name)?|اسم المستفيد|اسم المستلم|المستفيد)\s*/i,name)};
+      bank:values(bankLabel,name),
+      sender:values(senderLabel,person),
+      receiver:values(receiverLabel,person)};
   }
   // Export only pure parsing for regression tests.
   if(typeof module==='object'&&module.exports){module.exports={parse};return;}

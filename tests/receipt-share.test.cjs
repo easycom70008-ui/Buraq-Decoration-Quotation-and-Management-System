@@ -24,6 +24,46 @@ assert.equal(parse('Amount: -100 SAR').amount,'');
 assert.equal(parse('Reference: ABCD 1234').ref,'ABCD 1234');
 assert.equal(parse('رقم المرجع: ١٢٣-٤٥٦').ref,'123-456');
 console.log('PASS: explicit foreign currency blocked; unknown currency not guessed; valid SAR prefix/suffix/Arabic/wrapped amounts');
+// Regression: bank fields, account-holder fields and financial fields are distinct.
+const parties=[
+ ['Sender bank\nAl Rajhi',{bank:'Al Rajhi',sender:'',receiver:''}],
+ ['Sender Bank Al Rajhi',{bank:'Al Rajhi',sender:'',receiver:''}],
+ ['Beneficiary bank\nSNB',{bank:'',sender:'',receiver:''}],
+ ['Receiver bank: Riyad Bank',{bank:'',sender:'',receiver:''}],
+ ['بنك المرسل\nالراجحي\nبنك المستفيد\nالبنك الأهلي',{bank:'الراجحي',sender:'',receiver:''}],
+ ['المرسل\nبنك المرسل\nالراجحي\nالمستفيد\nبنك المستفيد\nالأهلي',{bank:'الراجحي',sender:'',receiver:''}],
+ ['Sender bank\nSender name: Ahmed Test\nBeneficiary name: Omar Test',{bank:'',sender:'Ahmed Test',receiver:'Omar Test'}],
+ ['Sender bank: Al Rajhi\nSender account holder name: Ahmed Test\nBeneficiary bank: SNB\nBeneficiary account name\nOmar Test',{bank:'Al Rajhi',sender:'Ahmed Test',receiver:'Omar Test'}],
+ ['اسم بنك المرسل: مصرف الراجحي\nاسم صاحب حساب المرسل: أحمد علي\nاسم صاحب حساب المستفيد\nمحمد عمر',{bank:'مصرف الراجحي',sender:'أحمد علي',receiver:'محمد عمر'}],
+ ['Sender account number: 123456\nBeneficiary IBAN: SA123456',{bank:'',sender:'',receiver:''}],
+ ['Sender name\nSender IBAN\nSA123456\nBeneficiary name\nReference: REF1234',{bank:'',sender:'',receiver:''}],
+ ['Sender name: Ahmed\nSender name: Omar',{bank:'',sender:'',receiver:''}],
+ ['Sender-Ahmed Test\nBeneficiary-Omar Test',{bank:'',sender:'Ahmed Test',receiver:'Omar Test'}]
+];
+for(const [t,expected] of parties){
+ const {bank,sender,receiver}=parse('Amount: 100 SAR\n'+t);
+ assert.deepEqual({bank,sender,receiver},expected,t);
+}
+console.log('PASS: '+parties.length+' bank/account-holder separation cases (English/Arabic, wrapped, empty, ambiguous labels)');
+// A currency-only continuation belongs to the amount even if the code is
+// unsupported or conflicts with a different SAR field. Fees/balances don't.
+const conflicts=[
+ 'Amount: 100\nCHF\nCurrency: SAR','Amount: 100\nchf\nCurrency: SAR',
+ 'Amount: 100 SAR\nCHF','Amount: 100\nSAR\nCHF','Amount: 100\nSAR\nSEK',
+ 'Amount: 100\nXYZ\nCurrency: SAR','Amount: 100\nCurrency: SAR\nCHF',
+ 'Amount: 100\nCHF/SAR','Amount: 100 SAR\nCHF 100','Amount: 100 SAR\n100 CHF',
+ 'Amount: 100\nSwiss Franc\nCurrency: SAR','المبلغ: ١٠٠\nفرنك سويسري\nالعملة: ريال سعودي',
+ 'Amount: CHF 100.123\nCurrency: SAR','Amount: 100 SEK\nCurrency: SAR',
+ 'Amount: 100\nCurrency: CHF','Amount: 100 SAR CHF','Amount: 100\nSAR\nAED'
+];
+for(const t of conflicts){const r=parse(t);assert.equal(r.amount,'',t);assert.equal(r.currency,'foreign',t);}
+for(const t of [
+ 'Amount: 100 SAR\nSender bank\nAl Rajhi','Amount: 100\nSAR\nFee: 5 CHF',
+ 'Amount: 100\nCurrency: SAR\nBalance: 200 CHF','Amount: 100 SAR\nBeneficiary bank\nSNB',
+ 'Amount: 100\nSAR\nSender name: Ali','Amount: 100 SAR\nCurrency:',
+ 'Amount: 100 SAR\nDate: 2026-12-29'
+]){const r=parse(t);assert.equal(r.amount,'100',t);assert.equal(r.currency,'sar',t);}
+console.log('PASS: '+conflicts.length+' conflicting/unsupported currency cases blocked; 7 valid SAR cases retained');
 const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest'));
 assert.equal(manifest.share_target.action,'./share-receipt');assert.equal(manifest.share_target.method,'POST');
 const stores=new Map(),listeners={};
@@ -35,7 +75,46 @@ async function share(files){
  const req=new Request('https://example.test/buraq/share-receipt',{method:'POST',body:data});
  let response;listeners.fetch({request:req,respondWith:p=>response=p});return await response;
 }
+// Run the real browser-side receipt script with a simulated DOM/cache and OCR
+// messages. Verify that a foreign result cannot be bypassed by editing the
+// amount or rereading, and neither financial form opens.
+async function checkForeignFormGuard(){
+ const id='12345678-1234-1234-1234-123456789012';
+ const elements=new Map(),handlers=new Map(),alerts=[],opened=[];
+ const elem=id=>{if(!elements.has(id))elements.set(id,{
+  value:'',open:false,disabled:false,hidden:false,textContent:'',
+  replaceChildren(){},add(){},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;}
+ });return elements.get(id);};
+ const response=new Response(new Blob(['%PDF-1.4 test'],{type:'application/pdf'}),{headers:{'Content-Type':'application/pdf','X-Receipt-Created':String(Date.now()),'X-Receipt-Name':'test.pdf'}});
+ const window={addEventListener:(type,fn)=>handlers.set(type,fn),removeEventListener:(type,fn)=>{if(handlers.get(type)===fn)handlers.delete(type);}};
+ let frame;
+ const context=vm.createContext({window,URL,URLSearchParams,File,Blob,Response,Date,console,
+  location:new URL('https://test.invalid/index.html?sharedReceipt='+id),
+  caches:{open:async()=>({keys:async()=>[],match:async()=>response.clone()})},
+  document:{readyState:'complete',getElementById:elem,createElement:()=>({contentWindow:{postMessage(){}},remove(){}}),
+    body:{append(f){frame=f;}}},
+  db:{projects:[{id:'owner',owner:'Test owner'}],workers:[{id:'worker',name:'Test worker'}]},
+  Option:function(){},alert:x=>alerts.push(x),confirm:()=>true,setTimeout:()=>1,clearTimeout(){},
+  bdOwnerTransferOpen:x=>opened.push(x),bdWorkerTransferOpen:x=>opened.push(x)
+ });
+ vm.runInContext(fs.readFileSync('receipt-share.js','utf8'),context);
+ for(let i=0;i<20&&!frame;i++)await new Promise(r=>setImmediate(r));
+ assert.ok(frame,'receipt opened');assert.equal(elem('bdSharedReceiptDialog').open,true);
+ handlers.get('message')({source:frame.contentWindow,data:{text:'Amount: 100\nCHF\nCurrency: SAR\nReference: REF1234'}});
+ assert.equal(elem('bdSR_amount').value,'');
+ for(const kind of ['owner','worker']){
+  elem('bdSR_amount').value='100';elem('bdSRKind').value=kind;elem('bdSRTarget').value=kind;elem('bdSRRecord').value='new';
+  elem('bdSRContinue').onclick();
+ }
+ assert.equal(opened.length,0);assert.equal(alerts.length,2);
+ elem('bdSRRead').onclick();
+ handlers.get('message')({source:frame.contentWindow,data:{text:'Amount: 100 SAR\nReference: REF1234'}});
+ assert.equal(elem('bdSR_amount').value,'');elem('bdSR_amount').value='100';elem('bdSRContinue').onclick();
+ assert.equal(opened.length,0);assert.equal(alerts.length,3);
+ console.log('PASS: conflicting currency blocks both owner and worker forms after manual amount edit and after reread');
+}
 async function main(){
+ await checkForeignFormGuard();
  for(const [name,type,body] of [['receipt.pdf','application/pdf','%PDF-1.4 test'],['receipt.png','image/png','fake-image-bytes']]){
   const r=await share([new File([body],name,{type})]);assert.equal(r.status,303);
   const url=new URL(r.headers.get('location'));assert.equal(url.pathname,'/buraq/index.html');
