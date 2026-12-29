@@ -1,4 +1,4 @@
-/* Receipt import: local staging, conservative suggestions, explicit financial confirmation. */
+/* Receipt import: local attachment staging; financial details are entered manually. */
 (() => {
   'use strict';
   const el = id => document.getElementById(id);
@@ -182,95 +182,8 @@
   // The same helper functions are serialized into the isolated OCR frame and
   // exported here so tests run the actual fallback and reconciliation code.
   if(typeof module==='object'&&module.exports){module.exports={parse,needsPdfOCR,readPdfReceipt,pdfSuggestions};return;}
-  let file=null, key='', suggested={}, foreignDetected=false, reading=false, cancelled=null, generation=0, recordChoices=[];
+  let file=null, key='', recordChoices=[];
   const urlKey=id=>new URL('./.receipt-inbox/'+id,location.href).href;
-  function frameMain(digits,parse,needsPdfOCR,readPdfReceipt){
-    let busy=false;
-    const send=data=>parent.postMessage(data,'*');
-    const load=src=>new Promise((ok,fail)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=fail;document.head.append(s);});
-    addEventListener('message',async e=>{
-      if(e.source!==parent||e.data?.task!=='receipt'||busy)return;busy=true;
-      let doc,worker;
-      const ocr=async image=>{
-        if(!worker){
-          const base='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
-          if(!globalThis.Tesseract)await load(base+'tesseract.min.js');
-          worker=await Tesseract.createWorker('eng+ara',1,{workerPath:base+'worker.min.js',workerBlobURL:true,cacheMethod:'none'});
-        }
-        const r=await worker.recognize(image);return r.data.text||'';
-      };
-      try{
-        const {bytes,type}=e.data;
-        if(type==='application/pdf'){
-          const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
-          const pdf=await import(base+'pdf.mjs');
-          pdf.GlobalWorkerOptions.workerSrc=base+'pdf.worker.mjs';
-          doc=await pdf.getDocument({data:new Uint8Array(bytes),isEvalSupported:false,disableFontFace:true,stopAtErrors:true}).promise;
-          const result=await readPdfReceipt(doc,async p=>{
-            const v=p.getViewport({scale:1}),viewport=p.getViewport({scale:Math.min(2,1800/Math.max(v.width,v.height))});
-            const c=document.createElement('canvas');c.width=Math.ceil(viewport.width);c.height=Math.ceil(viewport.height);
-            await p.render({canvasContext:c.getContext('2d'),viewport}).promise;
-            try{return await ocr(c);}finally{c.width=0;c.height=0;}
-          },parse,needsPdfOCR,()=>send({foreign:true}));
-          // Keep the existing size cap for returned receipt text, including
-          // native evidence. Never auto-fill from a truncated extraction.
-          const truncated=result.text.length>24000||result.nativeText.length>24000;
-          send({...result,pdf:true,text:result.text.slice(0,24000),nativeText:result.nativeText.slice(0,24000),incomplete:result.incomplete||truncated});
-        }else{const text=await ocr(new Blob([bytes],{type}));send({text:text.slice(0,24000)});}
-      }catch(_){send({error:true});}finally{
-        if(worker)try{await worker.terminate();}catch(_){}
-        if(doc)try{await doc.destroy();}catch(_){}
-        busy=false;
-      }
-    });send({ready:true});
-  }
-  function stopRead(){generation++;if(cancelled)cancelled();reading=false;}
-  async function read(){
-    if(!file||reading)return;stopRead();const job=generation;reading=true;const source=file;
-    el('bdSRRead').disabled=true;el('bdSRStatus').textContent='رسید پڑھ رہے ہیں… پہلی بار انٹرنیٹ درکار ہے۔';
-    const iframe=document.createElement('iframe');iframe.hidden=true;iframe.sandbox='allow-scripts';iframe.title='Receipt OCR';
-    iframe.srcdoc='<!doctype html><meta charset="utf-8"><script>('+frameMain.toString()+')('+[digits,parse,needsPdfOCR,readPdfReceipt].map(fn=>'('+fn.toString()+')').join(',')+');<\/script>';
-    let timer;
-    function finish(){clearTimeout(timer);window.removeEventListener('message',receive);iframe.remove();if(cancelled===finish)cancelled=null;if(job===generation){reading=false;el('bdSRRead').disabled=false;}}
-    cancelled=finish;
-    function receive(e){
-      if(e.source!==iframe.contentWindow||job!==generation)return;
-      if(e.data?.ready){source.arrayBuffer().then(bytes=>{if(job===generation)iframe.contentWindow.postMessage({task:'receipt',bytes,type:source.type},'*',[bytes]);}).catch(fail);return;}
-      if(e.data?.foreign===true){
-        foreignDetected=true;el('bdSR_amount').value='';
-        el('bdSRStatus').textContent='رسید میں غیر سعودی یا غیر منظور شدہ کرنسی ملی ہے۔ پڑھائی مکمل ہونے کا انتظار کریں۔';
-      }
-      if(typeof e.data?.text==='string'){
-        const previous=suggested,result=e.data;
-        const resolved=result.pdf?pdfSuggestions(result,parse):{data:parse(result.text),conflicts:[]};
-        suggested=resolved.data;
-        foreignDetected=foreignDetected||suggested.currency==='foreign';
-        el('bdSRText').textContent=result.text;el('bdSRDetails').hidden=!result.text;
-        for(const k of ['amount','date','ref','bank','sender','receiver']){
-          const input=el('bdSR_'+k);
-          if(resolved.conflicts.includes(k)){input.value='';continue;}
-          // Replace only our previous automatic suggestion on a reread, not
-          // a user's independent edit. Incomplete OCR cannot supply new data.
-          if(!input.value||input.value===previous[k])input.value=suggested[k]||'';
-        }
-        if(foreignDetected){
-          el('bdSR_amount').value='';el('bdSRStatus').textContent='رسید میں غیر سعودی یا غیر منظور شدہ کرنسی ہے؛ رقم محفوظ نہیں کی جا سکتی۔ درست سعودی ریال والی رسید شیئر کریں۔';
-        }else if(result.pdf&&result.incomplete){
-          el('bdSRStatus').textContent='PDF کی تصویری پڑھائی مکمل نہیں ہو سکی۔ خودکار تفصیلات محفوظ نہیں کی گئیں؛ اصل رسید سے خود تصدیق کریں۔';
-        }else if(resolved.conflicts.length){
-          el('bdSRStatus').textContent='PDF کی عبارت اور تصویری پڑھائی میں فرق ہے۔ مختلف خانے خالی کر دیے گئے ہیں؛ اصل رسید سے تصدیق کریں۔';
-        }else if(suggested.currency!=='sar'){
-          el('bdSRStatus').textContent='سعودی ریال کی کرنسی واضح نہیں۔ اصل رسید کی تصدیق کریں؛ صرف سعودی ریال کی رقم خود لکھیں۔';
-        }else{
-          el('bdSRStatus').textContent=result.pdf&&result.ocrPages?'PDF کی تصویری پڑھائی سے ممکنہ تفصیلات مل گئیں۔ اصل رسید سے ضرور ملائیں۔':'ممکنہ تفصیلات مل گئیں۔ اصل رسید سے ضرور ملائیں؛ خالی خانے خود لکھیں۔';
-        }
-        finish();
-      }
-      else if(e.data?.error)fail();
-    }
-    function fail(){if(job!==generation)return;for(const k of ['amount','date','ref','bank','sender','receiver']){const input=el('bdSR_'+k);if(input.value===suggested[k])input.value='';}suggested={};if(foreignDetected)el('bdSR_amount').value='';el('bdSRStatus').textContent=foreignDetected?'غیر سعودی یا غیر منظور شدہ کرنسی کی رسید محفوظ نہیں کی جا سکتی۔':'خودکار پڑھائی نہیں ہو سکی۔ رسید موجود ہے؛ تفصیلات خود لکھ سکتے ہیں۔';finish();}
-    window.addEventListener('message',receive);timer=setTimeout(fail,180000);document.body.append(iframe);
-  }
   const dialog=el('bdSharedReceiptDialog');
   function selectRows(){
     const kind=el('bdSRKind').value, target=el('bdSRTarget'), record=el('bdSRRecord');
@@ -286,32 +199,24 @@
     el('bdSRRecordLabel').hidden=!id;
   }
   function show(f,inbox,manualKind){
-    stopRead();file=f;key=inbox||'';suggested={};foreignDetected=false;for(const k of ['amount','date','ref','bank','sender','receiver'])el('bdSR_'+k).value='';
-    el('bdSRName').textContent=f.name;el('bdSRStatus').textContent='اصل رسید کو دیکھ کر تفصیلات کی تصدیق کریں۔';el('bdSRDetails').hidden=true;el('bdSRText').textContent='';el('bdSRRead').disabled=false;
-    el('bdSRKind').value=manualKind||'';selectRows();if(!dialog.open)dialog.showModal();read();
+    file=f;key=inbox||'';
+    el('bdSRName').textContent=f.name;el('bdSRStatus').textContent='رسید کے لئے مالک یا مزدور منتخب کریں۔';
+    el('bdSRKind').value=manualKind||'';selectRows();if(!dialog.open)dialog.showModal();
   }
   function pickFile(input,f){const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;}
   function continueToForm(){
-    if(reading){alert('رسید کی پڑھائی مکمل ہونے کا انتظار کریں۔');return;}
-    if(foreignDetected){alert('غیر سعودی یا غیر منظور شدہ کرنسی کی رسید کو ریال کے طور پر محفوظ نہیں کیا جا سکتا۔');return;}
     const k=el('bdSRKind').value,id=el('bdSRTarget').value,record=el('bdSRRecord').value;
     if(!file||!id||!record||!['owner','worker'].includes(k)){alert('قسم، متعلقہ شخص اور نیا یا پرانا اندراج منتخب کریں۔');return;}
     if(!(k==='owner'?db.projects:db.workers).some(x=>String(x.id)===id)){alert('متعلقہ پروجیکٹ یا مزدور اب دستیاب نہیں۔');selectRows();return;}
     const p=k==='owner'?'bdOT':'bdWT';
-    const data=Object.fromEntries(['amount','date','ref','bank','sender','receiver'].map(x=>[x,el('bdSR_'+x).value.trim()]));
-    if(!bdOTRefValid(data.ref)){alert('اصل ٹرانزیکشن ریفرنس درج کریں؛ فرضی ریفرنس استعمال نہ کریں۔');return;}
-
     const list=k==='owner'?(db.projects.find(x=>String(x.id)===id)?.receiptLog||[]):bdWTPayments(id);
     const existing=record==='new'?null:recordChoices[Number(record)];
     if(record!=='new'&&(!existing||!list.includes(existing)||bdOTFileValid(existing.transferFile))){alert('ریکارڈ تبدیل ہو گیا؛ دوبارہ منتخب کریں۔');records();return;}
-    if(existing&&((data.amount&&Number(data.amount)!==Number(k==='owner'?existing.amount:existing.payment))||(data.date&&data.date!==existing.date))&&!confirm('پڑھی گئی رقم یا تاریخ پرانے ریکارڈ سے مختلف ہے۔ اصل رسید اور ریکارڈ ملائیں۔ صرف رسید لگا کر پرانی رقم برقرار رکھنا چاہتے ہیں؟'))return;
-    if((k==='owner'&&bdOTBusy)||(k==='worker'&&bdWTBusy)){alert('پہلے موجودہ اندراج مکمل کریں۔');return;}
-    stopRead();dialog.close();
+    if(bdOTBusy||bdWTBusy){alert('پہلے موجودہ اندراج مکمل کریں۔');return;}
+    dialog.close();
     if(k==='owner'){bdOwnerTransferOpen(id);if(existing)bdOTAttach(existing);else{el('bdOTMethod').value='bank';bdOwnerTransferFields();}}
     else{bdWorkerTransferOpen(id);if(existing)bdWTAttach(existing);}
-    if(!existing){el(p+'Amount').value=data.amount;el(p+'Date').value=data.date&&bdOTDateValid(data.date)?data.date:'';}
-    for(const [field,val] of [['Bank',data.bank],['Ref',data.ref],['Sender',data.sender],['Receiver',data.receiver]])if(val||!existing)el(p+field).value=val;
-    pickFile(el(p+'File'),file);el(p+'Status').textContent='شیئر شدہ رسید منسلک ہے۔ رقم، تاریخ، نام اور ریفرنس اصل رسید سے ملائیں؛ ابھی حساب محفوظ نہیں ہوا۔';
+    pickFile(el(p+'File'),file);el(p+'Status').textContent=existing?'رسید منسلک ہے؛ محفوظ کریں۔ رقم نہیں بدلے گی۔':'رسید منسلک ہے۔ رقم اور تاریخ خود درج کر کے محفوظ کریں۔';
     const assigned=el(p+'File').files[0];if(key){pendingFiles.set(assigned,key);pendingAttachment={input:el(p+'File'),file:assigned,key};}
   }
   const pendingFiles=new WeakMap();let pendingAttachment=null;
@@ -321,8 +226,8 @@
   }
   window.bdReceiptSaved=f=>{const inbox=f&&(pendingFiles.get(f)||(pendingAttachment?.input.files[0]===f&&pendingAttachment.file===f?pendingAttachment.key:''));if(inbox){pendingAttachment=null;void clearInbox(inbox);}};
   el('bdSRPreview').onclick=()=>{if(!file)return;const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);};
-  el('bdSRKind').onchange=selectRows;el('bdSRTarget').onchange=records;el('bdSRRead').onclick=read;el('bdSRContinue').onclick=continueToForm;
-  el('bdSRDiscard').onclick=()=>{if(!confirm('صرف غیر محفوظ شیئر شدہ رسید ہٹائیں؟'))return;stopRead();void clearInbox(key);file=null;key='';dialog.close();};
+  el('bdSRKind').onchange=selectRows;el('bdSRTarget').onchange=records;el('bdSRContinue').onclick=continueToForm;
+  el('bdSRDiscard').onclick=()=>{if(!confirm('صرف غیر محفوظ شیئر شدہ رسید ہٹائیں؟'))return;void clearInbox(key);file=null;key='';dialog.close();};
   dialog.addEventListener('cancel',e=>{e.preventDefault();el('bdSRDiscard').click();});
   async function receive(){
     const params=new URLSearchParams(location.search),id=params.get('sharedReceipt'),err=params.get('receiptError');

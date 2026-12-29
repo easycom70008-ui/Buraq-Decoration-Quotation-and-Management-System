@@ -119,48 +119,32 @@ async function checkPdfFallback(){
 // Run the real browser-side receipt script with a simulated DOM/cache and OCR
 // messages. Verify that a foreign result cannot be bypassed by editing the
 // amount or rereading, and neither financial form opens.
-async function checkForeignFormGuard(){
- const id='12345678-1234-1234-1234-123456789012';
- const elements=new Map(),handlers=new Map(),alerts=[],opened=[];
- const elem=id=>{if(!elements.has(id))elements.set(id,{
-  value:'',open:false,disabled:false,hidden:false,textContent:'',
-  replaceChildren(){},add(){},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;}
- });return elements.get(id);};
- const response=new Response(new Blob(['%PDF-1.4 test'],{type:'application/pdf'}),{headers:{'Content-Type':'application/pdf','X-Receipt-Created':String(Date.now()),'X-Receipt-Name':'test.pdf'}});
- const window={addEventListener:(type,fn)=>handlers.set(type,fn),removeEventListener:(type,fn)=>{if(handlers.get(type)===fn)handlers.delete(type);}};
- let frame;
- const context=vm.createContext({window,URL,URLSearchParams,File,Blob,Response,Date,console,
-  location:new URL('https://test.invalid/index.html?sharedReceipt='+id),
-  caches:{open:async()=>({keys:async()=>[],match:async()=>response.clone()})},
-  document:{readyState:'complete',getElementById:elem,createElement:()=>({contentWindow:{postMessage(){}},remove(){}}),
-    body:{append(f){frame=f;}}},
-  db:{projects:[{id:'owner',owner:'Test owner'}],workers:[{id:'worker',name:'Test worker'}]},
-  Option:function(){},alert:x=>alerts.push(x),confirm:()=>true,setTimeout:()=>1,clearTimeout(){},
-  bdOwnerTransferOpen:x=>opened.push(x),bdWorkerTransferOpen:x=>opened.push(x)
- });
+async function checkManualShare(){
+ const id='12345678-1234-1234-1234-123456789012',elements=new Map(),opened=[],alerts=[];
+ const elem=id=>{if(!elements.has(id))elements.set(id,{value:'',open:false,disabled:false,hidden:false,files:[],textContent:'',replaceChildren(){this.value='';},add(){},addEventListener(){},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
+ const response=new Response(new Blob(['test photo'],{type:'image/png'}),{headers:{'Content-Type':'image/png','X-Receipt-Created':String(Date.now()),'X-Receipt-Name':'test.png'}});
+ const owner={id:'owner',receiptLog:[{date:'2026-12-01',amount:100}]},worker={id:'worker'},payment={date:'2026-12-01',payment:100};
+ const context=vm.createContext({window:{},URL,URLSearchParams,File,Blob,Response,Date,console,location:new URL('https://test.invalid/index.html?sharedReceipt='+id),
+ caches:{open:async()=>({keys:async()=>[],match:async()=>response.clone()})},
+ document:{readyState:'complete',getElementById:elem,createElement:()=>{throw Error('OCR or extra frame must not be created');}},
+ db:{projects:[owner],workers:[worker]},bdWTPayments:()=>[payment],bdOTFileValid:()=>false,bdOTBusy:false,bdWTBusy:false,
+ Option:function(){},alert:x=>alerts.push(x),confirm:()=>true,
+ DataTransfer:class{constructor(){this.files=[];this.items={add:f=>this.files.push(f)};}},
+ bdOwnerTransferOpen:x=>opened.push(['owner',x]),bdOwnerTransferFields(){},bdOTAttach:r=>opened.push(['owner-old',r]),
+ bdWorkerTransferOpen:x=>opened.push(['worker',x]),bdWTAttach:r=>opened.push(['worker-old',r])});
  vm.runInContext(fs.readFileSync('receipt-share.js','utf8'),context);
- for(let i=0;i<20&&!frame;i++)await new Promise(r=>setImmediate(r));
- assert.ok(frame,'receipt opened');assert.equal(elem('bdSharedReceiptDialog').open,true);
- const inlineScript=frame.srcdoc.match(/<script>([\s\S]*)<\/script>/)[1];
- new vm.Script(inlineScript); // the self-contained sandbox script compiles
- handlers.get('message')({source:frame.contentWindow,data:{foreign:true}});
- assert.equal(elem('bdSR_amount').value,'');
- handlers.get('message')({source:frame.contentWindow,data:{pdf:true,text:'Amount: 100 SAR\nReference: REF1234',nativeText:'Amount: 100\nCHF\nCurrency: SAR',ocrPages:1,incomplete:false,foreign:true}});
- assert.equal(elem('bdSR_amount').value,'');
- for(const kind of ['owner','worker']){
-  elem('bdSR_amount').value='100';elem('bdSRKind').value=kind;elem('bdSRTarget').value=kind;elem('bdSRRecord').value='new';
-  elem('bdSRContinue').onclick();
+ for(let i=0;i<20&&!elem('bdSharedReceiptDialog').open;i++)await new Promise(r=>setImmediate(r));
+ assert.equal(elem('bdSharedReceiptDialog').open,true);
+ for(const [kind,record] of [['owner','new'],['worker','0']]){
+  elem('bdSRKind').value=kind;elem('bdSRKind').onchange();elem('bdSRTarget').value=kind;elem('bdSRTarget').onchange();elem('bdSRRecord').value=record;
+  elem('bdSRContinue').onclick();assert.equal(elem((kind==='owner'?'bdOT':'bdWT')+'File').files[0].name,'test.png');
  }
- assert.equal(opened.length,0);assert.equal(alerts.length,2);
- elem('bdSRRead').onclick();
- handlers.get('message')({source:frame.contentWindow,data:{text:'Amount: 100 SAR\nReference: REF1234'}});
- assert.equal(elem('bdSR_amount').value,'');elem('bdSR_amount').value='100';elem('bdSRContinue').onclick();
- assert.equal(opened.length,0);assert.equal(alerts.length,3);
- console.log('PASS: conflicting currency blocks both owner and worker forms after manual amount edit and after reread');
+ assert.deepEqual(opened,[['owner','owner'],['worker','worker'],['worker-old',payment]]);assert.equal(alerts.length,0);
+ console.log('PASS: shared receipt routes to new owner and existing worker without OCR, reference or auto-filled amount');
 }
 async function main(){
  await checkPdfFallback();
- await checkForeignFormGuard();
+ await checkManualShare();
  for(const [name,type,body] of [['receipt.pdf','application/pdf','%PDF-1.4 test'],['receipt.png','image/png','fake-image-bytes']]){
   const r=await share([new File([body],name,{type})]);assert.equal(r.status,303);
   const url=new URL(r.headers.get('location'));assert.equal(url.pathname,'/buraq/index.html');
@@ -203,12 +187,11 @@ async function main(){
  assert.ok(!ledger.bdWTDuplicate(financial,{transferRef:'OTHER',bank:'Al Rajhi',transferFile:{data:'unique',sha256:'unique'}},null));
  assert.ok(!ledger.bdWTDuplicate(financial,original,original));
  assert.equal(original.bank,'Al Rajhi');assert.equal(original.transferRef,'ABC-١٢٣٤');
- assert.equal(ledger.bdOTConfirmReceipt({},' '),false);assert.equal(ledger.bdOTConfirmReceipt({},'---'),false);assert.equal(notices.length,2);
- approved=false;assert.equal(ledger.bdOTConfirmReceipt({},'REF123'),false);assert.equal(ledger.bdOTConfirmReceipt(null,''),true);
- approved=true;assert.equal(ledger.bdOTConfirmReceipt({},'REF123'),true);
- assert.match(html,/method==='bank'&&!bdOTConfirmReceipt\(file,transferRef\)/);
- assert.match(html,/if\(!bdOTConfirmReceipt\(file,transferRef\)\)return/);
- console.log('PASS: cross-ledger normalized references, Arabic/English bank names, raw hash and legacy file duplicate, required reference and SAR confirmation');
+ assert.match(html,/id="bdOTRef" type="hidden"|type="hidden" id="bdOTRef"/);
+ assert.match(html,/type="hidden" id="bdWTRef"/);
+ assert.ok(!html.includes('bdOTConfirmReceipt('));
+ assert.ok(!ledger.bdWTDuplicate(financial,{transferRef:'',transferFile:{data:'unique-image'}},null));
+ console.log('PASS: optional references, cross-ledger legacy reference and file duplicate detection');
  assert.match(html,/bdWTDuplicate\(db,row,existing\)/);
  console.log('PASS: existing owner and worker attachments preserve amounts, new entries, duplicate detection, rollback on storage failure');
  // Syntax check every inline classic script (modules are excluded).
