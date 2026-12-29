@@ -4,7 +4,7 @@
   const el = id => document.getElementById(id);
   const CACHE = 'buraq-shared-receipts-v1';
   const supported = ['application/pdf','image/jpeg','image/png','image/webp'];
-  const digits = s => String(s||'').replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632))).replace(/\u066b/g,'.').replace(/\u066c/g,',').replace(/[\u200e\u200f\u061c]/g,'');
+  const digits = s => String(s||'').normalize('NFKC').replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632))).replace(/\u066b/g,'.').replace(/\u066c/g,',').replace(/[\u200e\u200f\u061c]/g,'');
   function parse(text) {
     const t=digits(text).replace(/\r/g,'');
     const lines=t.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -18,22 +18,53 @@
       }
       const unique=[...new Set(out)];return unique.length===1?unique[0]:'';
     }
-    const amountRaw=values(/^(?:transfer amount|amount transferred|transaction amount|amount|المبلغ المحول|مبلغ التحويل|مبلغ العملية|المبلغ|رقم کی مقدار)\s*/i, /^(?:SAR\s*|ر\.?س\.?\s*)?([0-9]+(?:,[0-9]{3})*(?:\.\d{1,2})?)(?=\s|$|SAR|ريال|ر\.س)/i);
-    const amount=Number(amountRaw.replace(/,/g,''));
-    const ref=values(/^(?:transaction reference(?: number)?|reference(?: number| no\.)?|transaction id|رقم المرجع|الرقم المرجعي|رقم العملية|رقم الحوالة)\s*/i,/^([A-Z0-9][A-Z0-9-]{3,119})(?:\s|$)/i);
+    // Never infer Saudi currency from a bare number or ambiguous “riyal”.
+    const amountLabel=/^(?:transfer amount|amount transferred|transaction amount|amount|المبلغ المحول|مبلغ التحويل|مبلغ العملية|المبلغ|رقم کی مقدار)(?=\s|[:：-]|$)\s*/i;
+    const currencyLabel=/^(?:transfer currency|transaction currency|currency|عملة التحويل|عملة العملية|العملة|کرنسی)(?=\s|[:：-]|$)\s*/i;
+    function entries(label){
+      return lines.flatMap((line,i)=>{
+        const m=line.match(label);if(!m)return [];
+        const inline=line.slice(m[0].length).replace(/^\s*[:：]?\s*/,'').replace(/^[-–—]\s+/,'').trim();
+        return [{raw:inline||lines[i+1]||'',following:lines[i+(inline?1:2)]||''}];
+      });
+    }
+    function currencyOf(token){
+      const v=String(token||'').normalize('NFKC').toLowerCase().replace(/[\u0640\u064b-\u065f\u200e\u200f\u061c]/g,'').trim().replace(/[\s.]+/g,'');
+      if(!v||/^(?:ريال|ریال|riyal|rial|riyals|rials)$/.test(v))return 'unknown';
+      if(/^(?:sar|(?:saudiriyals?|saudirials?|رس|ريالسعودي|ريالسعودية|الريالسعودي|الريالالسعودي|ریالسعودی|سعودیریال)(?:\(sar\))?)$/.test(v))return 'sar';
+      return 'foreign'; // explicit but unsupported/ambiguous token: do not guess.
+    }
+    const currencies=entries(currencyLabel).map(x=>currencyOf(x.raw));
+    const explicitForeign=raw=>/(?:USD|EUR|AED|QAR|OMR|KWD|BHD|GBP|INR|PKR|EGP|JOD|TRY|CAD|AUD|JPY|CNY|دولار|درهم|دينار|جنيه|روبيه|روبية|ريال قطري|ريال عماني|ريال يمني|ريال إيراني|[$€£₹])/i.test(raw);
+    const amounts=entries(amountLabel).map(({raw,following})=>{
+      const followingCurrency=currencyOf(following)==='sar'?'sar':
+        /^(?:USD|EUR|AED|QAR|OMR|KWD|BHD|GBP|INR|PKR|EGP|JOD|TRY|CAD|AUD|JPY|CNY|دولار(?: أمريكي)?|درهم(?: إماراتي)?|دينار|ريال (?:قطري|عماني|يمني|إيراني)|[$€£₹])$/i.test(following)?'foreign':'unknown';
+      // Match the whole field, including currency on either side: USD/$/AED/دولار must not be dropped.
+      const m=raw.match(/^([^0-9]*?)([0-9]+(?:,[0-9]{3})*(?:\.\d{1,2})?)\s*([^0-9]*)$/);
+      if(!m)return {currency:explicitForeign(raw)||followingCurrency==='foreign'?'foreign':'unknown',amount:''};
+      const markers=[currencyOf(m[1]),currencyOf(m[3]),followingCurrency];
+      const currency=markers.includes('foreign')?'foreign':markers.includes('sar')||currencies.includes('sar')?'sar':'unknown';
+      const n=Number(m[2].replace(/,/g,''));
+      return {currency,amount:Number.isFinite(n)&&n>0&&n*100<=Number.MAX_SAFE_INTEGER?String(n):''};
+    });
+    const foreign=currencies.includes('foreign')||amounts.some(x=>x.currency==='foreign');
+    const uniqueAmounts=[...new Set(amounts.map(x=>x.amount).filter(Boolean))];
+    const currency=foreign?'foreign':amounts.length&&amounts.every(x=>x.currency==='sar')?'sar':'unknown';
+    const amount=currency==='sar'&&uniqueAmounts.length===1&&amounts.every(x=>x.amount)?uniqueAmounts[0]:'';
+    const ref=values(/^(?:transaction reference(?: number)?|reference(?: number| no\.)?|transaction id|رقم المرجع|الرقم المرجعي|رقم العملية|رقم الحوالة)\s*/i,/^([\p{L}\p{N}][\p{L}\p{N}\p{Dash_Punctuation} ]{3,119})$/iu);
     const rawDate=values(/^(?:transfer date|transaction date|date|تاريخ التحويل|تاريخ العملية|التاريخ)\s*/i,/^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})(?:\s|$)/);
     let date='';
     if(rawDate){let a=rawDate.split(/[-/.]/);if(a[0].length===4)date=[a[0],a[1].padStart(2,'0'),a[2].padStart(2,'0')].join('-');else if(+a[0]>12)date=[a[2],a[1].padStart(2,'0'),a[0].padStart(2,'0')].join('-');else if(+a[1]>12)date=[a[2],a[0].padStart(2,'0'),a[1].padStart(2,'0')].join('-');
       if(date){const d=new Date(date+'T00:00:00Z');if(isNaN(d)||d.toISOString().slice(0,10)!==date||+date.slice(0,4)<2000)date='';}}
     const name=/^([^\d:][^:]{1,99})$/;
-    return {amount:Number.isFinite(amount)&&amount>0?String(amount):'',date,ref,
+    return {amount,date,ref,currency,
       bank:values(/^(?:sender bank|sending bank|بنك المرسل|البنك المرسل|البنك المحول منه)\s*/i,name),
       sender:values(/^(?:sender(?: name)?|remitter(?: name)?|from name|اسم المرسل|اسم المحول|المرسل)\s*/i,name),
       receiver:values(/^(?:beneficiary(?: name)?|recipient(?: name)?|receiver(?: name)?|اسم المستفيد|اسم المستلم|المستفيد)\s*/i,name)};
   }
   // Export only pure parsing for regression tests.
   if(typeof module==='object'&&module.exports){module.exports={parse};return;}
-  let file=null, key='', suggested={}, reading=false, cancelled=null, generation=0, recordChoices=[];
+  let file=null, key='', suggested={}, foreignDetected=false, reading=false, cancelled=null, generation=0, recordChoices=[];
   const urlKey=id=>new URL('./.receipt-inbox/'+id,location.href).href;
   function frameMain(){
     let busy=false;
@@ -82,10 +113,10 @@
     function receive(e){
       if(e.source!==iframe.contentWindow||job!==generation)return;
       if(e.data?.ready){source.arrayBuffer().then(bytes=>{if(job===generation)iframe.contentWindow.postMessage({task:'receipt',bytes,type:source.type},'*',[bytes]);}).catch(fail);return;}
-      if(typeof e.data?.text==='string'){suggested=parse(e.data.text);el('bdSRText').textContent=e.data.text;el('bdSRDetails').hidden=!e.data.text;for(const k of ['amount','date','ref','bank','sender','receiver'])if(!el('bdSR_'+k).value)el('bdSR_'+k).value=suggested[k]||'';el('bdSRStatus').textContent='ممکنہ تفصیلات مل گئیں۔ اصل رسید سے ضرور ملائیں؛ خالی خانے خود لکھیں۔';finish();}
+      if(typeof e.data?.text==='string'){suggested=parse(e.data.text);foreignDetected=foreignDetected||suggested.currency==='foreign';el('bdSRText').textContent=e.data.text;el('bdSRDetails').hidden=!e.data.text;for(const k of ['amount','date','ref','bank','sender','receiver'])if(!el('bdSR_'+k).value)el('bdSR_'+k).value=suggested[k]||'';if(foreignDetected){el('bdSR_amount').value='';el('bdSRStatus').textContent='رسید میں غیر سعودی یا غیر منظور شدہ کرنسی ہے؛ رقم محفوظ نہیں کی جا سکتی۔ درست سعودی ریال والی رسید شیئر کریں۔';}else if(suggested.currency!=='sar'){el('bdSRStatus').textContent='سعودی ریال کی کرنسی واضح نہیں۔ اصل رسید کی تصدیق کریں؛ صرف سعودی ریال کی رقم خود لکھیں۔';}else el('bdSRStatus').textContent='ممکنہ تفصیلات مل گئیں۔ اصل رسید سے ضرور ملائیں؛ خالی خانے خود لکھیں۔';finish();}
       else if(e.data?.error)fail();
     }
-    function fail(){if(job!==generation)return;el('bdSRStatus').textContent='خودکار پڑھائی نہیں ہو سکی۔ رسید موجود ہے؛ تفصیلات خود لکھ سکتے ہیں۔';finish();}
+    function fail(){if(job!==generation)return;el('bdSRStatus').textContent=foreignDetected?'غیر سعودی یا غیر منظور شدہ کرنسی کی رسید محفوظ نہیں کی جا سکتی۔':'خودکار پڑھائی نہیں ہو سکی۔ رسید موجود ہے؛ تفصیلات خود لکھ سکتے ہیں۔';finish();}
     window.addEventListener('message',receive);timer=setTimeout(fail,180000);document.body.append(iframe);
   }
   const dialog=el('bdSharedReceiptDialog');
@@ -103,17 +134,21 @@
     el('bdSRRecordLabel').hidden=!id;
   }
   function show(f,inbox,manualKind){
-    stopRead();file=f;key=inbox||'';suggested={};for(const k of ['amount','date','ref','bank','sender','receiver'])el('bdSR_'+k).value='';
+    stopRead();file=f;key=inbox||'';suggested={};foreignDetected=false;for(const k of ['amount','date','ref','bank','sender','receiver'])el('bdSR_'+k).value='';
     el('bdSRName').textContent=f.name;el('bdSRStatus').textContent='اصل رسید کو دیکھ کر تفصیلات کی تصدیق کریں۔';el('bdSRDetails').hidden=true;el('bdSRText').textContent='';el('bdSRRead').disabled=false;
     el('bdSRKind').value=manualKind||'';selectRows();if(!dialog.open)dialog.showModal();read();
   }
   function pickFile(input,f){const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;}
   function continueToForm(){
+    if(reading){alert('رسید کی پڑھائی مکمل ہونے کا انتظار کریں۔');return;}
+    if(foreignDetected){alert('غیر سعودی یا غیر منظور شدہ کرنسی کی رسید کو ریال کے طور پر محفوظ نہیں کیا جا سکتا۔');return;}
     const k=el('bdSRKind').value,id=el('bdSRTarget').value,record=el('bdSRRecord').value;
     if(!file||!id||!record||!['owner','worker'].includes(k)){alert('قسم، متعلقہ شخص اور نیا یا پرانا اندراج منتخب کریں۔');return;}
     if(!(k==='owner'?db.projects:db.workers).some(x=>String(x.id)===id)){alert('متعلقہ پروجیکٹ یا مزدور اب دستیاب نہیں۔');selectRows();return;}
     const p=k==='owner'?'bdOT':'bdWT';
     const data=Object.fromEntries(['amount','date','ref','bank','sender','receiver'].map(x=>[x,el('bdSR_'+x).value.trim()]));
+    if(!bdOTRefValid(data.ref)){alert('اصل ٹرانزیکشن ریفرنس درج کریں؛ فرضی ریفرنس استعمال نہ کریں۔');return;}
+
     const list=k==='owner'?(db.projects.find(x=>String(x.id)===id)?.receiptLog||[]):bdWTPayments(id);
     const existing=record==='new'?null:recordChoices[Number(record)];
     if(record!=='new'&&(!existing||!list.includes(existing)||bdOTFileValid(existing.transferFile))){alert('ریکارڈ تبدیل ہو گیا؛ دوبارہ منتخب کریں۔');records();return;}
