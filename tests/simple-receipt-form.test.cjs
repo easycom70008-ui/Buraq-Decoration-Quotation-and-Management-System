@@ -11,7 +11,7 @@ const context=vm.createContext({db,$,STORE:'test',window:{},console,crypto:crypt
  todaySaudi:()=> '2026-12-30',money:String,bdFinalRound:n=>Math.round(n*100)/100,id:()=>crypto.randomUUID(),bdOrgProject:id=>db.projects.find(p=>p.id===id),bdFinalAmounts:p=>({received:p.received,balance:1000-p.received}),paymentMonth:r=>r.payMonth||r.date.slice(0,7),bdAttendanceMonth:r=>r.date.slice(0,7),workerTotals:()=>({paid:0,balance:0}),saudiStamp:()=>({time:'12:00'}),bdSimilarPayment:()=>false,bdConfirmRepeated:()=>true,renderManager(){},openWhatsApp(){}});
 const sourceLines=html.split('\n');
 function extract(name){const i=sourceLines.findIndex(x=>x.startsWith('function '+name+'('));assert.ok(i>=0,name);if(sourceLines[i].endsWith('}'))return sourceLines[i];const j=sourceLines.findIndex((x,n)=>n>i&&x==='}');assert.ok(j>i,name);return sourceLines.slice(i,j+1).join('\n');}
-const accounting=['bdFinalMoney','bdFinalRound','bdFinalAmounts','bdCostDistinct','bdAttendanceRate','bdAttendanceAudit','bdAttendanceDays','bdAttendanceMonth','paymentMonth','workerTotals'].map(extract).join('\n');
+const accounting=['bdFinalMoney','bdFinalRound','bdOwnerReceiptSummary','bdOwnerCollectedTotal','bdOwnerDatedReceipts','bdFinalAmounts','bdCostDistinct','bdAttendanceRate','bdAttendanceAudit','bdAttendanceDays','bdAttendanceMonth','paymentMonth','workerTotals'].map(extract).join('\n');
 vm.runInContext(accounting+'\n'+scripts,context);
 const file=(prefix,name)=>{$(prefix+'File').files=name?[new File([name],name+'.png',{type:'image/png'})]:[];};
 async function owner(amount,name){$('bdOTMethod').value='bank';$('bdOTAmount').value=String(amount);file('bdOT',name);await context.bdOwnerTransferSave(false);}
@@ -37,7 +37,23 @@ async function worker(amount,name){$('bdWTAmount').value=String(amount);file('bd
  context.bdLedgerDelete('owner',p,p.receiptLog[0],true);assert.equal(p.received,205);assert.equal(p.receiptLog[0].transferFile,undefined);assert.equal(p.receiptLog[0].transferRef,'OLD-REF');
  const before=p.receiptLog;failSave=true;context.bdLedgerDelete('owner',p,p.receiptLog[0],false);assert.equal(p.received,205);assert.equal(p.receiptLog,before);failSave=false;
  context.bdLedgerDelete('owner',p,p.receiptLog[0],false);assert.equal(p.received,160);assert.equal(context.bdFinalAmounts(p).balance,840);assert.equal(p.receiptLog[0],unrelated);
- const incomplete={received:15,receiptLog:[{amount:20,date:'2026-12-01'}]};assert.throws(()=>context.bdLedgerOwnerChange(incomplete,incomplete.receiptLog[0],'delete',{},()=>{}),/فرق/);assert.equal(incomplete.received,15);
+ const incomplete={received:15,receiptLog:[{amount:20,date:'2026-12-01'}]};assert.equal(context.bdOwnerCollectedTotal(incomplete),20);assert.equal(incomplete.received,15);context.bdLedgerOwnerChange(incomplete,incomplete.receiptLog[0],'delete',{},()=>{});assert.equal(incomplete.received,0);
+ // User-reported pattern: an existing dated receipt is present but historic aggregate is stale.
+ const example={id:'example',quote:16000,received:0,receiptLog:[{date:'2026-12-28',amount:5000}]};
+ const original=JSON.stringify(example);assert.equal(context.bdFinalAmounts(example).received,5000);assert.equal(context.bdFinalAmounts(example).balance,11000);assert.equal(JSON.stringify(example),original);
+ example.received=5000;assert.equal(context.bdFinalAmounts(example).received,5000);example.received=7000;assert.equal(context.bdFinalAmounts(example).received,7000);assert.equal(context.bdFinalAmounts(example).balance,9000);
+ example.received=0;const photo={data:'data:image/jpeg;base64,YQ=='};context.bdLedgerOwnerChange(example,example.receiptLog[0],'photo',{file:photo},()=>{});assert.equal(example.received,0);assert.equal(context.bdFinalAmounts(example).received,5000);
+ context.bdLedgerOwnerChange(example,example.receiptLog[0],'removePhoto',{},()=>{});assert.equal(context.bdFinalAmounts(example).received,5000);assert.equal(example.received,0);
+ context.bdOTCommit(example,{id:'new',date:'2026-12-29',amount:2000},null,()=>{});assert.equal(example.received,7000);assert.equal(context.bdFinalAmounts(example).balance,9000);
+ context.bdLedgerOwnerChange(example,example.receiptLog[0],'edit',{amount:5500,date:'2026-12-28'},()=>{});assert.equal(example.received,7500);assert.equal(context.bdFinalAmounts(example).balance,8500);
+ context.bdLedgerOwnerChange(example,example.receiptLog[0],'delete',{},()=>{});assert.equal(example.received,2000);assert.equal(context.bdFinalAmounts(example).balance,14000);
+ const a1={id:'same',date:'2026-12-28',amount:5000},a2={...a1,transferFile:photo},dupP={quote:16000,received:0,receiptLog:[a1,a2]};assert.equal(context.bdOwnerCollectedTotal(dupP),5000);assert.equal(context.bdOwnerDatedReceipts(dupP).length,1);
+ assert.throws(()=>context.bdLedgerOwnerChange(dupP,a1,'delete',{},()=>{}),/مشترک/);assert.equal(dupP.receiptLog.length,2);
+ const conflictP={quote:16000,received:1000,receiptLog:[a1,{...a1,amount:6000}]};assert.equal(context.bdOwnerReceiptSummary(conflictP).conflict,true);assert.equal(context.bdOwnerCollectedTotal(conflictP),1000);assert.throws(()=>context.bdOTCommit(conflictP,{date:'2026-12-30',amount:500},null,()=>{}),/تصدیق/);assert.equal(conflictP.receiptLog.length,2);
+ const rollback={received:0,receiptLog:[{date:'2026-12-28',amount:5000}]},rollbackJSON=JSON.stringify(rollback);assert.throws(()=>context.bdOTCommit(rollback,{date:'2026-12-30',amount:1000},null,()=>{throw Error('quota')}));assert.equal(JSON.stringify(rollback),rollbackJSON);
+ const oldLegacy={received:0,receiptLog:[{date:'2026-12-28',amount:5000},{date:'2026-12-28',amount:5000}]};assert.equal(context.bdOwnerCollectedTotal(oldLegacy),10000); // separately logged no-ID transactions are not guessed to be duplicates.
+ console.log('PASS: stale aggregate 0 + dated 5000 => received 5000 and balance 11000 (16000 contract); no double-count, legacy aggregate preservation, photo-only changes, new collection, edit, deletion, duplicate-ID/conflict guards, rollback.');
+
  context.bdWorkerTransferOpen('w','2026-12');let pure=db.attendance[1],pureReceipt=pure.transferFile;
  context.bdLedgerOpen('worker',w,pure,'edit');$('bdLedgerAmount').value='55';$('bdLedgerDate').value='2026-12-05';$('bdLedgerMonth').value='2026-11';$('bdLedgerNote').value='corrected';await context.bdLedgerSave();
  assert.equal(db.attendance[1].payment,55);assert.equal(db.attendance[1].payMonth,'2026-11');assert.equal(db.attendance[1].date,'2026-12-05');assert.equal(db.attendance[1].transferFile,pureReceipt);assert.equal(db.attendance[1].id,pure.id);assert.equal(context.workerTotals(w,'2026-11').paid,55);assert.equal(context.workerTotals(w,'2026-12').paid,50);

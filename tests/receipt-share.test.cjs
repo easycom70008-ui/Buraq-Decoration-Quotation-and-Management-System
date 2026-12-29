@@ -159,10 +159,11 @@ async function main(){
  console.log('PASS: service worker POST, PDF/image local staging, private inbox URL, rejection of multi-file/unsupported/large PDF');
  // Evaluate the exact ledger commit functions in isolated fixture DB, without real account or Firebase.
  const html=fs.readFileSync('index.html','utf8');
+ const totals=html.slice(html.indexOf('function bdFinalMoney'),html.indexOf('function bdFinalAmounts'));
  const s=html.slice(html.indexOf('function bdOTNorm'),html.indexOf('function bdOwnerTransferFields'));
  const w=html.slice(html.indexOf('function bdWTCommit'),html.indexOf('function bdWTWorker'));
  const notices=[];let approved=true;const ledger=vm.createContext({bdFinalRound:n=>Math.round(n*100)/100,console,alert:x=>notices.push(x),confirm:()=>approved});
- vm.runInContext(s+w,ledger);
+ vm.runInContext(totals+s+w,ledger);
  const p={received:100,receiptLog:[{id:'old',date:'2026-12-01',amount:100}]};
  const old=p.receiptLog[0],proof={transferFile:{data:'mock-receipt'},transferSender:'Sender'};
  ledger.bdOTCommit(p,{...proof,method:'bank',amount:100,date:old.date},old,()=>{});
