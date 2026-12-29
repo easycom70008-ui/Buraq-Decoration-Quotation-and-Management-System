@@ -6564,7 +6564,7 @@ async function bdOTReadFile(file){
 }
 function bdOTView(file){if(!bdOTFileValid(file))return;const dialog=$('bdReceiptPhotoDialog'),img=$('bdReceiptPhotoImg');if(!file.data.startsWith('data:image/')){bdOTDownload(file);return;}img.src=file.data;if(!dialog.open)dialog.showModal();}
 function bdOTDownload(file){if(!bdOTFileValid(file)){alert('رسید کی فائل درست نہیں۔');return;}const [head,b64]=file.data.split(','),type=head.slice(5,-7);const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type})),a=document.createElement('a');a.href=url;a.download=String(file.name||'receipt').replace(/[\\/]/g,'_');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
-function bdOwnerTransferRows(){const p=bdOwnerTransferCurrent();if(!p)return;const t=bdFinalAmounts(p);$('bdOTBalance').textContent='کل وصولی: '+money(t.received)+' ریال | '+(t.balance<0?'زائد وصولی: ':'بقایا: ')+money(Math.abs(t.balance))+' ریال';const out=$('bdOTRows');out.replaceChildren();const rows=[...(p.receiptLog||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!rows.length){out.textContent='کوئی تاریخ وار وصولی درج نہیں۔';return;}for(const r of rows){const line=document.createElement('div');line.style.cssText='border-bottom:1px solid #cce6d4;padding:7px 0;overflow-wrap:anywhere';const title=document.createElement('b');title.textContent=String(r.date||'—')+' | '+money(r.amount)+' ریال | '+(r.method==='bank'?'بینک ٹرانسفر':r.method==='cash'?'نقد':'پرانا اندراج');line.append(title);if(r.bank||r.transferRef||r.transferSender||r.transferReceiver){const detail=document.createElement('p');detail.className='note';detail.textContent=[r.bank,r.transferSender?'بھیجنے والا: '+r.transferSender:'',r.transferReceiver?'وصول کنندہ: '+r.transferReceiver:'',r.transferRef?'ریفرنس: '+r.transferRef:''].filter(Boolean).join(' | ');line.append(detail);}const a=document.createElement('div');a.className='actions';if(bdOTFileValid(r.transferFile)){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='رسید دیکھیں';b.onclick=()=>bdOTView(r.transferFile);a.append(b);}else{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='ٹرانسفر رسید منسلک کریں';b.onclick=()=>bdOTAttach(r);a.append(b);}line.append(a);out.append(line);}}
+function bdOwnerTransferRows(){const p=bdOwnerTransferCurrent();if(!p)return;const t=bdFinalAmounts(p);$('bdOTBalance').textContent='کل وصولی: '+money(t.received)+' ریال | '+(t.balance<0?'زائد وصولی: ':'بقایا: ')+money(Math.abs(t.balance))+' ریال';const out=$('bdOTRows');out.replaceChildren();const rows=[...(p.receiptLog||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!rows.length){out.textContent='کوئی تاریخ وار وصولی درج نہیں۔';return;}for(const r of rows){const line=document.createElement('div');line.style.cssText='border-bottom:1px solid #cce6d4;padding:7px 0;overflow-wrap:anywhere';const title=document.createElement('b');title.textContent=String(r.date||'—')+' | '+money(r.amount)+' ریال | '+(r.method==='bank'?'بینک ٹرانسفر':r.method==='cash'?'نقد':'پرانا اندراج');line.append(title);if(r.bank||r.transferRef||r.transferSender||r.transferReceiver){const detail=document.createElement('p');detail.className='note';detail.textContent=[r.bank,r.transferSender?'بھیجنے والا: '+r.transferSender:'',r.transferReceiver?'وصول کنندہ: '+r.transferReceiver:'',r.transferRef?'ریفرنس: '+r.transferRef:''].filter(Boolean).join(' | ');line.append(detail);}const a=document.createElement('div');a.className='actions';if(bdOTFileValid(r.transferFile)){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='رسید دیکھیں';b.onclick=()=>bdOTView(r.transferFile);a.append(b);}bdLedgerRowActions('owner',p,r,a);line.append(a);out.append(line);}}
 async function bdOwnerTransferSave(send){
  if(bdOTBusy)return;const p=bdOwnerTransferCurrent(),existing=bdOTExisting;if(!p)return;
  const amount=existing?Number(existing.amount):Number($('bdOTAmount').value),date=existing?existing.date:$('bdOTDate').value,method=$('bdOTMethod').value,bank=$('bdOTBank').value.trim(),transferSender=$('bdOTSender').value.trim(),transferReceiver=$('bdOTReceiver').value.trim(),transferRef=$('bdOTRef').value.trim(),file=$('bdOTFile').files[0];if(!Number.isFinite(amount)||amount<=0||(!existing&&(!bdOTDateValid(date)||Math.abs(amount*100-Math.round(amount*100))>1e-5))||!['cash','bank'].includes(method)){alert('درست رقم، تاریخ اور ادائیگی کا طریقہ درج کریں۔');return;}
@@ -6608,7 +6608,7 @@ function bdWTClose(){if(!bdWTBusy)$('bdWorkerTransferDialog').close();}
 function bdWTReset(month){if(bdWTBusy)return;bdWTExisting=null;for(const key of ['Worker','Amount','Date','Month','Note'])$('bdWT'+key).disabled=false;$('bdWTMode').textContent='نئی بینک ادائیگی';$('bdWTAmount').value='';$('bdWTDate').value=todaySaudi();$('bdWTMonth').value=month||$('bdWTMonth').value||todaySaudi().slice(0,7);for(const key of ['Bank','Sender','Receiver','Ref','Note','File'])$('bdWT'+key).value='';$('bdWTStatus').textContent='';$('bdWTSave').textContent='ادائیگی محفوظ کریں';$('bdWTSend').hidden=false;$('bdWTCancel').hidden=true;bdWTRows();}
 function bdWTAttach(r){if(bdWTBusy)return;if(!bdWTPayments($('bdWTWorker').value).includes(r))return;bdWTExisting=r;for(const key of ['Worker','Amount','Date','Month','Note'])$('bdWT'+key).disabled=true;$('bdWTAmount').value=r.payment;$('bdWTDate').value=r.date||'';$('bdWTMonth').value=paymentMonth(r);$('bdWTNote').value=r.note||'';$('bdWTBank').value=r.bank||'';$('bdWTSender').value=r.transferSender||'';$('bdWTReceiver').value=r.transferReceiver||'';$('bdWTRef').value=r.transferRef||'';$('bdWTFile').value='';$('bdWTMode').textContent='پرانی ادائیگی — صرف رسید منسلک کریں';$('bdWTStatus').textContent='مزدور کی ادا شدہ یا بقایا اجرت نہیں بدلے گی۔';$('bdWTSave').textContent='رسید منسلک کریں';$('bdWTSend').hidden=true;$('bdWTCancel').hidden=false;$('bdWorkerTransferDialog').scrollTop=0;}
 function bdWTRows(){const out=$('bdWTRows'),w=bdWTWorker();out.replaceChildren();$('bdWTBalance').textContent='';if(!w){out.textContent='پہلے مزدور منتخب کریں۔';return;}const m=$('bdWTMonth').value;if(m){const t=workerTotals(w,m);$('bdWTBalance').textContent='ادا شدہ: '+money(t.paid)+' ریال | '+(t.balance<0?'ایڈوانس: ':'بقایا: ')+money(Math.abs(t.balance))+' ریال';}
- const rows=bdWTPayments(w.id).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!rows.length){out.textContent='کوئی ادائیگی درج نہیں۔';return;}for(const r of rows){const line=document.createElement('div');line.style.cssText='padding:7px 0;border-bottom:1px solid #cce6d4;overflow-wrap:anywhere';const t=document.createElement('b');t.textContent=(r.date||'—')+' | '+paymentMonth(r)+' | '+money(r.payment)+' ریال'+(r.method==='bank'?' | بینک':'');line.append(t);if(r.bank||r.transferRef||r.transferSender||r.transferReceiver){const p=document.createElement('p');p.className='note';p.textContent=[r.bank,r.transferSender?'بھیجنے والا: '+r.transferSender:'',r.transferReceiver?'وصول کنندہ: '+r.transferReceiver:'',r.transferRef?'ریفرنس: '+r.transferRef:''].filter(Boolean).join(' | ');line.append(p);}const a=document.createElement('div');a.className='actions';const b=document.createElement('button');b.type='button';b.className='secondary';if(bdOTFileValid(r.transferFile)){b.textContent='رسید دیکھیں';b.onclick=()=>bdOTView(r.transferFile);}else{b.textContent='ٹرانسفر رسید منسلک کریں';b.onclick=()=>bdWTAttach(r);}a.append(b);line.append(a);out.append(line);}
+ const rows=bdCostDistinct(bdWTPayments(w.id)).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!rows.length){out.textContent='کوئی ادائیگی درج نہیں۔';return;}for(const r of rows){const line=document.createElement('div');line.style.cssText='padding:7px 0;border-bottom:1px solid #cce6d4;overflow-wrap:anywhere';const t=document.createElement('b');t.textContent=(r.date||'—')+' | '+paymentMonth(r)+' | '+money(r.payment)+' ریال'+(r.method==='bank'?' | بینک':'');line.append(t);if(r.bank||r.transferRef||r.transferSender||r.transferReceiver){const p=document.createElement('p');p.className='note';p.textContent=[r.bank,r.transferSender?'بھیجنے والا: '+r.transferSender:'',r.transferReceiver?'وصول کنندہ: '+r.transferReceiver:'',r.transferRef?'ریفرنس: '+r.transferRef:''].filter(Boolean).join(' | ');line.append(p);}const a=document.createElement('div');a.className='actions';const b=document.createElement('button');b.type='button';b.className='secondary';if(bdOTFileValid(r.transferFile)){b.textContent='رسید دیکھیں';b.onclick=()=>bdOTView(r.transferFile);a.append(b);}bdLedgerRowActions('worker',w,r,a);line.append(a);out.append(line);}
 }
 function bdWTMessage(w,row){const payMonth=row.payMonth,date=row.date,amount=row.payment,note=row.note;
  const t=workerTotals(w,payMonth),stamp=saudiStamp();
@@ -6635,6 +6635,178 @@ async function bdWTSave(send){
  }catch(e){$('bdWTStatus').textContent=e.message||'محفوظ نہیں ہوا۔';alert($('bdWTStatus').textContent);}finally{bdWTBusy=false;for(const key of ['Save','Send','Cancel'])$('bdWT'+key).disabled=false;}
 }
 $('bdWorkerTransferDialog').addEventListener('cancel',e=>{if(bdWTBusy)e.preventDefault();});
+</script>
+<style id="bd-ledger-controls-style">
+#bdOTRows .bd-ledger-actions,#bdWTRows .bd-ledger-actions{display:flex;align-items:center;justify-content:flex-start;gap:5px;flex-wrap:wrap;margin-top:6px}
+.bd-ledger-actions button{width:auto!important;min-width:0!important;min-height:29px!important;flex:none!important;margin:0!important;padding:4px 7px!important;font-size:12px!important;border-radius:5px!important;line-height:1.3!important;box-shadow:none!important}
+.bd-ledger-actions .bd-ledger-small{font-weight:700;background:#e4f2e9!important;color:#07533e!important}
+.bd-ledger-actions .bd-ledger-photo{background:#eaf0ed!important;color:#07533e!important}
+.bd-ledger-actions .bd-ledger-delete{background:#fbe5e5!important;color:#a71d26!important;border-color:#e5b6b6!important}
+#bdLedgerDialog [hidden]{display:none!important}
+</style>
+<dialog id="bdLedgerDialog" dir="rtl" style="width:min(94vw,480px);max-height:88vh;overflow:auto;border:1px solid #16804a;border-radius:14px;padding:12px;background:#f4faf6;color:#12452d;box-sizing:border-box">
+<h2 id="bdLedgerTitle"></h2><p id="bdLedgerSummary" class="note"></p>
+<form onsubmit="event.preventDefault();bdLedgerSave()">
+<div id="bdLedgerFinancial"><div class="grid"><label>رقم (ریال)<input id="bdLedgerAmount" type="number" min="0.01" step=".01" inputmode="decimal"></label><label>تاریخ<input id="bdLedgerDate" type="date"></label></div>
+<div id="bdLedgerWorkerFields"><label>اجرت کا مہینہ<input id="bdLedgerMonth" type="month"></label><label>ادائیگی کا نوٹ<input id="bdLedgerNote"></label></div></div>
+<div id="bdLedgerPhotoFields" hidden><label>رسید کی تصویر<input id="bdLedgerFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label></div>
+<p id="bdLedgerHelp" class="note"></p><p id="bdLedgerStatus" class="note" role="status" aria-live="polite"></p>
+<div class="actions"><button id="bdLedgerSave" type="submit">محفوظ کریں</button><button id="bdLedgerCancel" type="button" class="secondary" onclick="bdLedgerClose()">منسوخ</button></div>
+</form></dialog>
+<script id="bd-ledger-controls">
+/* Receipt/ledger controls. Financial changes and attachment changes are deliberately separate. */
+let bdLedgerCtx=null,bdLedgerBusy=false;
+function bdLedgerCents(v){const n=Number(v),c=Math.round(n*100);if(!Number.isFinite(n)||n<0||!Number.isSafeInteger(c)||Math.abs(n*100-c)>1e-5)throw Error('درست رقم درج کریں۔');return c;}
+function bdLedgerPurePayment(r){return r.kind==='payment';}
+function bdLedgerWithoutPhoto(r){const next={...r};delete next.transferFile;return next;}
+function bdLedgerWithoutMixedPayment(r){const next={...r,payment:0};for(const k of ['transferFile','transferRef','transferSender','transferReceiver','bank','method','payMonth','paymentTime'])delete next[k];return next;}
+function bdLedgerOwnerChange(p,r,action,values,write){
+ const beforeLog=p.receiptLog,beforeReceived=p.received;
+ if(!Array.isArray(beforeLog)||!beforeLog.includes(r))throw Error('وصولی تبدیل ہو گئی؛ دوبارہ کھولیں۔');
+ let next,received=beforeReceived,financial=action==='edit'||action==='delete';
+ if(financial){
+  const old=bdLedgerCents(r.amount),total=bdLedgerCents(beforeReceived);
+  if(!old||total<old)throw Error('پرانے مجموعی حساب اور اندراج میں فرق ہے؛ پہلے حساب چیک کریں۔');
+  const corrected=action==='delete'?0:bdLedgerCents(values.amount);
+  if(action==='edit'&&(!corrected||!bdOTDateValid(values.date)))throw Error('درست رقم اور تاریخ درج کریں۔');
+  const cents=total-old+corrected;if(!Number.isSafeInteger(cents)||cents<0)throw Error('درست بقایا حساب نہیں بن سکا۔');
+  received=cents/100;
+  if(action==='edit')next={...r,amount:corrected/100,date:values.date};
+ }else if(action==='photo'){if(!bdOTFileValid(values.file))throw Error('درست تصویر منتخب کریں۔');next={...r,transferFile:values.file};}
+ else if(action==='removePhoto')next=bdLedgerWithoutPhoto(r);
+ else throw Error('غلط کارروائی۔');
+ p.receiptLog=action==='delete'?beforeLog.filter(x=>x!==r):beforeLog.map(x=>x===r?next:x);
+ if(financial)p.received=received;
+ try{write();}catch(e){p.receiptLog=beforeLog;if(financial)p.received=beforeReceived;throw Error('اسٹوریج میں محفوظ نہیں ہوا؛ پرانا ریکارڈ برقرار ہے۔');}
+}
+// The existing accounts deduplicate byte-identical rows with the same ID.
+// Treat those copies as one logical payment; never let changing a photo change wages.
+function bdLedgerWorkerCopies(rows,r){return rows.filter(x=>x===r||(r.id!=null&&r.id!==''&&x.id===r.id&&bdCostDistinct([r,x]).length===1));}
+function bdLedgerWorkerMonth(r){return r.kind==='payment'?paymentMonth(r):bdAttendanceMonth(r);}
+function bdLedgerWorkerPaid(rows,wid){
+ const map=new Map();
+ for(const x of bdCostDistinct(rows.filter(x=>String(x.workerId)===String(wid)))){
+  const month=bdLedgerWorkerMonth(x),n=Number(x.payment)||0;map.set(month,(map.get(month)||0)+n);
+ }
+ return map;
+}
+function bdLedgerCheckWorkerTotals(before,after,r,next,action){
+ const expected=bdLedgerWorkerPaid(before,r.workerId),actual=bdLedgerWorkerPaid(after,r.workerId);
+ if(action==='edit'||action==='delete'){
+  const oldMonth=bdLedgerWorkerMonth(r);expected.set(oldMonth,(expected.get(oldMonth)||0)-Number(r.payment));
+  if(action==='edit'){const m=bdLedgerWorkerMonth(next);expected.set(m,(expected.get(m)||0)+Number(next.payment));}
+ }
+ for(const m of new Set([...expected.keys(),...actual.keys()])){
+  const delta=(expected.get(m)||0)-(actual.get(m)||0);
+  if(!Number.isFinite(delta)||Math.abs(delta)>1e-6)throw Error('پرانے مشترک ڈپلیکیٹ ریکارڈ کی وجہ سے بقایا غلط ہوسکتا ہے؛ کوئی تبدیلی نہیں کی گئی۔');
+ }
+}
+function bdLedgerWorkerChange(data,r,action,values,write){
+ const before=data.attendance;if(!Array.isArray(before)||!before.includes(r))throw Error('ادائیگی تبدیل ہو گئی؛ دوبارہ کھولیں۔');
+ if(!(Number(r.payment)>0))throw Error('یہ ادائیگی موجود نہیں۔');
+ const pure=bdLedgerPurePayment(r);let next;
+ if(action==='edit'){
+  const cents=bdLedgerCents(values.amount);if(!cents)throw Error('درست رقم درج کریں۔');
+  if(pure&&(!bdOTDateValid(values.date)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(values.month)))throw Error('درست تاریخ اور اجرت کا مہینہ درج کریں۔');
+  next={...r,payment:cents/100,...(pure?{date:values.date,payMonth:values.month,note:values.note}:{})};
+ }else if(action==='delete'){if(!pure)next=bdLedgerWithoutMixedPayment(r);}
+ else if(action==='photo'){if(!bdOTFileValid(values.file))throw Error('درست تصویر منتخب کریں۔');next={...r,transferFile:values.file};}
+ else if(action==='removePhoto')next=bdLedgerWithoutPhoto(r);
+ else throw Error('غلط کارروائی۔');
+ const copies=new Set(bdLedgerWorkerCopies(before,r));
+ const after=action==='delete'&&pure?before.filter(x=>!copies.has(x)):before.map(x=>copies.has(x)?{...next}:x);
+ bdLedgerCheckWorkerTotals(before,after,r,next,action);data.attendance=after;
+ try{write();}catch(e){data.attendance=before;throw Error('اسٹوریج میں محفوظ نہیں ہوا؛ پرانا ریکارڈ برقرار ہے۔');}
+}
+function bdLedgerContext(kind,entity,row){return {kind,entity,row,snapshot:JSON.stringify(row)};}
+function bdLedgerCurrent(c){
+ return !!c&&JSON.stringify(c.row)===c.snapshot&&(c.kind==='owner'
+ ?db.projects.includes(c.entity)&&bdOwnerTransferCurrent()===c.entity&&Array.isArray(c.entity.receiptLog)&&c.entity.receiptLog.includes(c.row)
+ :db.workers.includes(c.entity)&&bdWTWorker()===c.entity&&String(c.row.workerId)===String(c.entity.id)&&db.attendance.includes(c.row)&&Number(c.row.payment)>0);
+}
+function bdLedgerApply(c,action,values={}){
+ if(!bdLedgerCurrent(c))throw Error('ریکارڈ تبدیل ہو گیا؛ دوبارہ کھولیں۔');
+ const write=()=>localStorage.setItem(STORE,JSON.stringify(db));
+ if(c.kind==='owner')bdLedgerOwnerChange(c.entity,c.row,action,values,write);else bdLedgerWorkerChange(db,c.row,action,values,write);
+}
+function bdLedgerRefresh(c,msg){
+ try{
+  renderManager();
+  if(c.kind==='owner'){
+   if(bdOTExisting===c.row)bdOwnerTransferReset();else bdOwnerTransferRows();
+   if(String(window.bdMenuSelectedProject||'')===String(c.entity.id))bdMenuProjectFacts(c.entity);
+  }else{
+   if(bdWTExisting===c.row)bdWTReset();else bdWTRows();
+   if(window.bdMenuHubMode==='worker'&&String(window.bdMenuWorkerId)===String(c.entity.id))bdMenuWorkerDraw(c.entity);
+  }
+ }catch(e){console.warn('Ledger view refresh failed',e);}
+ $(c.kind==='owner'?'bdOTStatus':'bdWTStatus').textContent=msg;
+}
+function bdLedgerRowActions(kind,entity,row,container){
+ const button=(label,cls,handler,title)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.title=title;b.setAttribute('aria-label',title);b.onclick=handler;container.append(b);};
+ container.classList.add('bd-ledger-actions');
+ button('✎ درستگی','bd-ledger-small',()=>bdLedgerOpen(kind,entity,row,'edit'),'مالی اندراج کی درستگی');
+ button('× حذف','bd-ledger-small bd-ledger-delete',()=>bdLedgerDelete(kind,entity,row,false),'مالی اندراج حذف کریں');
+ button(row.transferFile?'رسید بدلیں':'رسید لگائیں','bd-ledger-photo',()=>bdLedgerOpen(kind,entity,row,'photo'),row.transferFile?'صرف رسید کی تصویر تبدیل کریں':'صرف رسید کی تصویر منسلک کریں');
+ if(row.transferFile)button('رسید حذف','bd-ledger-photo bd-ledger-delete',()=>bdLedgerDelete(kind,entity,row,true),'صرف رسید کی تصویر حذف کریں');
+}
+function bdLedgerOpen(kind,entity,row,action){
+ if(bdLedgerBusy||bdOTBusy||bdWTBusy)return;
+ const c=bdLedgerContext(kind,entity,row);if(!bdLedgerCurrent(c)){alert('ریکارڈ بدل گیا ہے؛ فہرست دوبارہ کھولیں۔');return;}
+ bdLedgerCtx={...c,action};const edit=action==='edit',worker=kind==='worker',mixed=worker&&!bdLedgerPurePayment(row);
+ $('bdLedgerTitle').textContent=edit?(worker?'ادائیگی کی درستگی':'وصولی کی درستگی'):(row.transferFile?'صرف رسید تبدیل کریں':'صرف رسید منسلک کریں');
+ $('bdLedgerSummary').textContent=(worker?entity.name:entity.site)+' | '+(row.date||'—')+' | '+money(worker?row.payment:row.amount)+' ریال';
+ $('bdLedgerFinancial').hidden=!edit;$('bdLedgerPhotoFields').hidden=edit;
+ $('bdLedgerWorkerFields').hidden=!worker;$('bdLedgerAmount').value=worker?row.payment:row.amount;
+ $('bdLedgerDate').value=row.date||'';$('bdLedgerDate').disabled=mixed;
+ $('bdLedgerMonth').value=worker?(mixed?bdAttendanceMonth(row):paymentMonth(row)):'';
+ $('bdLedgerMonth').disabled=!worker||mixed;$('bdLedgerNote').value=row.note||'';$('bdLedgerNote').disabled=!worker||mixed;
+ $('bdLedgerAmount').disabled=!edit;$('bdLedgerDate').disabled=!edit||mixed;$('bdLedgerMonth').disabled=!edit||!worker||mixed;$('bdLedgerNote').disabled=!edit||!worker||mixed;
+ $('bdLedgerAmount').required=edit;$('bdLedgerDate').required=edit&&!mixed;$('bdLedgerMonth').required=edit&&worker&&!mixed;
+ $('bdLedgerFile').value='';$('bdLedgerFile').required=!edit;$('bdLedgerFile').disabled=edit;
+ $('bdLedgerHelp').textContent=edit?(mixed?'پرانا مشترکہ حاضری ریکارڈ ہے؛ صرف ادائیگی کی رقم درست کریں۔ حاضری، تاریخ اور نوٹ محفوظ رہیں گے۔':'رسید کی تصویر الگ محفوظ رہے گی؛ بقایا حساب خود درست ہوگا۔'):'صرف تصویر بدلے گی؛ رقم، تاریخ، طریقہ، حاضری اور بقایا نہیں بدلیں گے۔';
+ $('bdLedgerStatus').textContent='';$('bdLedgerDialog').showModal();
+}
+function bdLedgerClose(){if(!bdLedgerBusy){$('bdLedgerDialog').close();bdLedgerCtx=null;}}
+function bdLedgerDelete(kind,entity,row,photoOnly){
+ if(bdLedgerBusy||bdOTBusy||bdWTBusy)return;
+ const c=bdLedgerContext(kind,entity,row);if(!bdLedgerCurrent(c)){alert('ریکارڈ بدل گیا ہے؛ دوبارہ کھولیں۔');return;}
+ const worker=kind==='worker',amount=money(worker?row.payment:row.amount);
+ const msg=photoOnly?'صرف رسید کی تصویر حذف کریں؟ رقم، بقایا اور حاضری محفوظ رہیں گے۔':
+ (worker?'یہ ادائیگی':'یہ وصولی')+' ('+amount+' ریال، '+(row.date||'—')+') حذف کریں؟ بقایا حساب بدل جائے گا۔'+(worker&&!bdLedgerPurePayment(row)?' حاضری محفوظ رہے گی۔':'');
+ if(!confirm(msg))return;
+ try{bdLedgerApply(c,photoOnly?'removePhoto':'delete');bdLedgerRefresh(c,photoOnly?'صرف رسید حذف ہوگئی؛ حساب محفوظ ہے۔':'مالی اندراج حذف ہوگیا؛ بقایا حساب درست کر دیا گیا۔');}catch(e){alert(e.message);}
+}
+async function bdLedgerSave(){
+ if(bdLedgerBusy||!bdLedgerCtx)return;const c=bdLedgerCtx;
+ if(!bdLedgerCurrent(c)){alert('ریکارڈ بدل گیا ہے؛ دوبارہ کھولیں۔');return;}
+ bdLedgerBusy=true;$('bdLedgerSave').disabled=true;$('bdLedgerCancel').disabled=true;
+ try{
+  let values={};
+  if(c.action==='photo'){
+   const f=$('bdLedgerFile').files[0];if(!f||!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error('JPG، PNG یا WEBP تصویر منتخب کریں۔');
+   values.file=await bdOTReadFile(f);
+   if(!values.file?.data?.startsWith('data:image/'))throw Error('درست تصویر منتخب کریں۔');
+   const copies=c.kind==='worker'?new Set(bdLedgerWorkerCopies(db.attendance,c.row)):null;
+   const duplicates=copies?{...db,attendance:db.attendance.filter(x=>!copies.has(x))}:db;
+   if(bdWTDuplicate(duplicates,{transferFile:values.file},c.row))throw Error('یہ تصویر کسی دوسرے اندراج میں پہلے سے موجود ہے۔');
+  }else{
+   const amount=bdLedgerCents($('bdLedgerAmount').value)/100,date=$('bdLedgerDate').value,month=$('bdLedgerMonth').value,note=$('bdLedgerNote').value.trim();
+   if(!amount)throw Error('درست رقم درج کریں۔');
+   values={amount,date,month,note};
+   const r=c.row,worker=c.kind==='worker',pure=worker&&bdLedgerPurePayment(r);
+   const correctedDate=worker&&!pure?r.date:date,correctedMonth=worker&&!pure?bdAttendanceMonth(r):month;
+   const same=worker?amount===Number(r.payment)&&correctedDate===r.date&&(!pure||correctedMonth===paymentMonth(r)):amount===Number(r.amount)&&date===r.date;
+   const duplicate=worker?db.attendance.some(x=>x!==r&&String(x.workerId)===String(r.workerId)&&x.date===correctedDate&&(x.kind==='payment'?paymentMonth(x):bdAttendanceMonth(x))===correctedMonth&&Number(x.payment)===amount):
+    c.entity.receiptLog.some(x=>x!==r&&x.date===date&&Number(x.amount)===amount);
+   if(!same&&duplicate&&!confirm('ملتی جلتی رقم اور تاریخ پہلے موجود ہے۔ کیا یہ الگ حقیقی اندراج ہے؟'))return;
+  }
+  bdLedgerApply(c,c.action,values);bdLedgerBusy=false;bdLedgerClose();
+  bdLedgerRefresh(c,c.action==='photo'?'رسید محفوظ ہوگئی؛ حساب نہیں بدلا۔':'درستگی محفوظ ہوگئی؛ بقایا حساب اپڈیٹ ہوگیا۔');
+ }catch(e){$('bdLedgerStatus').textContent=e.message||'محفوظ نہیں ہوا۔';}finally{bdLedgerBusy=false;$('bdLedgerSave').disabled=false;$('bdLedgerCancel').disabled=false;}
+}
+$('bdLedgerDialog').addEventListener('cancel',e=>{if(bdLedgerBusy)e.preventDefault();else bdLedgerCtx=null;});
+
 </script>
 <dialog id="bdReceiptPhotoDialog" dir="rtl" style="width:min(94vw,480px);max-height:88vh;overflow:auto;border:1px solid #16804a;border-radius:14px;padding:12px;background:#f4faf6;box-sizing:border-box"><button type="button" class="secondary" onclick="this.closest('dialog').close()">بند کریں</button><img id="bdReceiptPhotoImg" alt="محفوظ بینک رسید" style="display:block;width:100%;height:auto;margin-top:8px"></dialog>
 <dialog id="bdSharedReceiptDialog" dir="rtl" style="width:min(94vw,480px);max-height:88vh;overflow:auto;border:1px solid #16804a;border-radius:14px;padding:12px;background:#f4faf6;color:#12452d;box-sizing:border-box">
