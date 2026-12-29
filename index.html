@@ -371,9 +371,9 @@ if ('serviceWorker' in navigator) {
  <section class="settings-card" role="dialog" aria-modal="true" aria-label="سسٹم سیٹنگز">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">⚙️ سیٹنگز</h2><button class="secondary" type="button" onclick="toggleSettings(false)">بند کریں ✕</button></div>
   <div class="settings-row"><span style="font-size:24px">🔄</span><div style="flex:1"><b>پورے سسٹم کی اپڈیٹ</b><p class="note">نئی مکمل HTML اپڈیٹ فائل منتخب کریں۔ پہلے موجودہ ڈیٹا کا بیک اَپ بنائیں۔</p><label style="margin-top:8px">نئی HTML فائل منتخب کریں<input id="systemUpdateFile" type="file" accept=".html,text/html" onchange="prepareSystemUpdate(event)"/></label></div></div>
-  <div class="settings-row"><div style="flex:1;min-width:0"><b>☁️ گوگل ڈرائیو بیک اپ اور بحالی</b><p class="note" id="googleAccountStatus" aria-live="polite">Drive اجازت ابھی فعال نہیں۔</p><button type="button" style="width:100%" onclick="googleAccountSetup()">Google اکاؤنٹ منسلک کریں</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button type="button" onclick="googleDriveBackup()">بیک اپ محفوظ کریں</button><button type="button" class="secondary" onclick="googleDriveRestore()">ریکارڈ بحال کریں</button></div><p class="note" id="googleDriveStatus" aria-live="polite"></p><p class="note" id="bdDriveLast"></p><label><input style="width:auto" type="checkbox" id="driveAutoToggle" onchange="driveAutoToggleChanged(this.checked)"> خودکار بیک اپ</label><p class="note" id="driveAutoInfo" aria-live="polite"></p><details><summary>اعلیٰ سیٹنگز (OAuth)</summary><label>Google OAuth Client ID<input id="googleClientId" type="text" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></label><button type="button" onclick="saveGoogleClientId()">کلید محفوظ کریں</button></details></div></div>
+  <div class="settings-row"><div style="flex:1;min-width:0"><b>☁️ گوگل ڈرائیو بیک اپ اور بحالی</b><p class="note" id="googleAccountStatus" aria-live="polite">Drive اجازت ابھی فعال نہیں۔</p><button type="button" id="bdDriveConnect" style="width:100%" onclick="googleAccountSetup()">Google Drive منسلک کریں</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button type="button" onclick="googleDriveBackup()">بیک اپ محفوظ کریں</button><button type="button" class="secondary" onclick="googleDriveRestore()">ریکارڈ بحال کریں</button></div><p class="note" id="googleDriveStatus" aria-live="polite"></p><p class="note" id="bdDriveLast"></p><label><input style="width:auto" type="checkbox" id="driveAutoToggle" onchange="driveAutoToggleChanged(this.checked)"> خودکار بیک اپ</label><p class="note" id="driveAutoInfo" aria-live="polite"></p><details><summary>اعلیٰ سیٹنگز (OAuth)</summary><label>Google OAuth Client ID<input id="googleClientId" type="text" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></label><button type="button" onclick="saveGoogleClientId()">کلید محفوظ کریں</button></details></div></div>
 
-<section class="settings-row" id="bdCloudSettings"><span style="font-size:24px">☁️</span><div style="flex:1;min-width:0"><b>Firebase — Google لاگ ان اور ریکارڈ</b><p class="note">فون کا موجودہ ڈیٹا محفوظ رہے گا۔ اسی Google اکاؤنٹ سے لاگ ان کریں؛ محفوظ کلاؤڈ ریکارڈ نئے فون پر بحال ہوگا۔ مختلف فونوں کے ریکارڈ تصادم پر خود نہیں مٹائے جائیں گے۔</p><div class="actions"><button type="button" id="bdCloudLogin">Google لاگ ان</button><button type="button" class="secondary" id="bdCloudLogout" hidden>لاگ آؤٹ</button><button type="button" id="bdCloudEnable" disabled>سنک فعال / ابھی سنک</button><button type="button" class="secondary" id="bdCloudPull" disabled>کلاؤڈ سے بحال کریں</button><button type="button" class="secondary" id="bdCloudPrevious">پچھلا مقامی بیک اپ</button></div><label style="margin-top:8px"><input type="checkbox" id="bdCloudRules" style="width:auto"> محفوظ قواعد کی تصدیق / خودکار سنک</label><p class="note" id="bdCloudStatus" role="status" aria-live="polite">مقامی ریکارڈ حسب معمول محفوظ ہے۔</p></div></section>
+<section class="settings-row" id="bdCloudSettings"><span style="font-size:24px">☁️</span><div style="flex:1;min-width:0"><b>Firebase — Google لاگ ان اور ریکارڈ</b><p class="note">فون کا موجودہ ڈیٹا محفوظ رہے گا۔ اسی Google اکاؤنٹ سے لاگ ان کریں؛ محفوظ کلاؤڈ ریکارڈ نئے فون پر بحال ہوگا۔ مختلف فونوں کے ریکارڈ تصادم پر خود نہیں مٹائے جائیں گے۔</p><div class="actions"><button type="button" id="bdCloudLogin">Google لاگ ان</button><button type="button" class="secondary" id="bdCloudLogout" hidden>لاگ آؤٹ</button><button type="button" id="bdCloudEnable" disabled>سنک فعال / ابھی سنک</button><button type="button" class="secondary" id="bdCloudPull" disabled>کلاؤڈ سے بحال کریں</button><button type="button" class="secondary" id="bdCloudPrevious">پچھلا مقامی بیک اپ</button></div><label style="margin-top:8px"><input type="checkbox" id="bdCloudRules" style="width:auto"> محفوظ قواعد کی تصدیق / خودکار سنک</label><p class="note" id="bdCloudAuthStatus" aria-live="polite">Firebase لاگ ان کی جانچ باقی ہے۔</p><p class="note" id="bdCloudStatus" role="status" aria-live="polite">مقامی ریکارڈ حسب معمول محفوظ ہے۔</p></div></section>
   <div class="settings-row"><span style="font-size:24px">💾</span><div style="flex:1"><b>ڈیٹا بیک اَپ اور بحالی</b><p class="note">اپنے مزدوروں، حاضری اور پروجیکٹس کا بیک اَپ محفوظ کریں یا بحال کریں۔</p><div class="actions" style="margin-top:7px"><button type="button" onclick="exportBackup()">ابھی بیک اَپ بنائیں</button><label class="secondary" style="border-radius:9px;padding:8px 10px;cursor:pointer">بیک اَپ بحال کریں<input type="file" accept="application/json" onchange="importBackup(event)" style="display:none"/></label></div></div></div>
   <div class="settings-row"><span style="font-size:24px">ℹ️</span><div style="flex:1"><b>موجودہ ورژن</b><p class="note">سبز مینو ورژن — گاڑی کا کرایہ، باادب واٹس ایپ پیغام، مختصر موبائل لے آؤٹ</p></div></div>
   <p id="updateMessage" class="note" aria-live="polite"></p>
@@ -2090,27 +2090,31 @@ const DRIVE_SESSION_KEY='buraq_drive_session_info_v1';
 function driveSessionInfo(){try{return JSON.parse(localStorage.getItem(DRIVE_SESSION_KEY)||'null')}catch{return null}}
 function driveNoteSession(info){try{localStorage.setItem(DRIVE_SESSION_KEY,JSON.stringify(info))}catch{}}
 function driveTokenValid(){return !!googleDriveToken&&Date.now()<driveExpiry-60000;}
+function driveRemainingMinutes(){return driveTokenValid()?Math.max(1,Math.ceil((driveExpiry-60000-Date.now())/60000)):0;}
 // Browser GIS access tokens are temporary; request a new one only on a user gesture.
 function driveNeedsConsent(){const info=driveSessionInfo(),clientId=($('googleClientId')?.value||localStorage.getItem('google_drive_client_id_v1')||'').trim();return (!!googleDriveToken&&!driveVisibleScope)||(info?.clientId===clientId&&info?.missingScope===true);}
 function driveInvalidate(reason='reset'){googleDriveToken=null;driveExpiry=0;driveVisibleScope=false;driveNoteSession({reason});bdRefreshDriveStatus();}
 function driveAccountMessage(){
- if(driveTokenValid())return driveVisibleScope?'Drive بیک اپ اجازت فعال ہے، ٹوکن '+new Date(driveExpiry).toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'})+' تک۔':'My Drive کی اجازت نہیں ملی؛ دونوں اجازتیں دیں۔';
+ if(driveTokenValid())return driveVisibleScope?'Drive اجازت فعال — تقریباً '+driveRemainingMinutes()+' منٹ باقی (سعودی وقت '+new Date(driveExpiry-60000).toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'})+' تک محفوظ استعمال)۔':'My Drive کی اجازت نہیں ملی؛ دونوں اجازتیں دیں۔';
  const info=driveSessionInfo(),reason=info?.reason;
  if(reason==='401')return 'Google نے ٹوکن رد کیا (401)؛ دوبارہ منسلک کریں۔';
  if(reason==='scope'||info?.missingScope===true)return 'Drive کی دونوں اجازتیں مکمل نہیں ہوئیں؛ Google اکاؤنٹ منسلک کرکے دونوں اجازتیں دیں۔';
- if((googleDriveToken&&driveExpiry)||(info?.expiresAt&&Date.now()>=info.expiresAt-60000))return 'Drive کا عارضی ٹوکن ختم ہوگیا، یہ اجازت منسوخ ہونے کی تصدیق نہیں ہے۔ Google اکاؤنٹ منسلک کریں؛ عام طور پر دوبارہ رضامندی ضروری نہیں۔';
- if(info?.expiresAt)return 'ایپ دوبارہ کھلی؛ عارضی ٹوکن میموری سے ختم ہوگیا۔ Google اکاؤنٹ منسلک کریں۔';
+ if((googleDriveToken&&driveExpiry)||(info?.expiresAt&&Date.now()>=info.expiresAt-60000))return 'Drive ٹوکن کی محفوظ مدت ختم ہوگئی؛ یہ Firebase لاگ آؤٹ یا اجازت منسوخ ہونے کی تصدیق نہیں۔ Google Drive دوبارہ منسلک کریں۔';
+ if(info?.expiresAt)return 'ایپ دوبارہ کھلی؛ Drive کا عارضی ٹوکن محفوظ نہیں ہے۔ Google Drive دوبارہ منسلک کریں؛ یہ Firebase لاگ آؤٹ نہیں ہے۔';
  return 'Drive کا عارضی ٹوکن فعال نہیں؛ Google اکاؤنٹ منسلک کریں۔';
 }
 function driveSaudiDay(value=Date.now()){const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}
 function driveVisibleRecord(){try{return JSON.parse(localStorage.getItem('buraq_drive_visible_v2')||'null')}catch{return null}}
 function driveDailyDue(){const last=localStorage.getItem('buraq_drive_last');const visible=driveVisibleRecord();return !last||driveSaudiDay(last)!==driveSaudiDay()||!visible||visible.day!==driveSaudiDay()||visible.hiddenId!==String(localStorage.getItem('buraq_drive_remote')||'').split('|')[0]||visible.verified!==true;}
 function driveCheckResponse(res,message){if(res.status===401){driveInvalidate('401');throw Error('Drive کا عارضی ٹوکن ختم یا رد ہوگیا۔ Google اکاؤنٹ منسلک کریں؛ اس کوشش کا بیک اپ تصدیق نہیں ہوا۔');}if(res.status===403)throw Error(message+' (403): Google Drive کی اجازت یا API سیٹنگ چیک کریں۔ بیک اپ کی تصدیق نہیں ہوئی۔');if(!res.ok)throw Error(message+': '+res.status);}
-function bdRefreshDriveStatus(){const e=$('googleAccountStatus');if(e)e.textContent=driveAccountMessage();const last=$('bdDriveLast');if(last){const v=driveVisibleRecord();last.textContent='My Drive پر تصدیق شدہ بیک اپ (اس فون پر): '+(v?.verified&&v.at&&!isNaN(Date.parse(v.at))?new Date(v.at).toLocaleString('en-GB',{timeZone:'Asia/Riyadh'})+' | '+v.name:'ابھی تصدیق نہیں ہوئی');if(v?.verified&&v.id&&v.at){const link=document.createElement('a');link.href='https://drive.google.com/open?id='+encodeURIComponent(v.id);link.target='_blank';link.rel='noopener noreferrer';link.textContent=' | Drive فائل کھولیں';last.appendChild(link);}}} function driveStatus(msg){const e=$('googleDriveStatus');if(e)e.textContent=msg;bdRefreshDriveStatus();} document.addEventListener('DOMContentLoaded',bdRefreshDriveStatus);setInterval(bdRefreshDriveStatus,15000);
+function bdRefreshDriveStatus(){const e=$('googleAccountStatus');if(e)e.textContent=driveAccountMessage();const connect=$('bdDriveConnect');if(connect){connect.textContent=driveTokenValid()&&driveVisibleScope?'Google Drive منسلک ہے':'Google Drive دوبارہ منسلک کریں';connect.disabled=!!drivePending;}const last=$('bdDriveLast');if(last){const v=driveVisibleRecord();last.textContent='My Drive پر تصدیق شدہ بیک اپ (اس فون پر): '+(v?.verified&&v.at&&!isNaN(Date.parse(v.at))?new Date(v.at).toLocaleString('en-GB',{timeZone:'Asia/Riyadh'})+' | '+v.name:'ابھی تصدیق نہیں ہوئی');if(v?.verified&&v.id&&v.at){const link=document.createElement('a');link.href='https://drive.google.com/open?id='+encodeURIComponent(v.id);link.target='_blank';link.rel='noopener noreferrer';link.textContent=' | Drive فائل کھولیں';last.appendChild(link);}}} function driveStatus(msg){const e=$('googleDriveStatus');if(e)e.textContent=msg;bdRefreshDriveStatus();} document.addEventListener('DOMContentLoaded',bdRefreshDriveStatus);setInterval(bdRefreshDriveStatus,15000);
 function saveGoogleClientId(){const id=($('googleClientId')?.value||'').trim();if(!id||!id.endsWith('.apps.googleusercontent.com')){alert('درست Google OAuth Web Client ID درج کریں۔');return}if(id!==localStorage.getItem('google_drive_client_id_v1'))driveInvalidate();localStorage.setItem('google_drive_client_id_v1',id);driveStatus('Client ID محفوظ ہوگئی۔ اب Google اکاؤنٹ سے منسلک کریں۔')}
 function loadGoogleIdentity(){if(window.google?.accounts?.oauth2)return Promise.resolve();if(driveIdentityPending)return driveIdentityPending;driveIdentityPending=new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';let finished=false;const finish=(error)=>{if(finished)return;finished=true;clearTimeout(timer);sc.onload=sc.onerror=null;if(error){sc.remove();reject(error);}else resolve();};const timer=setTimeout(()=>finish(Error('Google سائن اِن لوڈ نہیں ہوا؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔')),15000);sc.onload=()=>finish(window.google?.accounts?.oauth2?null:Error('Google سائن اِن دستیاب نہیں۔'));sc.onerror=()=>finish(Error('Google سائن اِن لائبریری لوڈ نہیں ہوئی؛ انٹرنیٹ چیک کریں۔'));document.head.appendChild(sc)}).finally(()=>{driveIdentityPending=null});return driveIdentityPending;}
 function googleDriveSignIn(forceConsent=false){
  if(drivePending)return drivePending;
+ if(!navigator.onLine)return Promise.reject(Error('انٹرنیٹ نہیں ہے؛ مقامی ریکارڈ محفوظ ہے۔ انٹرنیٹ آنے پر Google Drive دوبارہ منسلک کریں۔'));
+ // Never chain a popup to an asynchronous library load: the original tap may have expired.
+ if(!window.google?.accounts?.oauth2)return loadGoogleIdentity().then(()=>{throw Error('Google Drive تیار ہے؛ اب Google Drive منسلک کریں دوبارہ دبائیں۔');});
  const clientId=($('googleClientId')?.value||localStorage.getItem('google_drive_client_id_v1')||'').trim();
  if(!clientId.endsWith('.apps.googleusercontent.com'))return Promise.reject(Error('درست Google OAuth Client ID درج کریں۔'));
  localStorage.setItem('google_drive_client_id_v1',clientId);
@@ -2132,7 +2136,8 @@ function googleDriveSignIn(forceConsent=false){
   googleTokenClient.requestAccessToken({prompt:forceConsent?'consent':''});}catch(e){finish(e);}
  });
  // When ready, invoke requestAccessToken synchronously within the click, not after a network await.
- drivePending=(window.google?.accounts?.oauth2?request():loadGoogleIdentity().then(request)).finally(()=>{drivePending=null;driveNextTry=0;});
+ drivePending=request().finally(()=>{drivePending=null;driveNextTry=0;bdRefreshDriveStatus();});
+ bdRefreshDriveStatus();
  return drivePending;
 }
 async function ensureDriveToken(requireVisible=false){if(driveTokenValid()&&(!requireVisible||driveVisibleScope))return googleDriveToken;const token=await googleDriveSignIn(requireVisible&&driveNeedsConsent());if(requireVisible&&!driveVisibleScope)throw Error('My Drive میں فائل محفوظ کرنے کی اجازت نہیں ملی۔ Google اکاؤنٹ دوبارہ منسلک کریں اور دونوں اجازتیں دیں۔');return token;}
@@ -2175,7 +2180,7 @@ async function googleDriveBackup(auto=false){
  }catch(e){driveStatus(e.message||'Drive بیک اَپ نہیں ہو سکا۔')}finally{driveBusy=false;driveAutoStatus()}
 }
 async function googleDriveRestore(){if(driveBusy)return;driveBusy=true;try{const token=await ensureDriveToken();const list=await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27BuraqDecor-backup.json%27%20and%20trashed%3Dfalse&fields=files(id,name,modifiedTime)",{headers:{Authorization:'Bearer '+token}});driveCheckResponse(list,'Drive ریکارڈ نہیں پڑھا جا سکا');const found=await list.json();if(!found.files?.length){driveStatus('Google Drive میں ابھی کوئی بیک اَپ موجود نہیں۔');return}if(!confirm('Google Drive والا بیک اَپ موجودہ مزدور، حاضری، پروجیکٹ اور حساب کے ریکارڈ کی جگہ لے گا۔ پہلے موجودہ ڈیٹا کا بیک اَپ ڈاؤن لوڈ کرلیں۔ کیا بحال کریں؟'))return;const res=await fetch('https://www.googleapis.com/drive/v3/files/'+found.files[0].id+'?alt=media',{headers:{Authorization:'Bearer '+token}});driveCheckResponse(res,'بیک اَپ ڈاؤن لوڈ نہیں ہوا');const x=await res.json();if(!x.db||!Array.isArray(x.db.workers)||!Array.isArray(x.db.projects)||!Array.isArray(x.db.attendance))throw Error('Drive میں موجود فائل درست بیک اَپ نہیں ہے۔');db=x.db;persist();if(typeof x.calculatorState==='string'){localStorage.setItem('quotation_calc_state_v1',x.calculatorState);restoreCalcState()}if(typeof x.vehicleState==='string'){localStorage.setItem('vehicle_calc_v1',x.vehicleState);restoreVehicleCalc()}if(Array.isArray(x.vehicleLogs)){localStorage.setItem('vehicle_trip_logs_v1',JSON.stringify(x.vehicleLogs));renderVehicleLogs()}if(Array.isArray(x.stockEntries)){localStorage.setItem('buraq_stock_entries_v1',JSON.stringify(x.stockEntries));renderStockEntries()}if(Array.isArray(x.calculator)){bdRestoreQuoteModes(x.calculator);for(const f of x.calculator){const el=$(f.id);if(el){if(el.type==='radio')el.checked=!!f.checked;else if(f.value!==undefined)el.value=f.value}}}calc();renderManager();localStorage.setItem('buraq_drive_remote',found.files[0].id+'|'+found.files[0].modifiedTime);localStorage.setItem('buraq_drive_signature',driveSignature());driveAutoBlocked=false;driveNextTry=0;driveStatus('Google Drive سے پرانا ڈیٹا کامیابی سے واپس آگیا۔');if(typeof bizRender==='function')bizRender();}catch(e){driveStatus(e.message||'Drive سے بحالی ناکام ہوئی۔')}finally{driveBusy=false;driveAutoStatus()}}
-function googleAccountSetup(){if(driveTokenValid()&&driveVisibleScope){driveNextTry=0;driveStatus('Google اکاؤنٹ پہلے سے منسلک ہے۔');driveAutoTick();return;}googleDriveSignIn(driveNeedsConsent()).then(()=>driveAutoTick()).catch(e=>driveStatus(e.message))}function toggleSettings(open){const p=document.getElementById('settingsPanel');if(p)p.classList.toggle('open',!!open);if(open&&navigator.onLine)loadGoogleIdentity().catch(()=>{});}
+function googleAccountSetup(){if(driveBusy){driveStatus('Drive کارروائی جاری ہے؛ مکمل ہونے کا انتظار کریں۔');return;}if(driveTokenValid()&&driveVisibleScope){driveNextTry=0;driveStatus('Google Drive پہلے سے منسلک ہے۔');driveAutoTick();return;}googleDriveSignIn(driveNeedsConsent()).then(()=>driveAutoTick()).catch(e=>driveStatus(e.message))}function toggleSettings(open){const p=document.getElementById('settingsPanel');if(p)p.classList.toggle('open',!!open);if(open&&navigator.onLine)loadGoogleIdentity().catch(()=>{});}
 function prepareSystemUpdate(e){const f=e.target.files&&e.target.files[0];if(!f)return;const msg=document.getElementById('updateMessage');const reader=new FileReader();reader.onload=()=>{const html=String(reader.result||'');if(!/<\s*html[\s>]/i.test(html)||!/<\s*body[\s>]/i.test(html)){msg.textContent='یہ درست HTML اپڈیٹ فائل نہیں ہے۔';e.target.value='';return}if(!confirm('اپڈیٹ سے پہلے موجودہ ڈیٹا کا بیک اَپ ڈاؤن لوڈ کیا جائے گا۔ نئی HTML فائل الگ محفوظ کرکے کھولنی ہوگی؛ براؤزر موجودہ فائل کو خود سے اووررائٹ نہیں کر سکتا۔ جاری رکھیں؟')){e.target.value='';return}exportBackup();const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=f.name||'quotation-manager-update.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);msg.textContent='اپڈیٹ فائل ڈاؤن لوڈ کے لیے تیار ہے۔ اسے محفوظ کریں، پھر نئی فائل کھولیں اور ضرورت پڑنے پر بیک اَپ بحال کریں۔';e.target.value=''};reader.onerror=()=>{msg.textContent='فائل پڑھی نہیں جا سکی۔ دوبارہ کوشش کریں۔';e.target.value=''};reader.readAsText(f)}
 // Refresh untouched entry dates at midnight or when returning to the app.
 let entryDay=todaySaudi();
@@ -2867,7 +2872,21 @@ const base='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const metaKey='bd_firebase_meta_v1',accountKey='bd_firebase_account_v1',rulesKey='bd_firebase_rules_v1',pauseKey='bd_firebase_paused_v1';
 const startup=window.__bdFirebaseStart;delete window.__bdFirebaseStart;
 const startupAfter=cloudCapture(localStorage);
-let sdk=null,auth=null,fs=null,user=null,loading=null,busy=false,secureFor=null,promptedFor=null,authReady=false,loginBusy=false;
+let sdk=null,auth=null,fs=null,user=null,loading=null,busy=false,secureFor=null,promptedFor=null,authReady=false,loginBusy=false,persistenceMode='pending';
+async function preferLocalAuth(a,auth){
+ // Restore the SDK's saved user before selecting persistent storage; never sign out here.
+ await auth.authStateReady();
+ for(const [mode,persistence] of [['indexedDB',a.indexedDBLocalPersistence],['local',a.browserLocalPersistence]]){
+  if(!persistence)continue;
+  try{await a.setPersistence(auth,persistence);return mode;}catch(_){}
+ }
+ return 'unconfirmed';
+}
+function renderAuthStatus(){
+ const e=el('AuthStatus');if(!e)return;
+ const connection=!authReady?'Firebase لاگ ان کی جانچ جاری ہے۔':user?'Firebase منسلک: '+(user.email||'Google اکاؤنٹ'):'Firebase لاگ ان نہیں ہے۔';
+ e.textContent=connection+(persistenceMode==='unconfirmed'?' | مستقل اسٹوریج کی تصدیق نہیں ہوسکی؛ Chrome میں یہی ایپ کھولیں۔':'')+' | Drive کی اجازت الگ ہے۔';
+}
 const el=k=>document.getElementById('bdCloud'+k);
 const status=t=>el('Status').textContent=t;
 function metadata(){try{return JSON.parse(localStorage.getItem(metaKey)||'null')}catch{return null}}
@@ -2893,11 +2912,13 @@ async function init(){
  loading=(async()=>{
  const [app,a,f]=await Promise.all([import(base+'app.js'),import(base+'auth.js'),import(base+'firestore.js')]);
  const instance=app.initializeApp(config,'buraq-sync');
- auth=a.getAuth(instance);fs=f.getFirestore(instance);sdk={...a,...f};
+ auth=a.getAuth(instance);fs=f.getFirestore(instance);
+ persistenceMode=await preferLocalAuth(a,auth);
+ sdk={...a,...f};
  a.onAuthStateChanged(auth,u=>{
    user=u;secureFor=null;promptedFor=null;authReady=true;
    el('Rules').checked=!!(u&&localStorage.getItem(rulesKey)===u.uid&&localStorage.getItem(pauseKey)!==u.uid);
-   updateButtons();status(u?'Google: '+(u.email||'منسلک')+' — کلاؤڈ ریکارڈ چیک ہو رہا ہے۔':'Google اکاؤنٹ منسلک نہیں؛ مقامی ریکارڈ محفوظ ہے۔');
+   updateButtons();renderAuthStatus();status(u?'Google: '+(u.email||'منسلک')+' — کلاؤڈ ریکارڈ چیک ہو رہا ہے۔':'Google اکاؤنٹ منسلک نہیں؛ مقامی ریکارڈ محفوظ ہے۔');
    if(u&&localStorage.getItem(pauseKey)!==u.uid)void sync(false);
  });
  })().finally(()=>loading=null);
@@ -3007,11 +3028,13 @@ el('Login').onclick=async()=>{
 el('Logout').onclick=async()=>{try{await sdk.signOut(auth);status('لاگ آؤٹ ہوگیا۔ فون کا ڈیٹا محفوظ ہے۔')}catch(e){status(e.message)}};
 el('Enable').onclick=()=>sync(true);el('Pull').onclick=pull;el('Previous').onclick=previous;
 el('Rules').onchange=()=>{secureFor=null;if(!user)return;if(!el('Rules').checked){localStorage.setItem(pauseKey,user.uid);status('خودکار سنک بند ہے؛ فون کا ڈیٹا محفوظ ہے۔');}else{localStorage.removeItem(pauseKey);void sync(false);}};
-function start(){if(navigator.onLine&&!sdk){status('Firebase سے رابطہ ہو رہا ہے۔');init().catch(e=>status('Firebase دستیاب نہیں؛ انٹرنیٹ چیک کرکے ایپ دوبارہ کھولیں۔ مقامی ریکارڈ محفوظ ہے۔'));}}
+function start(){if(navigator.onLine&&!sdk&&!loading){status('Firebase سے رابطہ ہو رہا ہے۔');renderAuthStatus();init().catch(e=>{el('AuthStatus').textContent='Firebase لاگ ان کی جانچ نہیں ہوسکی؛ Drive سے الگ مسئلہ ہے۔';status('Firebase دستیاب نہیں؛ انٹرنیٹ چیک کرکے ایپ دوبارہ کھولیں۔ مقامی ریکارڈ محفوظ ہے۔');});}}
 window.addEventListener('online',()=>{start();void sync(false);});
+window.addEventListener('focus',start);
+window.addEventListener('pageshow',start);
 window.addEventListener('offline',()=>status('آف لائن — نیا ریکارڈ فون میں محفوظ رہے گا۔'));
-setInterval(()=>void sync(false),60000);
-start();updateButtons();
+setInterval(()=>{start();void sync(false);},60000);
+start();updateButtons();renderAuthStatus();
 })();
 
 </script>
