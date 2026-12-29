@@ -936,6 +936,7 @@ function bdOrgAction(pid,action){const p=bdOrgProject(pid);if(!p)return;
  if(action==='bill')return bdBillOpen(p.id);
  if(action==='expenses')return bdExpenseOpen(p.id);
  if(action==='receipt')return sendOwnerReceipt(p.id);
+ if(action==='payment-reminder')return bdSendOwnerPaymentReminder(p.id);
  if(action==='collect')return recordOwnerCollection(p.id);
  if(action==='finance')return bdOrgFinance(p.id);
  if(action==='history')return bdHistoryOpen(p.id);
@@ -947,7 +948,7 @@ function bdOrganizedCard(p,month){
  const opened=[...document.querySelectorAll('[data-bd-org-att]')].some(x=>x.dataset.bdOrgAtt===String(p.id)&&x.open);
  return '<article class="bd-project bd-org-card" data-gs-project="'+esc(p.id)+'" data-bd-org-search="'+esc([p.site,p.owner,p.location,p.phone].filter(Boolean).join(' '))+'"><div class="bd-org-head">'+(photo?'<img src="'+esc(photo)+'" alt="بلڈنگ">':'<span class="bd-org-placeholder">🏢</span>')+'<div style="min-width:0;flex:1"><h3>'+esc(p.site||p.owner||'پروجیکٹ')+'</h3><small>'+esc(p.owner||'')+(p.location?' · '+esc(p.location):'')+'</small><br><span class="bd-project-status">'+esc(p.status||'جاری')+'</span></div></div><div class="bd-org-stats">'+stat('کل کوٹیشن / آخری بل',a.contract)+stat('وصول شدہ رقم',a.received)+stat(a.balance<0?'زائد وصولی':'مالک کا بقایا',Math.abs(a.balance))+stat('اضافی کام',a.extra)+'</div>'+
  (typeof bdPTForecastAlert==='function'?bdPTForecastCard(p):'')+
- '<div class="bd-org-grid">'+btn('ℹ️ معلومات','info')+btn('👷 مزدور / حاضری','attendance')+btn('💰 منافع / نقصان','profit')+btn('📷 تصاویر','gallery')+'</div><details class="bd-org-panel"><summary>متعلقہ اندراجات اور رسید</summary><div class="bd-org-grid">'+btn('مینول بل','bill')+btn('سامان اور اسٹاک','stock')+btn('گاڑی کے چکر','vehicle')+btn('روزانہ اخراجات','expenses')+btn('اضافی کام / آخری بل','extra')+btn('دکانوں کے ریٹس','prices')+btn('نئی وصولی','collect')+btn('مالک کی رسید','receipt')+btn('کوٹیشن / وصولی درست کریں','finance')+(bdProjectIsCompleted(p)?btn('اصل لاگت فی م² محفوظ کریں','history'):'')+'</div></details><details class="bd-org-panel" data-bd-org-att="'+esc(p.id)+'"'+(opened?' open':'')+'><summary>مزدور اور ماہانہ حاضری</summary>'+projectAttendance(p,month)+'</details>'+bdProjectLifecycleRow(p)+'<details class="bd-org-panel"><summary>مزید اختیارات</summary><button class="secondary" type="button" data-project-id="'+esc(p.id)+'" onclick="deleteProject(this.dataset.projectId)">پروجیکٹ حذف کریں</button></details></article>';
+ '<div class="bd-org-grid">'+btn('ℹ️ معلومات','info')+btn('👷 مزدور / حاضری','attendance')+btn('💰 منافع / نقصان','profit')+btn('📷 تصاویر','gallery')+'</div><details class="bd-org-panel"><summary>متعلقہ اندراجات اور رسید</summary><div class="bd-org-grid">'+btn('مینول بل','bill')+btn('سامان اور اسٹاک','stock')+btn('گاڑی کے چکر','vehicle')+btn('روزانہ اخراجات','expenses')+btn('اضافی کام / آخری بل','extra')+btn('دکانوں کے ریٹس','prices')+btn('نئی وصولی','collect')+btn('مالک کی رسید','receipt')+btn('بقایا رقم کی درخواست','payment-reminder')+btn('کوٹیشن / وصولی درست کریں','finance')+(bdProjectIsCompleted(p)?btn('اصل لاگت فی م² محفوظ کریں','history'):'')+'</div></details><details class="bd-org-panel" data-bd-org-att="'+esc(p.id)+'"'+(opened?' open':'')+'><summary>مزدور اور ماہانہ حاضری</summary>'+projectAttendance(p,month)+'</details>'+bdProjectLifecycleRow(p)+'<details class="bd-org-panel"><summary>مزید اختیارات</summary><button class="secondary" type="button" data-project-id="'+esc(p.id)+'" onclick="deleteProject(this.dataset.projectId)">پروجیکٹ حذف کریں</button></details></article>';
 }
 function bdProjectFilter(){const q=String($('bdProjectFind')?.value||'').trim().toLowerCase(),pid=window.bdMenuSelectedProject||'';for(const el of document.querySelectorAll('[data-bd-org-search]'))el.hidden=!!(pid&&String(el.dataset.gsProject)!==String(pid))||!!(q&&!el.dataset.bdOrgSearch.toLowerCase().includes(q));if((q||pid)&&$('bdCompletedProjects'))$('bdCompletedProjects').open=true;}
 function bdPICurrent(){return bdOrgProject($('bdProjectInfoDialog').dataset.projectId);}
@@ -1174,6 +1175,13 @@ function renderAttendanceGrid(month,current){
 }
 function respectfulName(name){const n=String(name||'').trim();if(!n)return 'صاحب';return /صاحب\s*$/.test(n)?n:n+' صاحب'}
 function openWhatsApp(phone,message){let digits=String(phone||'').replace(/[^0-9]/g,'');if(digits.startsWith('00'))digits=digits.slice(2);if(digits.startsWith('0'))digits='966'+digits.slice(1);else if(digits.length===9&&digits.startsWith('5'))digits='966'+digits;if(!digits||digits.length<10){alert('درست موبائل نمبر درج کریں، مثال: 05xxxxxxxx');return}/* ہر سطر کو RTL نشان دیں تاکہ اردو/عربی اور اعداد صاف ترتیب میں نظر آئیں */const cleanMessage=String(message||'').replace(/\r/g,'').split('\n').map(line=>'\u200F'+line.trim()).join('\n');const url='https://wa.me/'+digits+'?text='+encodeURIComponent(cleanMessage);const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.style.display='none';document.body.appendChild(a);a.click();a.remove()}
+function bdSendOwnerPaymentReminder(pid){
+ const p=bdOrgProject(pid);if(!p)return;
+ const balance=Number(bdFinalAmounts(p).balance);
+ if(!Number.isFinite(balance)||balance<=0){alert('اس پراجیکٹ میں کوئی مثبت بقایا رقم موجود نہیں ہے۔');return;}
+ const msg='السلام عليكم ورحمة الله وبركاته،\nنقدر ثقتكم وتعاونكم معنا، ونأمل منكم التكرم بصرف المستحقات المالية المتبقية، حتى نتمكن من الوفاء بالتزاماتنا. ولكم منا خالص الشكر والتقدير، وبارك الله لكم في رزقكم.';
+ openWhatsApp(p.phone,msg);
+}
 function sendOwnerReceipt(pid){
  const p=db.projects.find(x=>x.id===pid);if(!p)return;
  const msg=bdOwnerPaymentMessage(p);
