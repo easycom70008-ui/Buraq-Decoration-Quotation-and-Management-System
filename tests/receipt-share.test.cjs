@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
-const {parse}=require('../receipt-share.js');
+const {parse,needsPdfOCR,readPdfReceipt,pdfSuggestions}=require('../receipt-share.js');
 const text='Transfer amount: SAR 1,200.50\nTransaction date: 2026-12-29\nReference number: ABC123456\nSender bank: Al Rajhi\nSender name: Ali Ahmad\nBeneficiary name: Omar Saleh';
 assert.deepEqual(parse(text),{amount:'1200.5',date:'2026-12-29',ref:'ABC123456',currency:'sar',bank:'Al Rajhi',sender:'Ali Ahmad',receiver:'Omar Saleh'});
 const ar=parse('مبلغ التحويل: ١٬٢٠٠٫٥٠ ريال سعودي\nتاريخ التحويل: ٢٩/١٢/٢٠٢٦\nرقم المرجع: ABCD123\nبنك المرسل: الراجحي\nاسم المرسل: أحمد\nاسم المستفيد: محمد');
@@ -75,6 +75,47 @@ async function share(files){
  const req=new Request('https://example.test/buraq/share-receipt',{method:'POST',body:data});
  let response;listeners.fetch({request:req,respondWith:p=>response=p});return await response;
 }
+// Actual fallback coordinator: fake page text and recognizer isolate the logic
+// without loading a production account, remote OCR libraries or real receipts.
+async function checkPdfFallback(){
+ const goodArabic='مبلغ التحويل: ١٢٥٫٥٠ ريال سعودي\nتاريخ التحويل: ٢٩/١٢/٢٠٢٦\nرقم المرجع: TEST-123456\nبنك المرسل: مصرف الراجحي\nاسم المرسل: أحمد علي\nاسم المستفيد: محمد عمر';
+ const reverse='يدوعس لاير ١٢٥٫٥٠ :ليوحتلا غلبم\nيحجارلا فرصم :لسرملا كنب\nيلع دمحأ :لسرملا مسا\nرمع دمحم :ديفتسملا مسا';
+ const broken='ل: \u0004 ي حو \b ت ال غ ل \u000f ب م ١٢٥٫٥٠ \u0004 ي ال سعود \u0004 ي ر';
+ const fragmented='مبلغ التحویل: 125.50 SAR\nم ب ل غ ا ل ت ح و ي ل\nر ق م ا ل م ر ج ع';
+ const partial='مبلغ التحويل: ١٢٥٫٥٠ ريال سعودي\nتاريخ التحويل: ٢٩/١٢/٢٠٢٦\nمصرف الراجحي';
+ const cleanEnglish='Amount: 125.50 SAR\nDate: 2026-12-29\nReference: TEST-123456\nSender bank: Al Rajhi\nSender name: Ahmed Test\nBeneficiary name: Omar Test';
+ for(const x of [reverse,broken,fragmented,partial,'','scanned image','Long unreadable text with no meaningful receipt fields whatsoever'])assert.ok(needsPdfOCR(x,parse),x);
+ for(const x of [goodArabic,cleanEnglish])assert.equal(needsPdfOCR(x,parse),false,x);
+ function fakeDoc(pages){return {numPages:pages.length,getPage:async i=>{
+   const v=pages[i-1];if(v==='PAGE_ERROR')throw Error('page missing');
+   return {index:i,getTextContent:async()=>{if(v==='TEXT_ERROR')throw Error('bad text layer');return {items:v.split('\n').map(str=>({str,hasEOL:true}))};}};
+ }};}
+ for(const x of [reverse,broken,fragmented,'','TEXT_ERROR']){
+  let calls=0;const r=await readPdfReceipt(fakeDoc([x]),async()=>{calls++;return goodArabic;},parse,needsPdfOCR);
+  assert.equal(calls,1,x);assert.equal(r.ocrPages,1);assert.equal(r.incomplete,false);
+  assert.deepEqual(pdfSuggestions(r,parse).data,parse(goodArabic));
+ }
+ let calls=0;const r=await readPdfReceipt(fakeDoc([goodArabic,cleanEnglish]),async()=>{calls++;throw Error('unexpected');},parse,needsPdfOCR);
+ assert.equal(calls,0);assert.equal(r.ocrPages,0);
+ const failed=await readPdfReceipt(fakeDoc([cleanEnglish,reverse]),async()=>{throw Error('OCR unavailable');},parse,needsPdfOCR);
+ assert.equal(failed.incomplete,true);assert.equal(pdfSuggestions(failed,parse).data.amount,'');
+ const gibberish=await readPdfReceipt(fakeDoc([reverse]),async()=> 'unreadable picture with no receipt labels',parse,needsPdfOCR);
+ assert.equal(gibberish.incomplete,true);assert.equal(pdfSuggestions(gibberish,parse).data.amount,'');
+ let alerts=0;
+ const rawForeign=await readPdfReceipt(fakeDoc(['مبلغ التحويل: ١٢٥٫٥٠ ريال قطري\n'+reverse]),async()=>goodArabic,parse,needsPdfOCR,()=>alerts++);
+ assert.equal(alerts,1);assert.equal(pdfSuggestions(rawForeign,parse).data.currency,'foreign');assert.equal(pdfSuggestions(rawForeign,parse).data.amount,'');
+ const ocrForeign=await readPdfReceipt(fakeDoc([reverse]),async()=> 'مبلغ التحويل: ١٢٥٫٥٠ ريال قطري\nرقم المرجع: TEST-123456',parse,needsPdfOCR);
+ assert.equal(pdfSuggestions(ocrForeign,parse).data.currency,'foreign');
+ const rawForeignFailed=await readPdfReceipt(fakeDoc(['مبلغ التحويل: ١٢٥٫٥٠ ريال قطري\n'+reverse]),async()=>{throw Error('OCR failed');},parse,needsPdfOCR);
+ assert.equal(pdfSuggestions(rawForeignFailed,parse).data.currency,'foreign');
+ const discrepant=await readPdfReceipt(fakeDoc([partial]),async()=>goodArabic.replace('١٢٥٫٥٠','١٥٠٫٥٠'),parse,needsPdfOCR);
+ const resolved=pdfSuggestions(discrepant,parse);assert.ok(resolved.conflicts.includes('amount'));assert.equal(resolved.data.amount,'');assert.equal(resolved.data.currency,'unknown');
+ const missingPage=await readPdfReceipt(fakeDoc([cleanEnglish,'PAGE_ERROR']),async()=>goodArabic,parse,needsPdfOCR);
+ assert.equal(missingPage.incomplete,true);assert.equal(pdfSuggestions(missingPage,parse).data.amount,'');
+ let limit=0;const four=await readPdfReceipt(fakeDoc(['','','','']),async()=>{limit++;return goodArabic;},parse,needsPdfOCR);
+ assert.equal(limit,3);assert.equal(four.incomplete,true);assert.equal(pdfSuggestions(four,parse).data.amount,'');
+ console.log('PASS: PDF fallback detection, page OCR routing, clean-text bypass, scan/error/unknown fallback, preserved foreign evidence, conflicts, 3-page safety cap');
+}
 // Run the real browser-side receipt script with a simulated DOM/cache and OCR
 // messages. Verify that a foreign result cannot be bypassed by editing the
 // amount or rereading, and neither financial form opens.
@@ -100,7 +141,11 @@ async function checkForeignFormGuard(){
  vm.runInContext(fs.readFileSync('receipt-share.js','utf8'),context);
  for(let i=0;i<20&&!frame;i++)await new Promise(r=>setImmediate(r));
  assert.ok(frame,'receipt opened');assert.equal(elem('bdSharedReceiptDialog').open,true);
- handlers.get('message')({source:frame.contentWindow,data:{text:'Amount: 100\nCHF\nCurrency: SAR\nReference: REF1234'}});
+ const inlineScript=frame.srcdoc.match(/<script>([\s\S]*)<\/script>/)[1];
+ new vm.Script(inlineScript); // the self-contained sandbox script compiles
+ handlers.get('message')({source:frame.contentWindow,data:{foreign:true}});
+ assert.equal(elem('bdSR_amount').value,'');
+ handlers.get('message')({source:frame.contentWindow,data:{pdf:true,text:'Amount: 100 SAR\nReference: REF1234',nativeText:'Amount: 100\nCHF\nCurrency: SAR',ocrPages:1,incomplete:false,foreign:true}});
  assert.equal(elem('bdSR_amount').value,'');
  for(const kind of ['owner','worker']){
   elem('bdSR_amount').value='100';elem('bdSRKind').value=kind;elem('bdSRTarget').value=kind;elem('bdSRRecord').value='new';
@@ -114,6 +159,7 @@ async function checkForeignFormGuard(){
  console.log('PASS: conflicting currency blocks both owner and worker forms after manual amount edit and after reread');
 }
 async function main(){
+ await checkPdfFallback();
  await checkForeignFormGuard();
  for(const [name,type,body] of [['receipt.pdf','application/pdf','%PDF-1.4 test'],['receipt.png','image/png','fake-image-bytes']]){
   const r=await share([new File([body],name,{type})]);assert.equal(r.status,303);

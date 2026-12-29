@@ -116,23 +116,89 @@
       sender:values(senderLabel,person),
       receiver:values(receiverLabel,person)};
   }
-  // Export only pure parsing for regression tests.
-  if(typeof module==='object'&&module.exports){module.exports={parse};return;}
+  // PDF.js can return a long, visually ordered or damaged Arabic text layer.
+  // Detect it without reversing digits, dates, references or person names.
+  function needsPdfOCR(text,parseText){
+    const t=String(text||'').normalize('NFKC').trim();
+    if(t.length<30||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ufffd]/.test(t))return true;
+    const data=parseText(t),arabic=/\p{Script=Arabic}/u.test(t);
+    const fields=['amount','date','ref','bank','sender','receiver'];
+    if(!fields.some(k=>data[k])&&data.currency==='unknown')return true;
+    if(!arabic)return false;
+    const reversed=['مبلغ التحويل','مبلغ العملية','تاريخ التحويل','رقم المرجع','بنك المرسل','اسم المرسل','اسم المستفيد','العملة','ريال سعودي'];
+    if(reversed.some(x=>t.includes([...x].reverse().join(''))))return true;
+    const words=(t.match(/\p{Script=Arabic}+/gu)||[]).filter(x=>/\p{L}/u.test(x));
+    if(words.length>=6&&words.filter(x=>x.length===1).length/words.length>=0.35)return true;
+    // A partial Arabic text layer can still contain a valid number while its
+    // labels, currency, reference or parties are missing. Try visual OCR.
+    return data.currency!=='sar'||fields.some(k=>!data[k]);
+  }
+  async function readPdfReceipt(doc,ocrPage,parseText,needsOCR,onForeign=()=>{}){
+    const native=[],selected=[];
+    let incomplete=doc.numPages>3,ocrPages=0,foreign=false;
+    const check=text=>{
+      if(!foreign&&text&&parseText(text).currency==='foreign'){foreign=true;onForeign();}
+    };
+    for(let i=1;i<=Math.min(doc.numPages,3);i++){
+      let p,raw='';
+      try{p=await doc.getPage(i);}catch(_){incomplete=true;continue;}
+      try{
+        const content=await p.getTextContent();
+        raw=content.items.map(x=>typeof x.str==='string'?x.str+(x.hasEOL?'\n':' '):'').join('');
+      }catch(_){/* A corrupt/missing text layer must not prevent visual OCR. */}
+      native.push(raw);
+      check(raw);check(native.join('\n'));
+      if(!needsOCR(raw,parseText)){selected.push(raw);check(selected.join('\n'));continue;}
+      ocrPages++;
+      try{
+        const scanned=String(await ocrPage(p)||'').trim();
+        check(scanned);
+        const recognized=parseText(scanned);
+        if(!['amount','date','ref','bank','sender','receiver'].some(k=>recognized[k])&&recognized.currency==='unknown')throw Error('No readable receipt fields');
+        if(!scanned||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ufffd]/.test(scanned))throw Error('Unreadable OCR');
+        selected.push(scanned);check(scanned);check(selected.join('\n'));
+      }catch(_){
+        // Never use the rejected native text for automatic field suggestions.
+        // Retain it separately only to preserve any known foreign currency.
+        incomplete=true;
+      }
+    }
+    return {text:selected.join('\n'),nativeText:native.join('\n'),incomplete,ocrPages,foreign};
+  }
+  function pdfSuggestions(result,parseText){
+    const data=parseText(result.text),raw=parseText(result.nativeText||'');
+    const conflicts=[];
+    for(const k of ['amount','date','ref','bank','sender','receiver']){
+      if(data[k]&&raw[k]&&data[k]!==raw[k]){conflicts.push(k);data[k]='';}
+      if(result.incomplete)data[k]='';
+    }
+    if(result.foreign||raw.currency==='foreign'||data.currency==='foreign'){
+      data.currency='foreign';data.amount='';
+    }else if(result.incomplete||conflicts.includes('amount')){
+      data.currency='unknown';data.amount='';
+    }
+    return {data,conflicts};
+  }
+  // The same helper functions are serialized into the isolated OCR frame and
+  // exported here so tests run the actual fallback and reconciliation code.
+  if(typeof module==='object'&&module.exports){module.exports={parse,needsPdfOCR,readPdfReceipt,pdfSuggestions};return;}
   let file=null, key='', suggested={}, foreignDetected=false, reading=false, cancelled=null, generation=0, recordChoices=[];
   const urlKey=id=>new URL('./.receipt-inbox/'+id,location.href).href;
-  function frameMain(){
+  function frameMain(digits,parse,needsPdfOCR,readPdfReceipt){
     let busy=false;
     const send=data=>parent.postMessage(data,'*');
     const load=src=>new Promise((ok,fail)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=fail;document.head.append(s);});
-    async function ocr(image){
-      const base='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
-      if(!globalThis.Tesseract)await load(base+'tesseract.min.js');
-      const worker=await Tesseract.createWorker('eng+ara',1,{workerPath:base+'worker.min.js',workerBlobURL:true,cacheMethod:'none'});
-      try{const r=await worker.recognize(image);return r.data.text||'';}finally{await worker.terminate();}
-    }
     addEventListener('message',async e=>{
       if(e.source!==parent||e.data?.task!=='receipt'||busy)return;busy=true;
-      let text='',doc;
+      let doc,worker;
+      const ocr=async image=>{
+        if(!worker){
+          const base='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
+          if(!globalThis.Tesseract)await load(base+'tesseract.min.js');
+          worker=await Tesseract.createWorker('eng+ara',1,{workerPath:base+'worker.min.js',workerBlobURL:true,cacheMethod:'none'});
+        }
+        const r=await worker.recognize(image);return r.data.text||'';
+      };
       try{
         const {bytes,type}=e.data;
         if(type==='application/pdf'){
@@ -140,19 +206,22 @@
           const pdf=await import(base+'pdf.mjs');
           pdf.GlobalWorkerOptions.workerSrc=base+'pdf.worker.mjs';
           doc=await pdf.getDocument({data:new Uint8Array(bytes),isEvalSupported:false,disableFontFace:true,stopAtErrors:true}).promise;
-          for(let i=1;i<=Math.min(doc.numPages,3);i++){
-            const p=await doc.getPage(i), content=await p.getTextContent();
-            let page=content.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('');
-            if(page.trim().length<30){
-              const v=p.getViewport({scale:1}),viewport=p.getViewport({scale:Math.min(2,1800/Math.max(v.width,v.height))});
-              const c=document.createElement('canvas');c.width=Math.ceil(viewport.width);c.height=Math.ceil(viewport.height);
-              await p.render({canvasContext:c.getContext('2d'),viewport}).promise;page=await ocr(c);
-            }
-            text+=page+'\n';
-          }
-        }else{text=await ocr(new Blob([bytes],{type}));}
-        send({text:text.slice(0,24000)});
-      }catch(_){send({error:true});}finally{if(doc)try{await doc.destroy();}catch(_){}busy=false;}
+          const result=await readPdfReceipt(doc,async p=>{
+            const v=p.getViewport({scale:1}),viewport=p.getViewport({scale:Math.min(2,1800/Math.max(v.width,v.height))});
+            const c=document.createElement('canvas');c.width=Math.ceil(viewport.width);c.height=Math.ceil(viewport.height);
+            await p.render({canvasContext:c.getContext('2d'),viewport}).promise;
+            try{return await ocr(c);}finally{c.width=0;c.height=0;}
+          },parse,needsPdfOCR,()=>send({foreign:true}));
+          // Keep the existing size cap for returned receipt text, including
+          // native evidence. Never auto-fill from a truncated extraction.
+          const truncated=result.text.length>24000||result.nativeText.length>24000;
+          send({...result,pdf:true,text:result.text.slice(0,24000),nativeText:result.nativeText.slice(0,24000),incomplete:result.incomplete||truncated});
+        }else{const text=await ocr(new Blob([bytes],{type}));send({text:text.slice(0,24000)});}
+      }catch(_){send({error:true});}finally{
+        if(worker)try{await worker.terminate();}catch(_){}
+        if(doc)try{await doc.destroy();}catch(_){}
+        busy=false;
+      }
     });send({ready:true});
   }
   function stopRead(){generation++;if(cancelled)cancelled();reading=false;}
@@ -160,17 +229,46 @@
     if(!file||reading)return;stopRead();const job=generation;reading=true;const source=file;
     el('bdSRRead').disabled=true;el('bdSRStatus').textContent='رسید پڑھ رہے ہیں… پہلی بار انٹرنیٹ درکار ہے۔';
     const iframe=document.createElement('iframe');iframe.hidden=true;iframe.sandbox='allow-scripts';iframe.title='Receipt OCR';
-    iframe.srcdoc='<!doctype html><meta charset="utf-8"><script>('+frameMain.toString()+')();<\/script>';
+    iframe.srcdoc='<!doctype html><meta charset="utf-8"><script>('+frameMain.toString()+')('+[digits,parse,needsPdfOCR,readPdfReceipt].map(fn=>'('+fn.toString()+')').join(',')+');<\/script>';
     let timer;
     function finish(){clearTimeout(timer);window.removeEventListener('message',receive);iframe.remove();if(cancelled===finish)cancelled=null;if(job===generation){reading=false;el('bdSRRead').disabled=false;}}
     cancelled=finish;
     function receive(e){
       if(e.source!==iframe.contentWindow||job!==generation)return;
       if(e.data?.ready){source.arrayBuffer().then(bytes=>{if(job===generation)iframe.contentWindow.postMessage({task:'receipt',bytes,type:source.type},'*',[bytes]);}).catch(fail);return;}
-      if(typeof e.data?.text==='string'){suggested=parse(e.data.text);foreignDetected=foreignDetected||suggested.currency==='foreign';el('bdSRText').textContent=e.data.text;el('bdSRDetails').hidden=!e.data.text;for(const k of ['amount','date','ref','bank','sender','receiver'])if(!el('bdSR_'+k).value)el('bdSR_'+k).value=suggested[k]||'';if(foreignDetected){el('bdSR_amount').value='';el('bdSRStatus').textContent='رسید میں غیر سعودی یا غیر منظور شدہ کرنسی ہے؛ رقم محفوظ نہیں کی جا سکتی۔ درست سعودی ریال والی رسید شیئر کریں۔';}else if(suggested.currency!=='sar'){el('bdSRStatus').textContent='سعودی ریال کی کرنسی واضح نہیں۔ اصل رسید کی تصدیق کریں؛ صرف سعودی ریال کی رقم خود لکھیں۔';}else el('bdSRStatus').textContent='ممکنہ تفصیلات مل گئیں۔ اصل رسید سے ضرور ملائیں؛ خالی خانے خود لکھیں۔';finish();}
+      if(e.data?.foreign===true){
+        foreignDetected=true;el('bdSR_amount').value='';
+        el('bdSRStatus').textContent='رسید میں غیر سعودی یا غیر منظور شدہ کرنسی ملی ہے۔ پڑھائی مکمل ہونے کا انتظار کریں۔';
+      }
+      if(typeof e.data?.text==='string'){
+        const previous=suggested,result=e.data;
+        const resolved=result.pdf?pdfSuggestions(result,parse):{data:parse(result.text),conflicts:[]};
+        suggested=resolved.data;
+        foreignDetected=foreignDetected||suggested.currency==='foreign';
+        el('bdSRText').textContent=result.text;el('bdSRDetails').hidden=!result.text;
+        for(const k of ['amount','date','ref','bank','sender','receiver']){
+          const input=el('bdSR_'+k);
+          if(resolved.conflicts.includes(k)){input.value='';continue;}
+          // Replace only our previous automatic suggestion on a reread, not
+          // a user's independent edit. Incomplete OCR cannot supply new data.
+          if(!input.value||input.value===previous[k])input.value=suggested[k]||'';
+        }
+        if(foreignDetected){
+          el('bdSR_amount').value='';el('bdSRStatus').textContent='رسید میں غیر سعودی یا غیر منظور شدہ کرنسی ہے؛ رقم محفوظ نہیں کی جا سکتی۔ درست سعودی ریال والی رسید شیئر کریں۔';
+        }else if(result.pdf&&result.incomplete){
+          el('bdSRStatus').textContent='PDF کی تصویری پڑھائی مکمل نہیں ہو سکی۔ خودکار تفصیلات محفوظ نہیں کی گئیں؛ اصل رسید سے خود تصدیق کریں۔';
+        }else if(resolved.conflicts.length){
+          el('bdSRStatus').textContent='PDF کی عبارت اور تصویری پڑھائی میں فرق ہے۔ مختلف خانے خالی کر دیے گئے ہیں؛ اصل رسید سے تصدیق کریں۔';
+        }else if(suggested.currency!=='sar'){
+          el('bdSRStatus').textContent='سعودی ریال کی کرنسی واضح نہیں۔ اصل رسید کی تصدیق کریں؛ صرف سعودی ریال کی رقم خود لکھیں۔';
+        }else{
+          el('bdSRStatus').textContent=result.pdf&&result.ocrPages?'PDF کی تصویری پڑھائی سے ممکنہ تفصیلات مل گئیں۔ اصل رسید سے ضرور ملائیں۔':'ممکنہ تفصیلات مل گئیں۔ اصل رسید سے ضرور ملائیں؛ خالی خانے خود لکھیں۔';
+        }
+        finish();
+      }
       else if(e.data?.error)fail();
     }
-    function fail(){if(job!==generation)return;el('bdSRStatus').textContent=foreignDetected?'غیر سعودی یا غیر منظور شدہ کرنسی کی رسید محفوظ نہیں کی جا سکتی۔':'خودکار پڑھائی نہیں ہو سکی۔ رسید موجود ہے؛ تفصیلات خود لکھ سکتے ہیں۔';finish();}
+    function fail(){if(job!==generation)return;for(const k of ['amount','date','ref','bank','sender','receiver']){const input=el('bdSR_'+k);if(input.value===suggested[k])input.value='';}suggested={};if(foreignDetected)el('bdSR_amount').value='';el('bdSRStatus').textContent=foreignDetected?'غیر سعودی یا غیر منظور شدہ کرنسی کی رسید محفوظ نہیں کی جا سکتی۔':'خودکار پڑھائی نہیں ہو سکی۔ رسید موجود ہے؛ تفصیلات خود لکھ سکتے ہیں۔';finish();}
     window.addEventListener('message',receive);timer=setTimeout(fail,180000);document.body.append(iframe);
   }
   const dialog=el('bdSharedReceiptDialog');
