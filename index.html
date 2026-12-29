@@ -6646,7 +6646,7 @@ $('bdWorkerTransferDialog').addEventListener('cancel',e=>{if(bdWTBusy)e.preventD
 </style>
 <dialog id="bdLedgerDialog" dir="rtl" style="width:min(94vw,480px);max-height:88vh;overflow:auto;border:1px solid #16804a;border-radius:14px;padding:12px;background:#f4faf6;color:#12452d;box-sizing:border-box">
 <h2 id="bdLedgerTitle"></h2><p id="bdLedgerSummary" class="note"></p>
-<form onsubmit="event.preventDefault();bdLedgerSave()">
+<form id="bdLedgerForm">
 <div id="bdLedgerFinancial"><div class="grid"><label>رقم (ریال)<input id="bdLedgerAmount" type="number" min="0.01" step=".01" inputmode="decimal"></label><label>تاریخ<input id="bdLedgerDate" type="date"></label></div>
 <div id="bdLedgerWorkerFields"><label>اجرت کا مہینہ<input id="bdLedgerMonth" type="month"></label><label>ادائیگی کا نوٹ<input id="bdLedgerNote"></label></div></div>
 <div id="bdLedgerPhotoFields" hidden><label>رسید کی تصویر<input id="bdLedgerFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label></div>
@@ -6805,6 +6805,8 @@ async function bdLedgerSave(){
   bdLedgerRefresh(c,c.action==='photo'?'رسید محفوظ ہوگئی؛ حساب نہیں بدلا۔':'درستگی محفوظ ہوگئی؛ بقایا حساب اپڈیٹ ہوگیا۔');
  }catch(e){$('bdLedgerStatus').textContent=e.message||'محفوظ نہیں ہوا۔';}finally{bdLedgerBusy=false;$('bdLedgerSave').disabled=false;$('bdLedgerCancel').disabled=false;}
 }
+// Bind explicitly: an inline form handler can resolve bdLedgerSave to the submit button instead of the function.
+$('bdLedgerForm').addEventListener('submit',event=>{event.preventDefault();return bdLedgerSave();});
 $('bdLedgerDialog').addEventListener('cancel',e=>{if(bdLedgerBusy)e.preventDefault();else bdLedgerCtx=null;});
 
 </script>
