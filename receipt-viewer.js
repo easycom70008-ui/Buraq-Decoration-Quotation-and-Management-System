@@ -58,7 +58,8 @@
   details.append(name, count);
   const oldPager = pdfArea.querySelector('.actions');
   if (oldPager) oldPager.remove();
-  dialog.append(scroll); scroll.append(img, pdfArea);
+  // Keep the controls below the scrollable receipt in normal and fullscreen views.
+  dialog.append(scroll, header); scroll.append(img, pdfArea);
   const style = document.createElement('style');
   style.textContent = `
 #bdReceiptPhotoDialog[open]{display:flex!important;flex-direction:column!important;gap:3px!important;width:min(97vw,900px)!important;height:94vh!important;height:94dvh!important;max-height:94vh!important;max-height:94dvh!important;max-width:97vw!important;padding:5px!important;margin:auto!important;overflow:hidden!important}
