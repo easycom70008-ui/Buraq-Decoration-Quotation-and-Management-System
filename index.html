@@ -1271,7 +1271,7 @@ function bdProjectReopen(pid){
 function editProject(pid){bdPIOpen(pid);}
 function deleteWorker(wid){if(!confirm('کیا مزدور کا پروفائل حذف کریں؟ متعلقہ حاضری ریکارڈ بھی ختم ہوگا۔'))return;db.workers=db.workers.filter(w=>w.id!==wid);db.attendance=db.attendance.filter(a=>a.workerId!==wid);persist()}
 function deleteProject(pid){if(!confirm('کیا یہ پروجیکٹ حذف کریں؟'))return;db.projects=db.projects.filter(p=>p.id!==pid);persist()}
-function buildBackupPayload(){return {db,calculator:[...document.querySelectorAll('#ceilingPage input[id],#ceilingPage select[id],#ceilingPage input[name=board],#wallPage input[id],#wallPage select[id],#ceilingMaterialsPage input[id],#ceilingMaterialsPage select[id],#wallMaterialsPage input[id],#wallMaterialsPage select[id],#quotePage input[id],#quotePage select[id]')].map(e=>({id:e.id,name:e.name,value:e.value,checked:e.checked})),calculatorState:localStorage.getItem('quotation_calc_state_v1'),vehicleState:localStorage.getItem('vehicle_calc_v1'),vehicleLogs:JSON.parse(localStorage.getItem('vehicle_trip_logs_v1')||'[]'),stockEntries:JSON.parse(localStorage.getItem('buraq_stock_entries_v1')||'[]'),createdAt:new Date().toISOString(),appVersion:'green-central-settings'};}
+function buildBackupPayload(){return {db,calculator:[...document.querySelectorAll('#ceilingPage input[id],#ceilingPage select[id],#ceilingPage input[name=board],#wallPage input[id],#wallPage select[id],#ceilingMaterialsPage input[id],#ceilingMaterialsPage select[id],#wallMaterialsPage input[id],#wallMaterialsPage select[id],#quotePage input[id],#quotePage select[id]')].map(e=>({id:e.id,name:e.name,value:e.value,checked:e.checked})),calculatorState:localStorage.getItem('quotation_calc_state_v1'),vehicleState:localStorage.getItem('vehicle_calc_v1'),vehicleLogs:JSON.parse(localStorage.getItem('vehicle_trip_logs_v1')||'[]'),stockEntries:JSON.parse(localStorage.getItem('buraq_stock_entries_v1')||'[]'),taxRate:localStorage.getItem('buraq_tax_rate_v1'),createdAt:new Date().toISOString(),appVersion:'green-central-settings'};}
 function exportBackup(){try{const payload=buildBackupPayload();const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='quotation-manager-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(err){alert('بیک اَپ تیار نہیں ہو سکا۔ فون میں خالی جگہ چیک کریں۔')}}
 function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.db||!Array.isArray(x.db.workers)||!Array.isArray(x.db.projects)||!Array.isArray(x.db.attendance))throw Error();if(!confirm('موجودہ مزدور، حاضری اور پروجیکٹ ریکارڈ بیک اپ والے ریکارڈ سے تبدیل ہوں گے۔ جاری رکھیں؟'))return;db=x.db;persist();if(Array.isArray(x.calculator)){bdRestoreQuoteModes(x.calculator);for(const f of x.calculator){const el=$(f.id);if(el){if(el.type==='radio')el.checked=!!f.checked;else if(f.value!==undefined)el.value=f.value}}}if(typeof x.calculatorState==='string'&&x.calculatorState){localStorage.setItem('quotation_calc_state_v1',x.calculatorState);restoreCalcState()}if(typeof x.vehicleState==='string'){localStorage.setItem('vehicle_calc_v1',x.vehicleState);restoreVehicleCalc()}if(Array.isArray(x.vehicleLogs)){localStorage.setItem('vehicle_trip_logs_v1',JSON.stringify(x.vehicleLogs));renderVehicleLogs()}if(Array.isArray(x.stockEntries)){localStorage.setItem('buraq_stock_entries_v1',JSON.stringify(x.stockEntries));renderStockEntries()}if(typeof x.taxRate==='string'&&$('taxRate')){localStorage.setItem('buraq_tax_rate_v1',x.taxRate);$('taxRate').value=x.taxRate;}saveCalcState();calc();alert('بیک اَپ، مزدور، حاضری، پروجیکٹ اور دستیاب کیلکولیٹر سیٹنگز بحال ہوگئیں')}catch(_){alert('یہ درست بیک اپ فائل نہیں ہے')}finally{e.target.value=''}};r.readAsText(f)}
 $('attMonth').value=todaySaudi().slice(0,7);$('attDate').value=todaySaudi();$('payDate').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());$('payMonth').value=$('attMonth').value;$('attMonth').addEventListener('change',()=>{$('payMonth').value=$('attMonth').value;renderManager();});$('attWorker').addEventListener('change',updateAttendanceStatus);$('attDate').addEventListener('change',updateAttendanceStatus);$('attType').addEventListener('change',updateAttendanceStatus);renderManager();updateAttendanceStatus();
@@ -2101,18 +2101,41 @@ function deleteStockEntry(id){if(!confirm('کیا یہ سامان کا اندر�
 document.addEventListener('DOMContentLoaded',()=>{integrateMaterialPages();integrateSitePage();document.querySelectorAll('.page-tab').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));showPage('bdMenuHome');renderStockEntries();calc();const d=new Date();const today=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);if($('stockDate'))$('stockDate').value=today;});
 restoreVehicleCalc();if($('vehicleDate')&&!$('vehicleDate').value)$('vehicleDate').value=todaySaudi();bdVehicleSyncDate();renderVehicleLogs();if($('googleClientId'))$('googleClientId').value=localStorage.getItem('google_drive_client_id_v1')||'690580964190-7abjns2omd6m17d8a5a788b63cau7eqn.apps.googleusercontent.com';
 
-let googleDriveToken=null,googleTokenClient=null,driveExpiry=0,drivePending=null,driveIdentityPending=null,driveVisibleScope=false;
+let googleDriveToken=null,googleTokenClient=null,driveExpiry=0,drivePending=null,driveIdentityPending=null,driveVisibleScope=false,driveUser=null;
+const DRIVE_ACCOUNT_KEY='buraq_drive_account_v1', DRIVE_FAILURE_KEY='buraq_drive_failure_v1', DRIVE_CONFLICT_KEY='buraq_drive_conflict_v1';
+function driveStoredAccount(){try{return JSON.parse(localStorage.getItem(DRIVE_ACCOUNT_KEY)||'null')}catch{return null}}
+function driveAccountMatches(user,bound,firebase){
+ if(!user?.permissionId||!user?.emailAddress||!user.clientId)return false;
+ if(bound&&(bound.permissionId!==user.permissionId||bound.clientId!==user.clientId))return false;
+ if(firebase?.email&&firebase.email.toLowerCase()!==user.emailAddress.toLowerCase())return false;
+ return true;
+}
+function driveAssertAccount(){if((localStorage.getItem('bd_firebase_account_v1')&&!window.bdFirebaseBackupAccount?.email)||!driveAccountMatches(driveUser,driveStoredAccount(),window.bdFirebaseBackupAccount))throw Error('Drive اور محفوظ Google اکاؤنٹ مختلف ہیں؛ اصل اکاؤنٹ منسلک کریں۔')}
+function driveRecordFailure(msg){try{localStorage.setItem(DRIVE_FAILURE_KEY,JSON.stringify({at:new Date().toISOString(),message:String(msg).slice(0,500)}))}catch{}}
+function driveFailure(){try{return JSON.parse(localStorage.getItem(DRIVE_FAILURE_KEY)||'null')}catch{return null}}
+async function driveIdentify(token,clientId){
+ const res=await fetch('https://www.googleapis.com/drive/v3/about?fields=user(permissionId,emailAddress)',{headers:{Authorization:'Bearer '+token}});
+ driveCheckResponse(res,'Drive اکاؤنٹ کی تصدیق نہیں ہوئی');const data=await res.json(),user={...data.user,clientId};
+ if(!driveAccountMatches(user,driveStoredAccount(),window.bdFirebaseBackupAccount))throw Error('Drive اور محفوظ Google اکاؤنٹ مختلف ہیں؛ اصل اکاؤنٹ منتخب کریں۔');
+ if(localStorage.getItem('bd_firebase_account_v1')&&!window.bdFirebaseBackupAccount?.email)throw Error('پہلے اصل Firebase گوگل اکاؤنٹ کا لاگ ان مکمل کریں، پھر Drive منسلک کریں۔');
+ if(!driveStoredAccount()){
+  if(!confirm('Drive بیک اپ کے لیے اس Google اکاؤنٹ کی تصدیق کریں: '+user.emailAddress))throw Error('Drive اکاؤنٹ کی تصدیق نہیں ہوئی۔');
+  localStorage.setItem(DRIVE_ACCOUNT_KEY,JSON.stringify({permissionId:user.permissionId,clientId,emailAddress:user.emailAddress}));
+ }
+ return user;
+}
 const DRIVE_APP_SCOPE='https://www.googleapis.com/auth/drive.appdata', DRIVE_FILE_SCOPE='https://www.googleapis.com/auth/drive.file';
 // Never persist OAuth credentials. Only the non-secret expiry and last rejection reason are retained for diagnosis.
 const DRIVE_SESSION_KEY='buraq_drive_session_info_v1';
 function driveSessionInfo(){try{return JSON.parse(localStorage.getItem(DRIVE_SESSION_KEY)||'null')}catch{return null}}
 function driveNoteSession(info){try{localStorage.setItem(DRIVE_SESSION_KEY,JSON.stringify(info))}catch{}}
-function driveTokenValid(){return !!googleDriveToken&&Date.now()<driveExpiry-60000;}
+function driveTokenValid(){return !!googleDriveToken&&!!driveUser&&(!localStorage.getItem('bd_firebase_account_v1')||!!window.bdFirebaseBackupAccount?.email)&&driveAccountMatches(driveUser,driveStoredAccount(),window.bdFirebaseBackupAccount)&&Date.now()<driveExpiry-60000;}
 // Browser GIS access tokens are temporary; request a new one only on a user gesture.
 function driveNeedsConsent(){const info=driveSessionInfo(),clientId=($('googleClientId')?.value||localStorage.getItem('google_drive_client_id_v1')||'').trim();return (!!googleDriveToken&&!driveVisibleScope)||(info?.clientId===clientId&&info?.missingScope===true);}
-function driveInvalidate(reason='reset'){googleDriveToken=null;driveExpiry=0;driveVisibleScope=false;driveNoteSession({reason});bdRefreshDriveStatus();}
+function driveInvalidate(reason='reset'){googleDriveToken=null;driveExpiry=0;driveVisibleScope=false;driveUser=null;driveNoteSession({reason});bdRefreshDriveStatus();}
 function driveAccountMessage(){
- if(driveTokenValid())return driveVisibleScope?'Drive بیک اپ اجازت فعال ہے، ٹوکن '+new Date(driveExpiry).toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'})+' تک۔':'My Drive کی اجازت نہیں ملی؛ دونوں اجازتیں دیں۔';
+ if(driveUser&&!driveAccountMatches(driveUser,driveStoredAccount(),window.bdFirebaseBackupAccount))return 'Drive اور Firebase اکاؤنٹ مختلف ہیں؛ اصل Google اکاؤنٹ منسلک کریں۔';
+ if(driveTokenValid())return driveVisibleScope?'Drive: '+driveUser.emailAddress+' — ٹوکن '+new Date(driveExpiry).toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'})+' تک۔':'My Drive کی اجازت نہیں ملی؛ دونوں اجازتیں دیں۔';
  const info=driveSessionInfo(),reason=info?.reason;
  if(reason==='401')return 'Google نے ٹوکن رد کیا (401)؛ دوبارہ منسلک کریں۔';
  if(reason==='scope'||info?.missingScope===true)return 'Drive کی دونوں اجازتیں مکمل نہیں ہوئیں؛ Google اکاؤنٹ منسلک کرکے دونوں اجازتیں دیں۔';
@@ -2137,20 +2160,24 @@ function googleDriveSignIn(forceConsent=false){
   if(navigator.userActivation&&!navigator.userActivation.isActive){reject(Error('Google اجازت کے لیے دوبارہ Google اکاؤنٹ منسلک کریں یا بیک اپ محفوظ کریں دبائیں۔'));return;}
   const oauth=window.google.accounts.oauth2;
   let finished=false;const finish=(error,token)=>{if(finished)return;finished=true;clearTimeout(timer);if(error)reject(error);else resolve(token);};const timer=setTimeout(()=>finish(Error('Google اجازت کی ونڈو کا وقت ختم ہوگیا؛ دوبارہ منسلک کریں۔')),180000);
-  try{googleTokenClient=oauth.initTokenClient({client_id:clientId,scope:DRIVE_APP_SCOPE+' '+DRIVE_FILE_SCOPE,callback:resp=>{
+  try{googleTokenClient=oauth.initTokenClient({client_id:clientId,scope:DRIVE_APP_SCOPE+' '+DRIVE_FILE_SCOPE,callback:async resp=>{
    if(finished)return;
    if(resp.error||!resp.access_token){finish(Error(resp.error||'Google اجازت نہیں ملی'));return;}
    if(!oauth.hasGrantedAllScopes(resp,DRIVE_APP_SCOPE)){driveInvalidate('scope');driveNoteSession({reason:'scope',clientId,missingScope:true});finish(Error('Google Drive بیک اپ کی اجازت نہیں ملی۔ دوبارہ اجازت دیں۔'));return;}
    const seconds=Number(resp.expires_in);
    if(!Number.isFinite(seconds)||seconds<=60){driveInvalidate('expiry');finish(Error('Google سے قابل استعمال ٹوکن کی مدت نہیں ملی؛ دوبارہ منسلک کریں۔'));return;}
-   googleDriveToken=resp.access_token;driveExpiry=Date.now()+seconds*1000;driveVisibleScope=oauth.hasGrantedAllScopes(resp,DRIVE_FILE_SCOPE);
+   const expiresAt=Date.now()+seconds*1000;
+   let verified;try{verified=await driveIdentify(resp.access_token,clientId);}catch(e){driveInvalidate('account');finish(e);return;}
+   if(finished)return;
+   driveUser=verified;googleDriveToken=resp.access_token;driveExpiry=expiresAt;driveVisibleScope=oauth.hasGrantedAllScopes(resp,DRIVE_FILE_SCOPE);
    driveNoteSession({expiresAt:driveExpiry,clientId,missingScope:!driveVisibleScope});
    driveStatus(driveVisibleScope?'Google اکاؤنٹ منسلک ہوگیا۔ خودکار بیک اپ فعال ہو تو زیر التوا بیک اپ کی کوشش ہوگی۔':'پرانا بیک اپ بحال ہوسکتا ہے، لیکن My Drive کی نئی اجازت ضروری ہے۔ Google اکاؤنٹ منسلک کریں اور دونوں اجازتیں دیں۔');finish(null,googleDriveToken);
   },error_callback:e=>finish(Error(e.type==='popup_failed_to_open'?'Google اجازت کی ونڈو نہیں کھلی۔ دوبارہ Google اکاؤنٹ منسلک کریں دبائیں۔':e.type||'Google سائن اِن مکمل نہیں ہوا'))});
   googleTokenClient.requestAccessToken({prompt:forceConsent?'consent':''});}catch(e){finish(e);}
  });
  // When ready, invoke requestAccessToken synchronously within the click, not after a network await.
- drivePending=(window.google?.accounts?.oauth2?request():loadGoogleIdentity().then(request)).finally(()=>{drivePending=null;driveNextTry=0;});
+ if(!window.google?.accounts?.oauth2)return loadGoogleIdentity().then(()=>{throw Error('Google تیار ہے؛ منسلک کریں کا بٹن دوبارہ دبائیں۔')});
+ drivePending=request().finally(()=>{drivePending=null;driveNextTry=0;});
  return drivePending;
 }
 async function ensureDriveToken(requireVisible=false){if(driveTokenValid()&&(!requireVisible||driveVisibleScope))return googleDriveToken;const token=await googleDriveSignIn(requireVisible&&driveNeedsConsent());if(requireVisible&&!driveVisibleScope)throw Error('My Drive میں فائل محفوظ کرنے کی اجازت نہیں ملی۔ Google اکاؤنٹ دوبارہ منسلک کریں اور دونوں اجازتیں دیں۔');return token;}
@@ -2160,39 +2187,59 @@ async function driveUpload(token,payload,meta,id){
  const res=await fetch(url,{method:id?'PATCH':'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'multipart/related; boundary='+boundary},body});
  driveCheckResponse(res,'Drive بیک اپ اپ لوڈ ناکام');const saved=await res.json();if(!saved.id||!saved.modifiedTime||saved.name!==meta.name||(id&&saved.id!==id))throw Error('Drive سے اپ لوڈ کی تصدیق نہیں ملی۔');return saved;
 }
-async function driveSaveVisible(token,payload,hiddenId,day){
- const name='BuraqDecor-backup-'+day+'.json',previous=driveVisibleRecord();let id=null;
- // Only update this phone’s own unchanged snapshot for today. Never delete older files.
- if(previous?.day===day&&previous.hiddenId===hiddenId&&previous.id&&previous.name===name){
-  const check=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(previous.id)+'?fields=id,name,modifiedTime,trashed',{headers:{Authorization:'Bearer '+token}});
-  if(check.ok){const f=await check.json();if(f.id===previous.id&&f.name===name&&f.modifiedTime===previous.modifiedTime&&f.trashed===false)id=f.id;}
-  else if(check.status!==404)driveCheckResponse(check,'My Drive کی پرانی کاپی چیک نہیں ہوسکی');
- }
- const saved=await driveUpload(token,payload,{name,mimeType:'application/json',...(id?{}:{parents:['root']})},id);
- // Retain the server-confirmed ID for a safe retry, but do not claim success before read-back.
- localStorage.setItem('buraq_drive_visible_v2',JSON.stringify({...saved,day,hiddenId,verified:false}));
- const read=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(saved.id)+'?alt=media',{headers:{Authorization:'Bearer '+token}});
- driveCheckResponse(read,'My Drive بیک اپ کی تصدیق ناکام');if(await read.text()!==payload)throw Error('My Drive میں محفوظ بیک اپ کی تصدیق نہیں ہوئی۔');
- localStorage.setItem('buraq_drive_visible_v2',JSON.stringify({...saved,day,hiddenId,verified:true,at:new Date().toISOString()}));return saved;
+async function driveReadPayload(token,id){
+ const res=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media',{headers:{Authorization:'Bearer '+token}});
+ driveCheckResponse(res,'Drive کاپی پڑھنے میں ناکام');return res.text();
+}
+async function driveSaveVisible(token,payload,day,name='BuraqDecor-backup-'+day+'.json'){
+ driveAssertAccount();
+ // Immutable snapshot: never overwrite a dated Drive file, including today's earlier copy.
+ const saved=await driveUpload(token,payload,{name,mimeType:'application/json',parents:['root']});
+ if(await driveReadPayload(token,saved.id)!==payload)throw Error('My Drive میں محفوظ بیک اپ کی تصدیق نہیں ہوئی۔');
+ return {...saved,day,verified:true,at:new Date().toISOString()};
+}
+function driveBusinessEmpty(p){
+ const d=p?.db;if(!d||!['workers','projects','attendance'].every(k=>Array.isArray(d[k])))return false;
+ function empty(x){return x==null||(Array.isArray(x)&&!x.length)||(typeof x==='object'&&!Array.isArray(x)&&Object.values(x).every(empty));}
+ return Object.values(d).every(empty)&&!(p.vehicleLogs||[]).length&&!(p.stockEntries||[]).length;
 }
 async function googleDriveBackup(auto=false){
  if(driveBusy){if(!auto)driveStatus('بیک اپ کی کارروائی جاری ہے؛ نتیجے کا انتظار کریں۔');return;}driveBusy=true;
  try{
   const token=auto?(driveTokenValid()&&driveVisibleScope?googleDriveToken:null):await ensureDriveToken(true);
   if(!token)throw Error('Drive کا عارضی ٹوکن فعال نہیں۔ Google اکاؤنٹ منسلک کریں۔');
+  driveAssertAccount();
   const day=driveSaudiDay(),payload=JSON.stringify(buildBackupPayload()),signature=driveSignature(),meta={name:'BuraqDecor-backup.json',mimeType:'application/json'};
   const list=await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27BuraqDecor-backup.json%27%20and%20trashed%3Dfalse&fields=files(id,name,modifiedTime)",{headers:{Authorization:'Bearer '+token}});
   driveCheckResponse(list,'Drive فائل تلاش نہیں ہوسکی');const found=await list.json(),existing=found.files?.[0],known=localStorage.getItem('buraq_drive_remote');
-  if(existing&&known!==existing.id+'|'+existing.modifiedTime){if(auto){driveAutoBlocked=true;throw Error('Drive پر مختلف بیک اپ موجود ہے۔ خودکار اپلوڈ روک دیا گیا؛ پہلے ریکارڈ چیک کریں، پھر دستی بیک اپ یا بحالی منتخب کریں۔')}if(!confirm('Drive پر موجود بیک اپ بدلنا چاہتے ہیں؟ نئے فون پر پہلے بحال کریں۔'))return;}
+  if((found.files||[]).length>1){driveAutoBlocked=true;localStorage.setItem(DRIVE_CONFLICT_KEY,'1');throw Error('Drive میں ایک سے زیادہ بحالی بیک اپ ہیں؛ کوئی فائل تبدیل نہیں کی گئی۔');}
+  if(existing&&known!==existing.id+'|'+existing.modifiedTime){if(auto){driveAutoBlocked=true;localStorage.setItem(DRIVE_CONFLICT_KEY,'1');throw Error('Drive پر مختلف بیک اپ موجود ہے۔ خودکار اپلوڈ روک دیا گیا؛ پہلے ریکارڈ چیک کریں، پھر دستی بیک اپ یا بحالی منتخب کریں۔')}if(!confirm('Drive پر موجود بیک اپ بدلنا چاہتے ہیں؟ نئے فون پر پہلے بحال کریں۔'))return;}
+  if(existing){
+   const oldPayload=await driveReadPayload(token,existing.id),old=JSON.parse(oldPayload);
+   if(!old.db||!['workers','projects','attendance'].every(k=>Array.isArray(old.db[k])))throw Error('پرانے Drive بیک اپ کا فارمیٹ نامعلوم ہے؛ اسے تبدیل نہیں کیا گیا۔');
+   if(driveBusinessEmpty(JSON.parse(payload))&&!driveBusinessEmpty(old))throw Error('خالی فون سے محفوظ کاروباری ریکارڈ تبدیل نہیں ہوگا۔');
+   // Preserve the old canonical copy when we cannot prove it already has an identical dated snapshot.
+   const prior=driveVisibleRecord();let archived=false;
+   if(prior?.verified&&prior.hiddenId===existing.id&&known===existing.id+'|'+existing.modifiedTime){try{archived=await driveReadPayload(token,prior.id)===oldPayload;}catch{}}
+   if(!archived)await driveSaveVisible(token,oldPayload,day,'BuraqDecor-previous-'+day+'-'+crypto.randomUUID()+'.json');
+  }
+  const visible=await driveSaveVisible(token,payload,day);
+  const recheck=await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27BuraqDecor-backup.json%27%20and%20trashed%3Dfalse&fields=files(id,name,modifiedTime)",{headers:{Authorization:'Bearer '+token}});
+  driveCheckResponse(recheck,'Drive بیک اپ دوبارہ چیک نہیں ہوا');
+  const latestFiles=(await recheck.json()).files||[],latest=latestFiles[0];
+  if(latestFiles.length>1){driveAutoBlocked=true;localStorage.setItem(DRIVE_CONFLICT_KEY,'1');throw Error('Drive میں ایک سے زیادہ بحالی بیک اپ ہیں؛ اپلوڈ روک دیا گیا۔');}
+  if((latest?.id||null)!==(existing?.id||null)||(latest?.modifiedTime||null)!==(existing?.modifiedTime||null)){driveAutoBlocked=true;localStorage.setItem(DRIVE_CONFLICT_KEY,'1');throw Error('دوسرے موبائل نے Drive بیک اپ تبدیل کیا؛ اپلوڈ روک دیا گیا۔');}
+  driveAssertAccount();if(!driveTokenValid())throw Error('Drive ٹوکن ختم ہوگیا؛ دوبارہ منسلک کریں۔');
   const saved=await driveUpload(token,payload,existing?meta:{...meta,parents:['appDataFolder']},existing?.id);
-  // Track the hidden restore target immediately so a failed visible upload can safely retry.
   localStorage.setItem('buraq_drive_remote',saved.id+'|'+saved.modifiedTime);
-  const visible=await driveSaveVisible(token,payload,saved.id,day);
+  if(await driveReadPayload(token,saved.id)!==payload)throw Error('Drive بحالی کا بیک اپ تصدیق نہیں ہوا۔');
+  localStorage.setItem('buraq_drive_visible_v2',JSON.stringify({...visible,hiddenId:saved.id}));
   localStorage.setItem('buraq_drive_last',new Date().toISOString());localStorage.setItem('buraq_drive_signature',signature);driveAutoBlocked=false;
+  localStorage.removeItem(DRIVE_CONFLICT_KEY);localStorage.removeItem(DRIVE_FAILURE_KEY);driveRetryCount=0;
   driveStatus('بیک اپ My Drive میں محفوظ اور تصدیق ہوگیا: '+visible.name);
- }catch(e){driveStatus(e.message||'Drive بیک اَپ نہیں ہو سکا۔')}finally{driveBusy=false;driveAutoStatus()}
+ }catch(e){const msg=e.message||'Drive بیک اَپ نہیں ہو سکا۔';driveRecordFailure(msg);if(auto){driveRetryCount=Math.min(driveRetryCount+1,4);driveNextTry=Date.now()+Math.min(300000,30000*2**(driveRetryCount-1));}driveStatus(msg)}finally{driveBusy=false;driveAutoStatus()}
 }
-async function googleDriveRestore(){if(driveBusy)return;driveBusy=true;try{const token=await ensureDriveToken();const list=await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27BuraqDecor-backup.json%27%20and%20trashed%3Dfalse&fields=files(id,name,modifiedTime)",{headers:{Authorization:'Bearer '+token}});driveCheckResponse(list,'Drive ریکارڈ نہیں پڑھا جا سکا');const found=await list.json();if(!found.files?.length){driveStatus('Google Drive میں ابھی کوئی بیک اَپ موجود نہیں۔');return}if(!confirm('Google Drive والا بیک اَپ موجودہ مزدور، حاضری، پروجیکٹ اور حساب کے ریکارڈ کی جگہ لے گا۔ پہلے موجودہ ڈیٹا کا بیک اَپ ڈاؤن لوڈ کرلیں۔ کیا بحال کریں؟'))return;const res=await fetch('https://www.googleapis.com/drive/v3/files/'+found.files[0].id+'?alt=media',{headers:{Authorization:'Bearer '+token}});driveCheckResponse(res,'بیک اَپ ڈاؤن لوڈ نہیں ہوا');const x=await res.json();if(!x.db||!Array.isArray(x.db.workers)||!Array.isArray(x.db.projects)||!Array.isArray(x.db.attendance))throw Error('Drive میں موجود فائل درست بیک اَپ نہیں ہے۔');db=x.db;persist();if(typeof x.calculatorState==='string'){localStorage.setItem('quotation_calc_state_v1',x.calculatorState);restoreCalcState()}if(typeof x.vehicleState==='string'){localStorage.setItem('vehicle_calc_v1',x.vehicleState);restoreVehicleCalc()}if(Array.isArray(x.vehicleLogs)){localStorage.setItem('vehicle_trip_logs_v1',JSON.stringify(x.vehicleLogs));renderVehicleLogs()}if(Array.isArray(x.stockEntries)){localStorage.setItem('buraq_stock_entries_v1',JSON.stringify(x.stockEntries));renderStockEntries()}if(Array.isArray(x.calculator)){bdRestoreQuoteModes(x.calculator);for(const f of x.calculator){const el=$(f.id);if(el){if(el.type==='radio')el.checked=!!f.checked;else if(f.value!==undefined)el.value=f.value}}}calc();renderManager();localStorage.setItem('buraq_drive_remote',found.files[0].id+'|'+found.files[0].modifiedTime);localStorage.setItem('buraq_drive_signature',driveSignature());driveAutoBlocked=false;driveNextTry=0;driveStatus('Google Drive سے پرانا ڈیٹا کامیابی سے واپس آگیا۔');if(typeof bizRender==='function')bizRender();}catch(e){driveStatus(e.message||'Drive سے بحالی ناکام ہوئی۔')}finally{driveBusy=false;driveAutoStatus()}}
+async function googleDriveRestore(){if(driveBusy)return;driveBusy=true;try{const token=await ensureDriveToken();driveAssertAccount();const list=await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name%3D%27BuraqDecor-backup.json%27%20and%20trashed%3Dfalse&fields=files(id,name,modifiedTime)",{headers:{Authorization:'Bearer '+token}});driveCheckResponse(list,'Drive ریکارڈ نہیں پڑھا جا سکا');const found=await list.json();if(!found.files?.length){driveStatus('Google Drive میں ابھی کوئی بیک اَپ موجود نہیں۔');return}if(!confirm('Google Drive والا بیک اَپ موجودہ مزدور، حاضری، پروجیکٹ اور حساب کے ریکارڈ کی جگہ لے گا۔ پہلے موجودہ ڈیٹا کا بیک اَپ ڈاؤن لوڈ کرلیں۔ کیا بحال کریں؟'))return;const res=await fetch('https://www.googleapis.com/drive/v3/files/'+found.files[0].id+'?alt=media',{headers:{Authorization:'Bearer '+token}});driveCheckResponse(res,'بیک اَپ ڈاؤن لوڈ نہیں ہوا');const x=await res.json();if(!x.db||!Array.isArray(x.db.workers)||!Array.isArray(x.db.projects)||!Array.isArray(x.db.attendance))throw Error('Drive میں موجود فائل درست بیک اَپ نہیں ہے۔');db=x.db;persist();if(typeof x.calculatorState==='string'){localStorage.setItem('quotation_calc_state_v1',x.calculatorState);restoreCalcState()}if(typeof x.vehicleState==='string'){localStorage.setItem('vehicle_calc_v1',x.vehicleState);restoreVehicleCalc()}if(Array.isArray(x.vehicleLogs)){localStorage.setItem('vehicle_trip_logs_v1',JSON.stringify(x.vehicleLogs));renderVehicleLogs()}if(Array.isArray(x.stockEntries)){localStorage.setItem('buraq_stock_entries_v1',JSON.stringify(x.stockEntries));renderStockEntries()}if(Array.isArray(x.calculator)){bdRestoreQuoteModes(x.calculator);for(const f of x.calculator){const el=$(f.id);if(el){if(el.type==='radio')el.checked=!!f.checked;else if(f.value!==undefined)el.value=f.value}}}if(typeof x.taxRate==='string'&&$('taxRate')){localStorage.setItem('buraq_tax_rate_v1',x.taxRate);$('taxRate').value=x.taxRate;}calc();renderManager();localStorage.setItem('buraq_drive_remote',found.files[0].id+'|'+found.files[0].modifiedTime);localStorage.setItem('buraq_drive_signature',driveSignature());driveAutoBlocked=false;driveNextTry=0;driveRetryCount=0;localStorage.removeItem(DRIVE_CONFLICT_KEY);localStorage.removeItem(DRIVE_FAILURE_KEY);driveStatus('Google Drive سے پرانا ڈیٹا کامیابی سے واپس آگیا۔');if(typeof bizRender==='function')bizRender();}catch(e){driveStatus(e.message||'Drive سے بحالی ناکام ہوئی۔')}finally{driveBusy=false;driveAutoStatus()}}
 function googleAccountSetup(){if(driveTokenValid()&&driveVisibleScope){driveNextTry=0;driveStatus('Google اکاؤنٹ پہلے سے منسلک ہے۔');driveAutoTick();return;}googleDriveSignIn(driveNeedsConsent()).then(()=>driveAutoTick()).catch(e=>driveStatus(e.message))}function toggleSettings(open){const p=document.getElementById('settingsPanel');if(p)p.classList.toggle('open',!!open);if(open&&navigator.onLine)loadGoogleIdentity().catch(()=>{});}
 function prepareSystemUpdate(e){const f=e.target.files&&e.target.files[0];if(!f)return;const msg=document.getElementById('updateMessage');const reader=new FileReader();reader.onload=()=>{const html=String(reader.result||'');if(!/<\s*html[\s>]/i.test(html)||!/<\s*body[\s>]/i.test(html)){msg.textContent='یہ درست HTML اپڈیٹ فائل نہیں ہے۔';e.target.value='';return}if(!confirm('اپڈیٹ سے پہلے موجودہ ڈیٹا کا بیک اَپ ڈاؤن لوڈ کیا جائے گا۔ نئی HTML فائل الگ محفوظ کرکے کھولنی ہوگی؛ براؤزر موجودہ فائل کو خود سے اووررائٹ نہیں کر سکتا۔ جاری رکھیں؟')){e.target.value='';return}exportBackup();const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=f.name||'quotation-manager-update.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);msg.textContent='اپڈیٹ فائل ڈاؤن لوڈ کے لیے تیار ہے۔ اسے محفوظ کریں، پھر نئی فائل کھولیں اور ضرورت پڑنے پر بیک اَپ بحال کریں۔';e.target.value=''};reader.onerror=()=>{msg.textContent='فائل پڑھی نہیں جا سکی۔ دوبارہ کوشش کریں۔';e.target.value=''};reader.readAsText(f)}
 // Refresh untouched entry dates at midnight or when returning to the app.
@@ -2318,13 +2365,13 @@ function bizSetPin(){const old=localStorage.getItem('buraq_screen_pin');if(old&&
 function bizLock(){const pin=localStorage.getItem('buraq_screen_pin');if(!pin)return;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#edf7f0;display:grid;place-content:center;padding:20px';d.innerHTML='<h2>براق ڈیکوریشن — PIN</h2><input type="password" inputmode="numeric"><button>کھولیں</button>';d.querySelector('button').onclick=()=>{if(d.querySelector('input').value===pin)d.remove();else alert('غلط PIN')};document.body.appendChild(d);}
 bizLock();
 
-let driveBusy=false,driveAutoBlocked=false;
+let driveBusy=false,driveAutoBlocked=localStorage.getItem(DRIVE_CONFLICT_KEY)==='1',driveRetryCount=0;
 function driveSignature(){const keys=[STORE,'quotation_calc_state_v1','vehicle_calc_v1','vehicle_trip_logs_v1','buraq_stock_entries_v1','buraq_tax_rate_v1'];let h=2166136261;for(const k of keys){const v=localStorage.getItem(k)||'';for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);}return String(h>>>0);}
-function driveAutoStatus(){const enabled=localStorage.getItem('buraq_drive_auto')==='1';$('driveAutoToggle').checked=enabled;const v=driveVisibleRecord(),pending=driveSignature()!==localStorage.getItem('buraq_drive_signature');$('driveAutoInfo').textContent=(enabled?'خودکار بیک اپ فعال (سعودی رات 12 بجے یا اگلی دستیاب کوشش؛ ایپ کھلی، انٹرنیٹ اور Drive اجازت فعال ہونا ضروری ہیں۔ بند ایپ میں بیک اپ نہیں چلتا)':'خودکار بیک اپ بند')+' | My Drive کا آخری تصدیق شدہ بیک اپ: '+(v?.verified&&v.at?new Date(v.at).toLocaleString('en-GB',{timeZone:'Asia/Riyadh'}):'ابھی نہیں')+(enabled&&driveDailyDue()?' | آج کا بیک اپ منتظر ہے':'')+(enabled&&pending?' | نیا ریکارڈ بیک اپ کا منتظر ہے':'')+(enabled&&(!driveTokenValid()||!driveVisibleScope)?' | '+(driveDailyDue()||pending?'بیک اپ منتظر: Google اکاؤنٹ منسلک کریں':'آج کا بیک اپ موجود؛ آئندہ کے لیے دوبارہ منسلک کریں'):'')+(enabled&&!navigator.onLine?' | انٹرنیٹ کا انتظار':'')+(enabled&&driveAutoBlocked?' | مختلف Drive بیک اپ: دستی تصدیق ضروری ہے':'');}
+function driveAutoStatus(){const enabled=localStorage.getItem('buraq_drive_auto')==='1';$('driveAutoToggle').checked=enabled;const v=driveVisibleRecord(),pending=driveSignature()!==localStorage.getItem('buraq_drive_signature');$('driveAutoInfo').textContent=(enabled?'خودکار بیک اپ فعال (سعودی رات 12 بجے یا اگلی دستیاب کوشش؛ ایپ کھلی، انٹرنیٹ اور Drive اجازت فعال ہونا ضروری ہیں۔ بند ایپ میں بیک اپ نہیں چلتا)':'خودکار بیک اپ بند')+' | My Drive کا آخری تصدیق شدہ بیک اپ: '+(v?.verified&&v.at?new Date(v.at).toLocaleString('en-GB',{timeZone:'Asia/Riyadh'}):'ابھی نہیں')+(enabled&&driveDailyDue()?' | آج کا بیک اپ منتظر ہے':'')+(enabled&&pending?' | نیا ریکارڈ بیک اپ کا منتظر ہے':'')+(enabled&&(!driveTokenValid()||!driveVisibleScope)?' | '+(driveDailyDue()||pending?'بیک اپ منتظر: Google اکاؤنٹ منسلک کریں':'آج کا بیک اپ موجود؛ آئندہ کے لیے دوبارہ منسلک کریں'):'')+(enabled&&!navigator.onLine?' | انٹرنیٹ کا انتظار':'')+(enabled&&driveAutoBlocked?' | مختلف Drive بیک اپ: دستی تصدیق ضروری ہے':'')+(driveFailure()?.message?' | آخری رکاوٹ: '+driveFailure().message:'');}
 function driveAutoToggleChanged(on){if(on)localStorage.setItem('buraq_drive_auto','1');else localStorage.removeItem('buraq_drive_auto');driveAutoStatus();if(on&&navigator.onLine&&(!driveTokenValid()||!driveVisibleScope)){googleDriveSignIn(driveNeedsConsent()).then(()=>driveAutoTick()).catch(e=>driveStatus(e.message));return;}driveAutoTick();}
 let driveNextTry=0;
 function driveAutoTick(){driveAutoStatus();if(localStorage.getItem('buraq_drive_auto')!=='1'||driveBusy||drivePending||driveAutoBlocked||!navigator.onLine||!driveTokenValid()||!driveVisibleScope||Date.now()<driveNextTry)return;if(!driveDailyDue()&&driveSignature()===localStorage.getItem('buraq_drive_signature'))return;driveNextTry=Date.now()+30000;googleDriveBackup(true);}
-setInterval(driveAutoTick,5000);window.addEventListener('online',()=>{driveNextTry=0;if(localStorage.getItem('buraq_drive_auto')==='1')loadGoogleIdentity().catch(()=>{});driveAutoTick()});window.addEventListener('focus',driveAutoTick);window.addEventListener('pageshow',driveAutoTick);document.addEventListener('visibilitychange',driveAutoTick);if(navigator.onLine)loadGoogleIdentity().catch(()=>{});driveAutoStatus();
+setInterval(driveAutoTick,5000);window.addEventListener('online',()=>{driveNextTry=0;if(localStorage.getItem('buraq_drive_auto')==='1')loadGoogleIdentity().catch(()=>{});driveAutoTick()});function driveResume(){if(document.hidden)return;if(navigator.onLine&&!driveTokenValid())loadGoogleIdentity().catch(()=>{});driveAutoTick();}window.addEventListener('focus',driveResume);window.addEventListener('pageshow',driveResume);document.addEventListener('visibilitychange',driveResume);if(navigator.onLine)loadGoogleIdentity().catch(()=>{});driveAutoStatus();
 </script><style id="monthly-attendance-compact-final">
 #attendanceTable#attendanceTable h3{color:#fff!important;-webkit-text-fill-color:#fff!important;padding:5px 8px!important;font-size:14px!important;line-height:1.4!important}
 #attendanceTable#attendanceTable .attendance-grid{width:max-content!important;min-width:0!important;border-collapse:separate!important;border-spacing:0!important}
@@ -2910,10 +2957,10 @@ async function init(){
  if(sdk)return;if(loading)return loading;
  loading=(async()=>{
  const [app,a,f]=await Promise.all([import(base+'app.js'),import(base+'auth.js'),import(base+'firestore.js')]);
- const instance=app.initializeApp(config,'buraq-sync');
- auth=a.getAuth(instance);fs=f.getFirestore(instance);sdk={...a,...f};
+ const instance=app.getApps().find(x=>x.name==='buraq-sync')||app.initializeApp(config,'buraq-sync');
+ auth=a.getAuth(instance);fs=f.getFirestore(instance);await a.setPersistence(auth,a.browserLocalPersistence);sdk={...a,...f};
  a.onAuthStateChanged(auth,u=>{
-   user=u;secureFor=null;promptedFor=null;authReady=true;
+   user=u;window.bdFirebaseBackupAccount=u?{email:u.email||''}:null;secureFor=null;promptedFor=null;authReady=true;
    el('Rules').checked=!!(u&&localStorage.getItem(rulesKey)===u.uid&&localStorage.getItem(pauseKey)!==u.uid);
    updateButtons();status(u?'Google: '+(u.email||'منسلک')+' — کلاؤڈ ریکارڈ چیک ہو رہا ہے۔':'Google اکاؤنٹ منسلک نہیں؛ مقامی ریکارڈ محفوظ ہے۔');
    if(u&&localStorage.getItem(pauseKey)!==u.uid)void sync(false);
@@ -3025,10 +3072,12 @@ el('Login').onclick=async()=>{
 el('Logout').onclick=async()=>{try{await sdk.signOut(auth);status('لاگ آؤٹ ہوگیا۔ فون کا ڈیٹا محفوظ ہے۔')}catch(e){status(e.message)}};
 el('Enable').onclick=()=>sync(true);el('Pull').onclick=pull;el('Previous').onclick=previous;
 el('Rules').onchange=()=>{secureFor=null;if(!user)return;if(!el('Rules').checked){localStorage.setItem(pauseKey,user.uid);status('خودکار سنک بند ہے؛ فون کا ڈیٹا محفوظ ہے۔');}else{localStorage.removeItem(pauseKey);void sync(false);}};
-function start(){if(navigator.onLine&&!sdk){status('Firebase سے رابطہ ہو رہا ہے۔');init().catch(e=>status('Firebase دستیاب نہیں؛ انٹرنیٹ چیک کرکے ایپ دوبارہ کھولیں۔ مقامی ریکارڈ محفوظ ہے۔'));}}
+function start(){if(navigator.onLine&&!sdk&&!loading){status('Firebase سے رابطہ ہو رہا ہے۔');init().catch(e=>status('Firebase دستیاب نہیں؛ انٹرنیٹ چیک کرکے ایپ دوبارہ کھولیں۔ مقامی ریکارڈ محفوظ ہے۔'));}}
 window.addEventListener('online',()=>{start();void sync(false);});
 window.addEventListener('offline',()=>status('آف لائن — نیا ریکارڈ فون میں محفوظ رہے گا۔'));
-setInterval(()=>void sync(false),60000);
+setInterval(()=>{start();void sync(false)},60000);
+window.addEventListener('focus',()=>{start();void sync(false);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){start();void sync(false);}});
 start();updateButtons();
 })();
 
