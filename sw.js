@@ -1,4 +1,4 @@
-const CACHE = "buraq-offline-v54-receipt-view";
+const CACHE = "buraq-offline-v55-receipt-hd";
 const HOME = new URL("./index.html", self.location).href;
 const ROOT = new URL("./", HOME).pathname;
 const HOME_PATH = new URL(HOME).pathname;

@@ -17,23 +17,30 @@ const file=(prefix,name)=>{$(prefix+'File').files=name?[new File([name],name+'.p
 async function owner(amount,name){$('bdOTMethod').value='bank';$('bdOTAmount').value=String(amount);file('bdOT',name);await context.bdOwnerTransferSave(false);}
 async function worker(amount,name){$('bdWTAmount').value=String(amount);file('bdWT',name);await context.bdWTSave(false);}
 (async()=>{
- context.bdOwnerTransferOpen('p');await owner(100,'red');assert.equal(db.projects[0].received,160);assert.equal(db.projects[0].receiptLog.at(-1).transferRef,'');assert.match(db.projects[0].receiptLog.at(-1).transferFile.data,/^data:image\/jpeg/);
+ // Storage cap stays unchanged; exact image bytes when possible and explicit
+ // consent before saving a reduced copy of an oversized image.
+ const exact=await context.bdOTReadFile(new File(['original'],'original.png',{type:'image/png'}));
+ assert.equal(exact.data,'data:image/png;base64,'+Buffer.from('original').toString('base64'));
+ const large=new File([Buffer.alloc(410*1024)],'large.png',{type:'image/png'});
+ approve=false;await assert.rejects(context.bdOTReadFile(large),/اصل رسید محفوظ نہیں/);approve=true;
+ const reduced=await context.bdOTReadFile(large);assert.equal(reduced.compressed,true);assert.match(reduced.data,/^data:image\/jpeg/);
+ context.bdOwnerTransferOpen('p');await owner(100,'red');assert.equal(db.projects[0].received,160);assert.equal(db.projects[0].receiptLog.at(-1).transferRef,'');assert.match(db.projects[0].receiptLog.at(-1).transferFile.data,/^data:image\/png/);
  await owner(10,null);assert.equal(db.projects[0].received,170);assert.equal(db.projects[0].receiptLog.at(-1).transferFile,undefined);
  context.bdOTAttach(db.projects[0].receiptLog[0]);file('bdOT','blue');await context.bdOwnerTransferSave(false);assert.equal(db.projects[0].received,170);assert.equal(db.projects[0].receiptLog.length,4);assert.equal(db.projects[0].receiptLog[0].transferRef,'OLD-REF');assert.equal(db.projects[0].receiptLog[0].bank,'Old bank');assert.equal(db.projects[0].receiptLog[1].transferFile.name,'old.pdf');
- context.bdOTView(db.projects[0].receiptLog[0].transferFile);assert.equal($('bdReceiptPhotoDialog').open,true);assert.match($('bdReceiptPhotoImg').src,/^data:image\/jpeg/);
+ let viewed;context.window.bdReceiptPreview={saved:proof=>{viewed=proof;}};context.bdOTView(db.projects[0].receiptLog[0].transferFile);assert.equal(viewed,db.projects[0].receiptLog[0].transferFile);
  context.bdWorkerTransferOpen('w','2026-12');await worker(70,'green');assert.equal(db.attendance.length,2);assert.equal(db.attendance[1].transferRef,'');assert.ok(db.attendance[1].transferFile.sha256);
  await worker(15,null);assert.equal(db.attendance.length,3);assert.equal(db.attendance[2].transferFile,undefined);
  context.bdWTAttach(db.attendance[0]);file('bdWT','purple');await context.bdWTSave(false);assert.equal(db.attendance.length,3);assert.equal(db.attendance[0].payment,35);assert.equal(db.attendance[0].transferRef,'OLD-W');assert.equal(db.attendance[0].bank,'Old bank');
  await worker(21,'red');assert.equal(db.attendance.length,3);assert.match(alerts.at(-1),/پہلے ہی درج/);
  failSave=true;await worker(22,'orange');assert.equal(db.attendance.length,3);assert.match(alerts.at(-1),/محفوظ نہیں ہوا/);
- const saved=JSON.parse(stores.get('test'));assert.equal(saved.projects[0].received,170);assert.equal(saved.attendance.reduce((n,r)=>n+r.payment,0),120);assert.equal(saved.attendance[0].transferFile.name,'purple.jpg');
+ const saved=JSON.parse(stores.get('test'));assert.equal(saved.projects[0].received,170);assert.equal(saved.attendance.reduce((n,r)=>n+r.payment,0),120);assert.equal(saved.attendance[0].transferFile.name,'purple.png');
  failSave=false;const p=db.projects[0],w=db.workers[0];p.received=200; // 30 SAR historic unlogged total must survive.
  context.bdOwnerTransferOpen('p');const old=p.receiptLog[0],originalReceipt=old.transferFile,unrelated=p.receiptLog[1];
  assert.ok(buttons.some(b=>b.textContent==='✎ درستگی'));assert.ok(buttons.some(b=>b.textContent==='× حذف'));assert.ok(buttons.some(b=>b.textContent==='رسید حذف'));
  context.bdLedgerOpen('owner',p,old,'edit');$('bdLedgerAmount').value='45';$('bdLedgerDate').value='2026-12-03';await context.bdLedgerSave();
  assert.equal(p.received,205);assert.equal(context.bdFinalAmounts(p).balance,795);assert.equal(p.receiptLog[0].amount,45);assert.equal(p.receiptLog[0].date,'2026-12-03');assert.equal(p.receiptLog[0].transferFile,originalReceipt);assert.equal(p.receiptLog[1],unrelated);
- context.bdLedgerOpen('owner',p,p.receiptLog[0],'photo');file('bdLedger','black');await context.bdLedgerSave();assert.equal(p.received,205);assert.equal(p.receiptLog[0].transferFile.name,'black.jpg');assert.equal(p.receiptLog[0].transferRef,'OLD-REF');
- approve=false;context.bdLedgerDelete('owner',p,p.receiptLog[0],true);assert.equal(p.receiptLog[0].transferFile.name,'black.jpg');approve=true;
+ context.bdLedgerOpen('owner',p,p.receiptLog[0],'photo');file('bdLedger','black');await context.bdLedgerSave();assert.equal(p.received,205);assert.equal(p.receiptLog[0].transferFile.name,'black.png');assert.equal(p.receiptLog[0].transferRef,'OLD-REF');
+ approve=false;context.bdLedgerDelete('owner',p,p.receiptLog[0],true);assert.equal(p.receiptLog[0].transferFile.name,'black.png');approve=true;
  context.bdLedgerDelete('owner',p,p.receiptLog[0],true);assert.equal(p.received,205);assert.equal(p.receiptLog[0].transferFile,undefined);assert.equal(p.receiptLog[0].transferRef,'OLD-REF');
  const before=p.receiptLog;failSave=true;context.bdLedgerDelete('owner',p,p.receiptLog[0],false);assert.equal(p.received,205);assert.equal(p.receiptLog,before);failSave=false;
  context.bdLedgerDelete('owner',p,p.receiptLog[0],false);assert.equal(p.received,160);assert.equal(context.bdFinalAmounts(p).balance,840);assert.equal(p.receiptLog[0],unrelated);
@@ -57,7 +64,7 @@ async function worker(amount,name){$('bdWTAmount').value=String(amount);file('bd
  context.bdWorkerTransferOpen('w','2026-12');let pure=db.attendance[1],pureReceipt=pure.transferFile;
  context.bdLedgerOpen('worker',w,pure,'edit');$('bdLedgerAmount').value='55';$('bdLedgerDate').value='2026-12-05';$('bdLedgerMonth').value='2026-11';$('bdLedgerNote').value='corrected';await context.bdLedgerSave();
  assert.equal(db.attendance[1].payment,55);assert.equal(db.attendance[1].payMonth,'2026-11');assert.equal(db.attendance[1].date,'2026-12-05');assert.equal(db.attendance[1].transferFile,pureReceipt);assert.equal(db.attendance[1].id,pure.id);assert.equal(context.workerTotals(w,'2026-11').paid,55);assert.equal(context.workerTotals(w,'2026-12').paid,50);
- context.bdLedgerOpen('worker',w,db.attendance[1],'photo');file('bdLedger','silver');await context.bdLedgerSave();assert.equal(db.attendance[1].transferFile.name,'silver.jpg');assert.equal(db.attendance[1].payment,55);
+ context.bdLedgerOpen('worker',w,db.attendance[1],'photo');file('bdLedger','silver');await context.bdLedgerSave();assert.equal(db.attendance[1].transferFile.name,'silver.png');assert.equal(db.attendance[1].payment,55);
  context.bdLedgerDelete('worker',w,db.attendance[1],true);assert.equal(db.attendance[1].payment,55);assert.equal(db.attendance[1].transferFile,undefined);
  const untouched=db.attendance[2];context.bdLedgerDelete('worker',w,db.attendance[1],false);assert.equal(db.attendance.length,2);assert.equal(db.attendance[1],untouched);
  // Old combined attendance + payment: correction and deletion must never alter attendance.
