@@ -6776,7 +6776,10 @@ function bdLedgerRefresh(c,msg){
 function bdLedgerDisplayMoney(value){return money(value).replace(/\.00$/,'');}
 function bdLedgerRowHeading(line,date,amount,meta){
  const heading=document.createElement('div');heading.className='bd-ledger-heading';
- const d=document.createElement('time');d.dir='ltr';d.textContent=String(date||'—');
+ const d=document.createElement('time');d.dir='ltr';
+ const rawDate=String(date||'—'),isoDate=/^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
+ if(isoDate){const [,year,month,day]=isoDate;d.dateTime=rawDate;d.textContent=day+'/'+month+'/'+year.slice(-2);d.title=day+'/'+month+'/'+year;d.setAttribute('aria-label',d.title);}
+ else d.textContent=rawDate;
  const value=document.createElement('span');value.className='bd-ledger-amount';value.textContent=bdLedgerDisplayMoney(amount)+' ریال';
  heading.append(d,value);line.append(heading);
  if(meta){const sub=document.createElement('div');sub.className='bd-ledger-meta';sub.textContent=meta;line.append(sub);}
