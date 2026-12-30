@@ -225,7 +225,7 @@
     const url=new URL(location.href);if(url.searchParams.get('sharedReceipt')===inbox){url.searchParams.delete('sharedReceipt');history.replaceState(null,'',url);}
   }
   window.bdReceiptSaved=f=>{const inbox=f&&(pendingFiles.get(f)||(pendingAttachment?.input.files[0]===f&&pendingAttachment.file===f?pendingAttachment.key:''));if(inbox){pendingAttachment=null;void clearInbox(inbox);}};
-  el('bdSRPreview').onclick=()=>{if(!file)return;const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);};
+  el('bdSRPreview').onclick=()=>{if(file)window.bdReceiptPreview.open(file);};
   el('bdSRKind').onchange=selectRows;el('bdSRTarget').onchange=records;el('bdSRContinue').onclick=continueToForm;
   el('bdSRDiscard').onclick=()=>{if(!confirm('صرف غیر محفوظ شیئر شدہ رسید ہٹائیں؟'))return;void clearInbox(key);file=null;key='';dialog.close();};
   dialog.addEventListener('cancel',e=>{e.preventDefault();el('bdSRDiscard').click();});

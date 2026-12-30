@@ -1,8 +1,8 @@
-const CACHE = "buraq-offline-v53-simple-receipt";
+const CACHE = "buraq-offline-v54-receipt-view";
 const HOME = new URL("./index.html", self.location).href;
 const ROOT = new URL("./", HOME).pathname;
 const HOME_PATH = new URL(HOME).pathname;
-const ASSETS = [HOME, "./manifest.webmanifest", "./receipt-share.js", "./icon.svg?v=3", "./buraq-icon.png", "./buraq-icon.png?v=2"].map(path => new URL(path, HOME).href);
+const ASSETS = [HOME, "./manifest.webmanifest", "./receipt-share.js", "./receipt-viewer.js", "./vendor/pdfjs/pdf.min.mjs", "./vendor/pdfjs/pdf.worker.min.mjs", "./icon.svg?v=3", "./buraq-icon.png", "./buraq-icon.png?v=2"].map(path => new URL(path, HOME).href);
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
