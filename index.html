@@ -1234,7 +1234,7 @@ function editWorker(wid){
  // Show the scope even when the profile rate is already corrected but old attendance is not.
  const dialog=document.createElement('dialog');
  dialog.dir='rtl';dialog.style.maxWidth='min(420px,92vw)';dialog.style.width='100%';
- dialog.innerHTML='<h3>مزدوری ریٹ کی تبدیلی</h3><p>'+esc(w.name)+' — '+money(w.wage)+' ← '+money(wage)+' ریال روزانہ</p><form><label style="display:flex;align-items:center;gap:8px"><input type="radio" name="wageScope" value="all" style="width:auto;flex:none">پرانی اور نئی حاضری</label><label style="display:flex;align-items:center;gap:8px"><input type="radio" name="wageScope" value="future" style="width:auto;flex:none" checked>صرف آئندہ حاضری</label><p class="note">حاضری اور ادا شدہ رقم محفوظ رہے گی۔</p><div class="actions"><button type="submit">محفوظ کریں</button><button type="button" class="secondary">منسوخ</button></div></form>';
+ dialog.innerHTML='<h3>مزدوری ریٹ کی تبدیلی</h3><p>'+esc(w.name)+' — '+money(w.wage)+' ← '+money(wage)+' ریال روزانہ</p><form><label style="display:flex;align-items:center;gap:8px"><input type="radio" name="wageScope" value="all" style="width:auto;flex:none">تمام حاضری</label><label style="display:flex;align-items:center;gap:8px"><input type="radio" name="wageScope" value="future" style="width:auto;flex:none" checked>آئندہ حاضری</label><p class="note">حاضری اور ادا شدہ رقم محفوظ رہے گی۔</p><div class="actions"><button type="submit">محفوظ کریں</button><button type="button" class="secondary">منسوخ</button></div></form>';
  const form=dialog.querySelector('form'),oldWage=w.wage;
  form.querySelector('button[type="button"]').onclick=()=>dialog.close();
  form.onsubmit=e=>{
