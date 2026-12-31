@@ -879,26 +879,33 @@ function openIndividualCorrection(kind,onlyWorker){
  sel.onchange=()=>{const a=sel.value===''?null:records[Number(sel.value)];const f=$('correctionFields');f.innerHTML='';if(!a)return;
  f.innerHTML=`<div class="grid"><div><label>مزدور</label><select id="correctionWorker"></select></div><div><label>تاریخ</label><input type="date" id="correctionDate"></div><div><label>${kind==='payment'?'رقم (ریال)':'حاضری'}</label>${kind==='payment'?'<input type="number" min="0.01" step=".01" id="correctionValue">':'<select id="correctionValue"><option value="1">حاضر</option><option value="0.5">آدھا دن</option><option value="0">غیر حاضر</option></select>'}</div>${kind==='payment'?'<div><label>اجرت کا مہینہ</label><input type="month" id="correctionPayMonth"></div>':''}<div><label>نوٹ</label><input id="correctionNote"></div></div><div class="actions" style="margin-top:8px"><button type="button" id="correctionSave">درستگی محفوظ کریں</button><button type="button" class="secondary" id="correctionDelete">غلط اندراج ختم کریں</button></div>`;
  db.workers.forEach(w=>$('correctionWorker').add(new Option(w.name,w.id)));$('correctionWorker').value=a.workerId;$('correctionDate').value=a.date;$('correctionValue').value=kind==='payment'?a.payment:a.type;$('correctionNote').value=a.note||'';if(kind==='payment')$('correctionPayMonth').value=paymentMonth(a);
- $('correctionSave').onclick=()=>{const workerId=$('correctionWorker').value,date=$('correctionDate').value,v=Number($('correctionValue').value),note=$('correctionNote').value,payMonth=kind==='payment'?$('correctionPayMonth').value:'';if((kind==='payment'&&!payMonth)||!workerId||!date||!Number.isFinite(v)||(kind==='payment'?v<=0:![0,.5,1].includes(v))){alert('درست معلومات درج کریں');return}if(!db.attendance.includes(a)){alert('اندراج موجود نہیں');return}if(kind==='attendance'&&(String(a.workerId)!==String(workerId)||a.date!==date)&&db.attendance.some(b=>b!==a&&b.kind!=='payment'&&b.workerId===workerId&&b.date===date)){alert('اس مزدور کی اس تاریخ پر حاضری پہلے سے موجود ہے');return}if(!confirm('کیا یہ درستگی محفوظ کریں؟'))return;if(kind==='attendance'&&String(a.workerId)!==String(workerId)){delete a.bdMergedWage;a.wage=bdAttendanceRate({},db.workers.find(w=>String(w.id)===String(workerId))?.wage);}Object.assign(a,{workerId,date,note},kind==='payment'?{payment:v,payMonth}:{type:v});$('attMonth').value=kind==='payment'?payMonth:date.slice(0,7);persist();openIndividualCorrection(kind,onlyWorker);};
+ $('correctionSave').onclick=()=>{const workerId=$('correctionWorker').value,date=$('correctionDate').value,v=Number($('correctionValue').value),note=$('correctionNote').value,payMonth=kind==='payment'?$('correctionPayMonth').value:'';if((kind==='payment'&&!payMonth)||!workerId||!date||!Number.isFinite(v)||(kind==='payment'?v<=0:![0,.5,1].includes(v))){alert('درست معلومات درج کریں');return}if(!db.attendance.includes(a)){alert('اندراج موجود نہیں');return}if(kind==='attendance'&&(String(a.workerId)!==String(workerId)||a.date!==date)&&db.attendance.some(b=>b!==a&&b.kind!=='payment'&&b.workerId===workerId&&b.date===date)){alert('اس مزدور کی اس تاریخ پر حاضری پہلے سے موجود ہے');return}if(!confirm('کیا یہ درستگی محفوظ کریں؟'))return;if(kind==='attendance'&&String(a.workerId)!==String(workerId)){delete a.bdMergedWage;delete a.bdCorrectedWage;a.wage=bdAttendanceRate({},db.workers.find(w=>String(w.id)===String(workerId))?.wage);}Object.assign(a,{workerId,date,note},kind==='payment'?{payment:v,payMonth}:{type:v});$('attMonth').value=kind==='payment'?payMonth:date.slice(0,7);persist();openIndividualCorrection(kind,onlyWorker);};
  $('correctionDelete').onclick=()=>{const i=db.attendance.indexOf(a);if(i<0||!confirm('کیا صرف یہ اندراج ختم کریں؟'))return;if(kind==='attendance'&&Number(a.payment)){db.attendance[i]={...a,kind:'payment',type:0,payMonth:a.payMonth||a.date.slice(0,7)};}else db.attendance.splice(i,1);persist();openIndividualCorrection(kind,onlyWorker);};
  };if(window.bdMenuCurrentPage==='workersPage')bdMenuIsolate('workersPage','correctionPanel');box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 // Attendance audit is read-only: duplicate day entries never remove payments or saved records.
 // Zero is the default for a not-yet-configured wage. Only positive snapshots lock the historical rate.
 function bdAttendanceRate(a,fallback){
+ // Explicit wage corrections may include zero; legacy zero snapshots still mean unconfigured.
+ if(typeof a.bdCorrectedWage==='number'&&Number.isFinite(a.bdCorrectedWage)&&a.bdCorrectedWage>=0)return a.bdCorrectedWage;
  for(const raw of [a.bdMergedWage,a.wage,fallback]){
   const v=Number(raw);if(Number.isFinite(v)&&v>0)return v;
  }
  return 0;
 }
-// Preserve the last known positive effective wage before a worker's profile rate changes.
+// Preserve the effective wage of already saved attendance before changing the profile.
 function bdFreezeWorkerWages(records,worker){
  return records.map(a=>{
-  if(a.kind==='payment'||String(a.workerId)!==String(worker.id)||bdAttendanceRate(a,0)>0)return a;
-  const wage=bdAttendanceRate(a,worker.wage);
-  if(!wage)return a;
-  return {...a,wage,...(a.bdMergedWage!=null?{bdMergedWage:wage}:{})};
+  if(a.kind==='payment'||String(a.workerId)!==String(worker.id))return a;
+  if((typeof a.bdCorrectedWage==='number'&&Number.isFinite(a.bdCorrectedWage)&&a.bdCorrectedWage>=0)||bdAttendanceRate(a,0)>0)return a;
+  return {...a,bdCorrectedWage:bdAttendanceRate(a,worker.wage)};
  });
+}
+function bdWorkerWageScope(records,worker,wage,scope){
+ if(!Number.isFinite(wage)||wage<0||!['all','future'].includes(scope))throw Error('درست اجرت اور طریقہ منتخب کریں۔');
+ if(scope==='future')return wage===Number(worker.wage)?records:bdFreezeWorkerWages(records,worker);
+ // Retain original wage snapshots, IDs, dates, projects and any attached payment.
+ return records.map(a=>a.kind!=='payment'&&String(a.workerId)===String(worker.id)&&a.bdCorrectedWage!==wage?{...a,bdCorrectedWage:wage}:a);
 }
 function bdAttendanceAudit(records,workers){
  const rates=new Map(workers.map(w=>[String(w.id),w.wage])),groups=new Map(),included=[],duplicates=[],conflicts=[];
@@ -1209,16 +1216,36 @@ function sendWorkerReceipt(wid){
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function changeWorkerPhoto(wid){const w=db.workers.find(x=>x.id===wid);if(!w)return;const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.onchange=async()=>{if(!picker.files[0])return;const old=w.photo;try{w.photo=await workerPhotoData(picker.files[0]);localStorage.setItem(STORE,JSON.stringify(db));renderManager();}catch(e){w.photo=old;alert('تصویر محفوظ نہیں ہو سکی۔');}};picker.click();}
+function bdWorkerWageSave(w,name,phone,wage,scope){
+ if(!db.workers.includes(w)){alert('مزدور کا ریکارڈ تبدیل ہو گیا۔ دوبارہ کھولیں۔');return false;}
+ const oldAttendance=db.attendance,old={...w};
+ db.attendance=bdWorkerWageScope(db.attendance,w,wage,scope);
+ w.name=name.trim();w.phone=phone;w.wage=wage;
+ try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){db.attendance=oldAttendance;Object.assign(w,old);alert('درستگی محفوظ نہیں ہوئی۔');return false;}
+ return true;
+}
 function editWorker(wid){
  const w=db.workers.find(x=>x.id===wid);if(!w)return;
  const name=prompt('مزدور کا نام',w.name);if(name===null)return;
  const phone=prompt('موبائل نمبر',w.phone||'');if(phone===null)return;
- const wage=prompt('روزانہ اجرت (ریال)',String(w.wage));if(wage===null)return;
- if(!name.trim()||!Number.isFinite(Number(wage))||Number(wage)<0){alert('درست نام اور اجرت درج کریں');return}
- const oldAttendance=db.attendance,old={...w};
- if(Number(wage)!==Number(w.wage))db.attendance=bdFreezeWorkerWages(db.attendance,w);
- w.name=name.trim();w.phone=phone;w.wage=Number(wage);
- try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){db.attendance=oldAttendance;Object.assign(w,old);alert('درستگی محفوظ نہیں ہوئی۔');return;}renderManager();
+ const raw=prompt('روزانہ اجرت (ریال)',String(w.wage));if(raw===null)return;
+ const wage=Number(raw);
+ if(!name.trim()||!raw.trim()||!Number.isFinite(wage)||wage<0){alert('درست نام اور اجرت درج کریں');return}
+ // Show the scope even when the profile rate is already corrected but old attendance is not.
+ const dialog=document.createElement('dialog');
+ dialog.dir='rtl';dialog.style.maxWidth='min(420px,92vw)';dialog.style.width='100%';
+ dialog.innerHTML='<h3>مزدوری ریٹ کی تبدیلی</h3><p>'+esc(w.name)+' — '+money(w.wage)+' ← '+money(wage)+' ریال روزانہ</p><form><label style="display:flex;align-items:center;gap:8px"><input type="radio" name="wageScope" value="all" style="width:auto;flex:none">تمام پرانی اور نئی حاضری پر نیا ریٹ لاگو کریں</label><label style="display:flex;align-items:center;gap:8px"><input type="radio" name="wageScope" value="future" style="width:auto;flex:none" checked>پرانی حاضری کا ریٹ برقرار رکھیں، صرف آئندہ درج ہونے والی حاضری پر نیا ریٹ لاگو کریں</label><p class="note">حاضری اور ادا شدہ رقم محفوظ رہے گی۔</p><div class="actions"><button type="submit">محفوظ کریں</button><button type="button" class="secondary">منسوخ</button></div></form>';
+ const form=dialog.querySelector('form'),oldWage=w.wage;
+ form.querySelector('button[type="button"]').onclick=()=>dialog.close();
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(w.wage!==oldWage){alert('مزدور کا ریٹ تبدیل ہو گیا۔ دوبارہ کھولیں۔');dialog.close();return;}
+  const scope=form.querySelector('input[name="wageScope"]:checked')?.value;
+  if(!scope)return;
+  if(bdWorkerWageSave(w,name,phone,wage,scope)){dialog.close();renderManager();}
+ };
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ document.body.append(dialog);dialog.showModal();
 }
 
 function bdProjectDateValid(date,start,today){
@@ -4413,7 +4440,7 @@ function bdMergePreview(reset=true){
    const sel=document.createElement('select');sel.dataset.date=c.date;sel.add(new Option('منتخب کریں',''));
    for(const i of c.indices){
     const a=db.attendance[i],w=db.workers.find(w=>String(w.id)===String(a.workerId)),p=db.projects.find(p=>String(p.id)===String(a.projectId??''));
-    sel.add(new Option('#'+(db.workers.indexOf(w)+1)+' '+(w?.name||'')+' — '+attendanceLabel(a.type)+' — '+(p?.site||p?.owner||(a.projectId?'پرانا پراجیکٹ '+a.projectId:'غیر منسوب'))+' — '+money(a.bdMergedWage??w?.wage)+' ریال/دن'+(a.note?' — '+a.note:''),String(i)));
+    sel.add(new Option('#'+(db.workers.indexOf(w)+1)+' '+(w?.name||'')+' — '+attendanceLabel(a.type)+' — '+(p?.site||p?.owner||(a.projectId?'پرانا پراجیکٹ '+a.projectId:'غیر منسوب'))+' — '+money(bdAttendanceRate(a,w?.wage))+' ریال/دن'+(a.note?' — '+a.note:''),String(i)));
    }
    sel.onchange=()=>bdMergePreview(false);label.append(sel);box.append(label);
   }
