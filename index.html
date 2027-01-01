@@ -2389,13 +2389,54 @@ function bizStockDetailRows(rows,projects,selectedProject,lots,renderCard){
   return '<div class="biz-stock-group"><div class="biz-stock-heading">'+title+'</div><table class="biz-stock-table"><colgroup><col style="width:34%"><col style="width:13%"><col style="width:15%"><col style="width:20%"><col style="width:18%"></colgroup><thead><tr><th>سامان</th><th>تعداد</th><th>ریٹ</th><th>رقم</th><th aria-label="عمل"></th></tr></thead><tbody>'+items+'</tbody><tfoot><tr><th colspan="3">کل سامان</th><td dir="ltr">'+fmt(total)+'</td><td></td></tr></tfoot></table></div>';
  }).join('');
 }
+// Quick vendor settlement uses the existing supplier ledger (never a new purchase or expense).
+function bdVendorKey(name){return String(name||'').trim().replace(/\s+/g,' ').toLowerCase();}
+function bdVendorBalances(data,project,cutoff){
+ const vendors=new Map();
+ for(const x of bdReportBusinessRows(data.business?.entries||[],data).filter(x=>(!project||String(x.project)===project)&&x.date<=cutoff&&bdIsVendorEntry(x,data.business?.projectToolsV1?.lots||[]))){
+  const key=bdVendorKey(x.name);if(!key)continue;
+  const v=vendors.get(key)||{name:x.name,buy:0,paid:0};const amount=Number(x.amount);
+  if(Number.isFinite(amount))v[x.kind==='purchase'?'buy':'paid']+=Math.round(amount*100);
+  vendors.set(key,v);
+ }
+ return vendors;
+}
+function bdVendorCutoff(scope,m){return scope==='all'||!m?'9999':scope==='year'?m.slice(0,4)+'-12-31':m+'-31';}
+function bdVendorPaymentOpen(button){
+ const row=button.closest('tr').nextElementSibling;if(!row||!row.classList.contains('bd-vendor-pay-row'))return;
+ const open=row.hidden;row.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open)row.querySelector('input').focus();
+}
+function bdVendorPaymentSave(form){
+ if(!form.isConnected||form.dataset.saving==='1')return;
+ const key=form.dataset.vendor,project=form.dataset.project,date=todaySaudi(),amountText=form.querySelector('input').value.trim(),amount=Number(amountText),cents=Math.round(amount*100);
+ const cutoff=bdVendorCutoff($('bizScope').value,$('bizPeriod').value);
+ if(project!==$('bizProject').value||cutoff<date){alert('موجودہ مدت اور پروجیکٹ دوبارہ منتخب کریں۔');return;}
+ const v=bdVendorBalances(db,project,date).get(key);
+ if(!/^\d+(?:\.\d{1,2})?$/.test(amountText)||!Number.isSafeInteger(cents)||cents<=0||!v||cents>v.buy-v.paid){alert('درست رقم لکھیں، موجودہ بقایا سے زیادہ نہیں۔');return;}
+ form.dataset.saving='1';const button=form.querySelector('button[type="submit"]');button.disabled=true;
+ try{
+  const b=bizData();
+  if(b.entries.some(x=>x.kind==='supplier'&&bdVendorKey(x.name)===key&&String(x.project??'')===project&&x.date===date&&Math.round(Number(x.amount)*100)===cents&&bdIncludedCost(x))&&!bdConfirmRepeated())return;
+  const row={id:id(),project,kind:'supplier',amount:cents/100,name:v.name,note:'دکاندار کی ادائیگی',date,photo:''};
+  b.entries.push(row);
+  try{persist();}catch(e){
+   // persist writes storage before refreshing the UI; only undo an unsaved record.
+   let saved=false;try{saved=JSON.parse(localStorage.getItem(STORE)||'{}').business?.entries?.some(x=>x.id===row.id)===true;}catch{}
+   if(!saved){const i=b.entries.indexOf(row);if(i>=0)b.entries.splice(i,1);alert('ادائیگی محفوظ نہیں ہوئی۔');return;}
+  }
+  bizRender();
+ }finally{if(form.isConnected){delete form.dataset.saving;button.disabled=false;}}
+}
 function bizRender(){const b=bizData(),p=$('bizProject').value,m=$('bizPeriod').value,scope=$('bizScope').value;const matches=x=>(!p||String(x.project??'')===p)&&(scope==='all'||!m||String(x.date||'').startsWith(scope==='year'?m.slice(0,4):m));
  $('bizReportProject').value=p;
  const v=bdReportPeriodTotals(db,getVehicleLogs(),p,m,scope),{rows,financialRows,receipts,workerPaid,trips,cost}=v;
- const vendors=new Map();const cutoff=scope==='all'||!m?'9999':scope==='year'?m.slice(0,4)+'-12-31':m+'-31';
-for(const x of bdReportBusinessRows(b.entries).filter(x=>(!p||String(x.project)===p)&&x.date<=cutoff&&bdIsVendorEntry(x))){const key=String(x.name||'').trim().replace(/\s+/g,' ').toLowerCase();if(!key)continue;const v=vendors.get(key)||{name:x.name,buy:0,paid:0};v[x.kind==='purchase'?'buy':'paid']+=Number(x.amount)||0;vendors.set(key,v);}
+const cutoff=bdVendorCutoff(scope,m),date=todaySaudi(),vendors=bdVendorBalances(db,p,cutoff),currentVendors=cutoff>=date?bdVendorBalances(db,p,date):new Map();
 $('bizTotals').innerHTML=`مالک سے وصولی: ${money(receipts)}<br>اضافی آمدنی: ${money(v.income)}<br>کل آمدنی: ${money(bdPTRound(receipts+v.income))}<br>سامان کی خریداری: ${money(v.material)}<br>دکاندار کو ادائیگی: ${money(v.supplier)}<br>مزدوروں کو ادائیگی: ${money(workerPaid)}<br>گاڑی: ${money(trips)}<br>دیگر خرچ / اوور ٹائم: ${money(v.other)}<br>کل درج شدہ لاگت: ${money(cost)}<br><b>درج شدہ حساب کا نتیجہ: ${money(bdPTRound(receipts+v.income-cost))} ریال</b>${!p&&v.detail.length?'<table><thead><tr><th>پروجیکٹ</th><th>سامان</th><th>گاڑی</th></tr></thead><tbody>'+v.detail.map(x=>'<tr><td>'+bizEsc(x.name)+'</td><td>'+money(x.material)+'</td><td>'+money(x.trips)+'</td></tr>').join('')+'</tbody></table>':''}<p class="note">صرف مالی بل اور براہِ راست مالی خریداری شامل ہیں؛ سامان اور باقی اسٹاک الگ ہیں۔ دکاندار کی ادائیگی دوبارہ خرچ میں شامل نہیں۔${p&&v.unassignedPaid?' اس مدت میں '+money(v.unassignedPaid)+' ریال مزدوروں کی غیر منسوب ادائیگیاں ہیں، پروجیکٹ کے خرچ میں نہیں جوڑی گئیں۔':''} پرانی بے تاریخ وصولی صرف تمام ریکارڈ میں شامل ہے۔</p>`;
- $('bizVendors').innerHTML='<h3>دکاندار کا مجموعی بقایا (منتخب مدت کے آخر تک)</h3><table><thead><tr><th>دکاندار</th><th>خریداری</th><th>ادائیگی</th><th>بقایا / پیشگی</th></tr></thead><tbody>'+[...vendors.values()].map(v=>`<tr><td>${bizEsc(v.name)}</td><td>${money(v.buy)}</td><td>${money(v.paid)}</td><td>${money(Math.abs(v.buy-v.paid))} ${v.buy<v.paid?'پیشگی':'بقایا'}</td></tr>`).join('')+'</tbody></table>';
+ $('bizVendors').innerHTML='<h3>دکاندار کا مجموعی بقایا (منتخب مدت کے آخر تک)</h3><table><thead><tr><th>دکاندار</th><th>خریداری</th><th>ادائیگی</th><th>بقایا / پیشگی</th></tr></thead><tbody>'+[...vendors.entries()].map(([key,v])=>{
+  const current=currentVendors.get(key),due=current?Math.max(0,current.buy-current.paid):0,canPay=v.buy>v.paid&&due>0;
+  return `<tr><td>${bizEsc(v.name)}</td><td>${money(v.buy/100)}</td><td>${money(v.paid/100)}</td><td>${money(Math.abs(v.buy-v.paid)/100)} ${v.buy<v.paid?'پیشگی':'بقایا'}${canPay?'<button type="button" class="secondary bd-vendor-pay-toggle" aria-expanded="false" onclick="bdVendorPaymentOpen(this)" style="display:block;font-size:12px;min-height:30px;padding:4px 6px;margin-top:4px;white-space:nowrap">+ ادائیگی</button>':''}</td></tr>`+
+   (canPay?`<tr class="bd-vendor-pay-row" hidden><td colspan="4"><form data-vendor="${bizEsc(key)}" data-project="${bizEsc(p)}" onsubmit="event.preventDefault();bdVendorPaymentSave(this)" style="display:flex;align-items:center;gap:6px"><input type="number" inputmode="decimal" min="0.01" max="${due/100}" step="0.01" required aria-label="رقم (ریال)" placeholder="رقم (ریال)" style="min-width:0;flex:1"><button type="submit" style="white-space:nowrap">محفوظ کریں</button></form></td></tr>`:'');
+ }).join('')+'</tbody></table>'+(cutoff<date?'<p class="note">نئی ادائیگی کے لیے موجودہ مدت یا تمام ریکارڈ منتخب کریں۔</p>':'');
 const labels={income:'آمدنی',expense:'خرچ',purchase:'خریداری',supplier:'دکاندار ادائیگی',overtime:'اوور ٹائم',progress:'پیش رفت'};$('bizRows').innerHTML=bizStockDetailRows(rows,db.projects||[],p,bdPTData().lots||[],x=>`<div class="card" data-gs-entry="${bizEsc(x.id)}">${bizEsc(x.date)} — ${labels[x.kind]} — ${money(x.amount)} ریال${!bdIncludedCost(x)?' (خرچ سے الگ)':!financialRows.includes(x)?' (رپورٹ میں شامل نہیں — سامان کی تفصیل)':''}<br>${bizEsc(x.name)} ${bizEsc(x.note)}${x.item?`<br>${bizEsc(x.item)} — ${money(x.qty)} × ${money(x.rate)}`:''}${x.photo&&/^data:image\/jpeg;base64,/.test(x.photo)?`<br><img style="max-width:100%;max-height:160px" src="${x.photo}">`:''}<br><button class="secondary" onclick="bizDelete('entries','${x.id}')">حذف</button></div>`);$('bizQuotes').innerHTML=b.quotes.filter(matches).map(q=>`<div class="card" data-gs-entry="${bizEsc(q.id)}">${bizEsc(q.number)} — ${bizEsc(q.date)}<br>ڈسکاؤنٹ: ${money(q.discount)} | ٹیکس: ${money(q.tax)}<br>کل: ${money(q.total)} ریال${q.rooms?.length?`<div style="white-space:pre-line">${bizEsc(ceilingRoomSummaryText(q.rooms).trim())}</div>`:''}<br><button onclick="bizCopy('${q.id}')">کاپی</button> ${q.type!=='wall'?`<button onclick="bizArabicCopy('${q.id}')">عربی</button>`:''} <button class="secondary" onclick="bizDelete('quotes','${q.id}')">حذف</button></div>`).join('');}
 function bizQuote(){calc();const type=$('bizQuoteType').value,q=window.quoteParts[type],base=q.total-q.tax,discount=Number($('bizDiscount').value)||0;if(discount<0||discount>base){alert('ڈسکاؤنٹ درست درج کریں');return;}const tax=(base-discount)*(base?q.tax/base:0),b=bizData(),date=todaySaudi();b.seq=(b.seq||0)+1;b.quotes.push({id:id(),number:'BD-'+date.replaceAll('-','')+'-'+b.seq,date,project:$('bizProject').value,type,discount,tax,total:base-discount+tax,base,...(q.rooms?.length?{rooms:q.rooms,roomPrices:q.roomPrices}: {})});persist();bizRender();}
 function bizArabicCopy(uid){const q=bizData().quotes.find(x=>x.id===uid);if(q)fallbackCopy('براق ديكوراشن\nعرض سعر '+q.number+'\nالتاريخ: '+q.date+'\n'+ceilingRoomArabicText(q.rooms)+ceilingRoomPriceText(q.roomPrices)+'المبلغ قبل الخصم: '+money(q.base)+' ريال\nالخصم: '+money(q.discount)+' ريال\nضريبة القيمة المضافة: '+money(q.tax)+' ريال\nالإجمالي: '+money(q.total)+' ريال');}
