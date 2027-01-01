@@ -6729,7 +6729,7 @@ $('bdOwnerTransferDialog').addEventListener('cancel',e=>{if(bdOTBusy)e.preventDe
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>مزدور — بینک ٹرانسفر</h2><button type="button" class="secondary" onclick="bdWTClose()">بند کریں</button></div>
 <label>مزدور منتخب کریں<select id="bdWTWorker" onchange="bdWTRows()"></select></label><p id="bdWTBalance" class="note"></p>
 <form onsubmit="event.preventDefault();bdWTSave(false)" oninput="bdWTClearPrompt()"><p id="bdWTMode" style="font-weight:bold">نئی بینک ادائیگی</p>
-<div class="grid"><label>ادائیگی کی تاریخ<input id="bdWTDate" type="date" required></label><label>اجرت کا مہینہ<input id="bdWTMonth" type="month" required onchange="bdWTRows()"></label><label>رقم (ریال)<input id="bdWTAmount" type="number" min=".01" step=".01" inputmode="decimal" required></label></div><input type="hidden" id="bdWTBank"><input type="hidden" id="bdWTSender"><input type="hidden" id="bdWTReceiver"><input type="hidden" id="bdWTRef"><label>ادائیگی کا نوٹ<input id="bdWTNote" placeholder="اختیاری"></label><label>بینک رسید (اختیاری)<input id="bdWTFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"></label><p class="note">تصویر یا PDF (400 KB تک) منتخب کریں۔ رقم سعودی ریال میں خود درج کریں۔</p>
+<div class="grid"><label>ادائیگی کی تاریخ<input id="bdWTDate" type="date" required></label><label>اجرت کا مہینہ<input id="bdWTMonth" type="month" required onchange="bdWTRows()"></label><label><span id="bdWTAmountLabel">ادائیگی کی رقم (ریال)</span><input id="bdWTAmount" type="number" min=".01" step=".01" inputmode="decimal" required></label></div><input type="hidden" id="bdWTBank"><input type="hidden" id="bdWTSender"><input type="hidden" id="bdWTReceiver"><input type="hidden" id="bdWTRef"><label>ادائیگی کا نوٹ<input id="bdWTNote" placeholder="اختیاری"></label><label>بینک رسید (اختیاری)<input id="bdWTFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"></label><p class="note">تصویر یا 400 KB تک PDF منتخب کریں۔ پرانی ادائیگی کی رقم دوبارہ درج نہیں ہوگی۔</p>
 <p id="bdWTStatus" class="note" role="status" aria-live="polite"></p><div id="bdWTPrompt" hidden><p id="bdWTPromptText" class="note"></p><div class="actions"><button id="bdWTConfirm" type="button" onclick="bdWTConfirmAttach()">صرف منتخب ادائیگی پر رسید لگائیں</button><button type="button" class="secondary" onclick="bdWTClearPrompt()">منسوخ</button></div></div><div class="actions"><button id="bdWTSave" type="button" onclick="bdWTSave(false)">ادائیگی محفوظ کریں</button><button id="bdWTSend" type="button" onclick="bdWTSave(true)">محفوظ + واٹس ایپ رسید</button><button id="bdWTCancel" type="button" class="secondary" onclick="bdWTReset()" hidden>نئی ادائیگی</button></div></form>
 <h3>مزدور کی پرانی ادائیگیاں (تمام مہینے)</h3><div id="bdWTRows"></div><p class="note">پہلے محفوظ شدہ ادائیگی پر رسید منسلک کریں؛ رقم دوبارہ نہیں کٹے گی۔</p></dialog>
 <script>
@@ -6742,17 +6742,30 @@ function bdWTConfirmAttach(){
 }
 function bdWTPromptAttach(w,target,send,file,entered,formDate,formMonth,formNote){
  bdWTPending={w,target,send,file,entered,formDate,formMonth,formNote};
- $('bdWTPromptText').textContent=w.name+' — '+money(target.payment)+' ریال، تاریخ '+target.date+'، مہینہ '+paymentMonth(target)+'۔ صرف رسید منسلک ہوگی، رقم دوبارہ نہیں کٹے گی۔';
+ $('bdWTPromptText').textContent=w.name+' — '+money(target.payment)+' ریال، تاریخ '+target.date+'، مہینہ '+bdWTAccountMonth(target)+'۔ صرف رسید منسلک ہوگی، رقم دوبارہ نہیں کٹے گی۔';
  $('bdWTPrompt').hidden=false;
  $('bdWTStatus').textContent='نیچے درج پرانی ادائیگی کی تصدیق کریں۔';
 }
 function bdWTReceiptCopies(rows,r){return rows.filter(x=>x===r||(r.id!=null&&r.id!==''&&x.id===r.id&&bdCostDistinct([r,x]).length===1));}
+function bdWTWaitForFile(promise,ms=20000){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('رسید پڑھنے میں زیادہ وقت لگا؛ دوبارہ کوشش کریں یا چھوٹی فائل منتخب کریں۔')),ms);})]).finally(()=>clearTimeout(timer));
+}
+async function bdWTSameFile(a,b){
+ if(a===b)return true;
+ if(!a||!b||a.name!==b.name||a.size!==b.size||a.type!==b.type)return false;
+ // A FileList may provide new wrappers for the same selected file. Never trust metadata alone.
+ const [left,right]=await bdWTWaitForFile(Promise.all([a.arrayBuffer(),b.arrayBuffer()]));
+ const x=new Uint8Array(left),y=new Uint8Array(right);
+ return x.length===y.length&&x.every((v,i)=>v===y[i]);
+}
 async function bdWTReadFile(file){
  if((!file.type||file.type==='application/octet-stream')&&/\.(pdf|png|jpe?g|webp)$/i.test(file.name||'')){
   const ext=file.name.split('.').pop().toLowerCase(),type=({pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'})[ext];
   file=new File([file],file.name,{type});
  }
- return bdOTReadFile(file);
+ try{return await bdWTWaitForFile(bdOTReadFile(file));}
+ catch(e){throw Error(e?.message||'رسید کی فائل نہیں کھل سکی؛ درست تصویر یا PDF دوبارہ منتخب کریں۔');}
 }
 function bdWTPayments(wid){return (db.attendance||[]).filter(r=>String(r.workerId)===String(wid)&&Number(r.payment)>0);}
 function bdWTCommit(data,row,existing,save){
@@ -6770,12 +6783,22 @@ function bdWTDuplicate(data,row,existing){const records=data.attendance||[],copi
 function bdWTWorker(){return db.workers.find(w=>String(w.id)===$('bdWTWorker').value);}
 function bdWorkerTransferOpen(wid,month){if(bdWTBusy)return;bdWTLastSaved=null;bdWTFromPay=wid==null;const d=$('bdWorkerTransferDialog'),sel=$('bdWTWorker');sel.replaceChildren(new Option('مزدور منتخب کریں',''));for(const w of db.workers)sel.add(new Option(w.name,String(w.id)));sel.value=String(wid??$('payWorker').value??'');bdWTReset(month||(bdWTFromPay?$('payMonth').value:todaySaudi().slice(0,7)));if(bdWTFromPay){$('bdWTAmount').value=Number($('payAmount').value)>0?$('payAmount').value:'';$('bdWTDate').value=$('payDate').value||todaySaudi();$('bdWTNote').value=$('payNote').value||'';}if(!d.open)d.showModal();d.scrollTop=0;}
 function bdWTClose(){if(!bdWTBusy)$('bdWorkerTransferDialog').close();}
-function bdWTReset(month){if(bdWTBusy)return;bdWTClearPrompt();bdWTExisting=null;for(const key of ['Worker','Amount','Date','Month','Note'])$('bdWT'+key).disabled=false;$('bdWTMode').textContent='نئی بینک ادائیگی';$('bdWTAmount').value='';$('bdWTDate').value=todaySaudi();$('bdWTMonth').value=month||$('bdWTMonth').value||todaySaudi().slice(0,7);for(const key of ['Bank','Sender','Receiver','Ref','Note','File'])$('bdWT'+key).value='';$('bdWTStatus').textContent='';$('bdWTSave').textContent='ادائیگی محفوظ کریں';$('bdWTSend').hidden=false;$('bdWTCancel').hidden=true;bdWTRows();}
-function bdWTAttach(r){if(bdWTBusy)return;if(!bdWTPayments($('bdWTWorker').value).includes(r))return;bdWTClearPrompt();bdWTLastSaved=null;bdWTExisting=r;for(const key of ['Worker','Amount','Date','Month','Note'])$('bdWT'+key).disabled=true;$('bdWTAmount').value=r.payment;$('bdWTDate').value=r.date||'';$('bdWTMonth').value=paymentMonth(r);$('bdWTNote').value=r.note||'';$('bdWTBank').value=r.bank||'';$('bdWTSender').value=r.transferSender||'';$('bdWTReceiver').value=r.transferReceiver||'';$('bdWTRef').value=r.transferRef||'';$('bdWTFile').value='';$('bdWTMode').textContent='پرانی ادائیگی — صرف رسید منسلک کریں';$('bdWTStatus').textContent='مزدور کی ادا شدہ یا بقایا اجرت نہیں بدلے گی۔';$('bdWTSave').textContent='رسید منسلک کریں';$('bdWTSend').hidden=false;$('bdWTCancel').hidden=false;$('bdWorkerTransferDialog').scrollTop=0;}
-function bdWTRows(){const out=$('bdWTRows'),w=bdWTWorker();out.replaceChildren();$('bdWTBalance').textContent='';if(!w){out.textContent='پہلے مزدور منتخب کریں۔';return;}const m=$('bdWTMonth').value;if(m){const t=workerTotals(w,m);$('bdWTBalance').textContent='ادا شدہ: '+money(t.paid)+' ریال | '+(t.balance<0?'ایڈوانس: ':'بقایا: ')+money(Math.abs(t.balance))+' ریال';}
- const rows=bdCostDistinct(bdWTPayments(w.id)).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!rows.length){out.textContent='کوئی ادائیگی درج نہیں۔';return;}for(const r of rows){const line=document.createElement('div');line.className='bd-ledger-row';const heading=bdLedgerRowHeading(line,r.date,r.payment,paymentMonth(r)+(r.method==='bank'?' | بینک':''));if(r.bank||r.transferRef||r.transferSender||r.transferReceiver){const p=document.createElement('p');p.className='note';p.textContent=[r.bank,r.transferSender?'بھیجنے والا: '+r.transferSender:'',r.transferReceiver?'وصول کنندہ: '+r.transferReceiver:'',r.transferRef?'ریفرنس: '+r.transferRef:''].filter(Boolean).join(' | ');line.append(p);}const a=document.createElement('div');a.className='actions';if(bdOTFileValid(r.transferFile))bdLedgerButton(a,'رسید دیکھیں','bd-ledger-small','eye',()=>bdOTView(r.transferFile),'رسید دیکھیں');bdLedgerRowActions('worker',w,r,a);heading.append(a);out.append(line);}
+function bdWTReset(month){if(bdWTBusy)return;bdWTClearPrompt();bdWTExisting=null;$('bdWTAmountLabel').textContent='ادائیگی کی رقم (ریال)';for(const key of ['Worker','Amount','Date','Month','Note'])$('bdWT'+key).disabled=false;$('bdWTMode').textContent='نئی بینک ادائیگی';$('bdWTAmount').value='';$('bdWTDate').value=todaySaudi();$('bdWTMonth').value=month||$('bdWTMonth').value||todaySaudi().slice(0,7);for(const key of ['Bank','Sender','Receiver','Ref','Note','File'])$('bdWT'+key).value='';$('bdWTStatus').textContent='';$('bdWTSave').textContent='ادائیگی محفوظ کریں';$('bdWTSend').hidden=false;$('bdWTCancel').hidden=true;bdWTRows();}
+function bdWTAttach(r){if(bdWTBusy)return;if(!bdWTPayments($('bdWTWorker').value).includes(r))return;bdWTClearPrompt();bdWTLastSaved=null;bdWTExisting=r;$('bdWTAmountLabel').textContent='پہلے ادا شدہ رقم (ریال)';for(const key of ['Worker','Amount','Date','Month','Note'])$('bdWT'+key).disabled=true;$('bdWTAmount').value=r.payment;$('bdWTDate').value=r.date||'';$('bdWTMonth').value=bdWTAccountMonth(r);$('bdWTNote').value=r.note||'';$('bdWTBank').value=r.bank||'';$('bdWTSender').value=r.transferSender||'';$('bdWTReceiver').value=r.transferReceiver||'';$('bdWTRef').value=r.transferRef||'';$('bdWTFile').value='';$('bdWTMode').textContent='پرانی ادائیگی — صرف رسید منسلک کریں';$('bdWTStatus').textContent='مزدور کی ادا شدہ یا بقایا اجرت نہیں بدلے گی۔';$('bdWTSave').textContent='رسید منسلک کریں';$('bdWTSend').hidden=false;$('bdWTCancel').hidden=false;bdWTBalanceRefresh();$('bdWorkerTransferDialog').scrollTop=0;}
+// Use the same month as the existing worker accounting, including legacy mixed rows.
+function bdWTAccountMonth(r){return r.kind==='payment'?paymentMonth(r):bdAttendanceMonth(r);}
+function bdWTBalanceRefresh(){
+ const w=bdWTWorker(),m=$('bdWTMonth').value,box=$('bdWTBalance');
+ box.textContent='';if(!w||!m)return;
+ const t=workerTotals(w,m);
+ box.textContent='ادا شدہ: '+money(t.paid)+' ریال | '+(t.balance<0?'ایڈوانس: ':'بقایا: ')+money(Math.abs(t.balance))+' ریال';
 }
-function bdWTMessage(w,row){const payMonth=paymentMonth(row),date=row.date,amount=row.payment,note=row.note;
+function bdWTRows(){
+ const out=$('bdWTRows'),w=bdWTWorker();out.replaceChildren();bdWTBalanceRefresh();
+ if(!w){out.textContent='پہلے مزدور منتخب کریں۔';return;}
+ const rows=bdCostDistinct(bdWTPayments(w.id)).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!rows.length){out.textContent='کوئی ادائیگی درج نہیں۔';return;}for(const r of rows){const line=document.createElement('div');line.className='bd-ledger-row';const heading=bdLedgerRowHeading(line,r.date,r.payment,bdWTAccountMonth(r)+(r.method==='bank'?' | بینک':''));if(r.bank||r.transferRef||r.transferSender||r.transferReceiver){const p=document.createElement('p');p.className='note';p.textContent=[r.bank,r.transferSender?'بھیجنے والا: '+r.transferSender:'',r.transferReceiver?'وصول کنندہ: '+r.transferReceiver:'',r.transferRef?'ریفرنس: '+r.transferRef:''].filter(Boolean).join(' | ');line.append(p);}const a=document.createElement('div');a.className='actions';if(bdOTFileValid(r.transferFile))bdLedgerButton(a,'رسید دیکھیں','bd-ledger-small','eye',()=>bdOTView(r.transferFile),'رسید دیکھیں');bdLedgerRowActions('worker',w,r,a);heading.append(a);out.append(line);}
+}
+function bdWTMessage(w,row){const payMonth=bdWTAccountMonth(row),date=row.date,amount=row.payment,note=row.note;
  const t=workerTotals(w,payMonth),stamp=saudiStamp();
  const overpaid=Math.max(0,t.paid-t.earned);
  const balanceLine=`• بقایا رقم: ${money(Math.max(0,t.balance))} ریال`+(overpaid>0?`\nاضافی وصول شدہ رقم: ${money(overpaid)} ریال۔ یہ رقم اگلے حساب میں آپ کی اجرت سے منہا کی جائے گی۔`:t.balance>0?'':'\nاس مہینے کا حساب برابر ہوگیا، کوئی بقایا نہیں ہے۔');
@@ -6800,38 +6823,57 @@ async function bdWTSave(send,confirmed=null){
  const entered=$('bdWTAmount').value,formDate=$('bdWTDate').value,formMonth=$('bdWTMonth').value,formNote=$('bdWTNote').value.trim(),file=$('bdWTFile').files[0];
  const bank=$('bdWTBank').value.trim(),transferSender=$('bdWTSender').value.trim(),transferReceiver=$('bdWTReceiver').value.trim(),transferRef=$('bdWTRef').value.trim();
  // Retry WhatsApp for the exact saved row without creating another payment.
- if(!existing&&!file&&!entered&&send&&bdWTLastSaved&&String(bdWTLastSaved.workerId)===String(w.id)&&paymentMonth(bdWTLastSaved)===formMonth&&db.attendance.includes(bdWTLastSaved)){bdWTReportShare(w,bdWTLastSaved);return;}
+ if(!existing&&!file&&!entered&&send&&bdWTLastSaved&&String(bdWTLastSaved.workerId)===String(w.id)&&bdWTAccountMonth(bdWTLastSaved)===formMonth&&db.attendance.includes(bdWTLastSaved)){bdWTReportShare(w,bdWTLastSaved);return;}
+ if(confirmed&&!file){bdWTError('رسید ہٹ گئی ہے؛ پہلے سے محفوظ ادائیگی دوبارہ منتخب کریں۔');return;}
  if(!existing&&file){
   const payments=bdCostDistinct(bdWTPayments(w.id));
-  const matches=!entered.trim()?payments.filter(r=>!r.transferFile):payments.filter(r=>r.date===formDate&&paymentMonth(r)===formMonth&&Number(r.payment)===Number(entered));
+  const matches=!entered.trim()?payments.filter(r=>!r.transferFile):payments.filter(r=>r.date===formDate&&bdWTAccountMonth(r)===formMonth&&Number(r.payment)===Number(entered));
   if(matches.length){
    if(matches.length!==1||matches[0].transferFile){bdWTError('پرانی ادائیگی کی فہرست میں متعلقہ رسید لگائیں یا تبدیل کریں کا نشان دبائیں؛ نئی رقم درج نہیں ہوئی۔');return;}
    const target=matches[0];
    if(!confirmed){bdWTPromptAttach(w,target,send,file,entered,formDate,formMonth,formNote);return;}
-   if(confirmed.w!==w||confirmed.target!==target||confirmed.file!==file||confirmed.entered!==entered||confirmed.formDate!==formDate||confirmed.formMonth!==formMonth||confirmed.formNote!==formNote){bdWTError('اندراج تبدیل ہوا؛ دوبارہ تصدیق کریں۔');return;}
+   if(confirmed.w!==w||confirmed.target!==target||confirmed.entered!==entered||confirmed.formDate!==formDate||confirmed.formMonth!==formMonth||confirmed.formNote!==formNote){bdWTError('اندراج تبدیل ہوا؛ دوبارہ تصدیق کریں۔');return;}
    existing=target;
   }else if(confirmed||!entered.trim()){bdWTError('پہلے سے محفوظ ادائیگی منتخب کریں یا نئی ادائیگی کی رقم درج کریں۔');return;}
  }
- const date=existing?existing.date:formDate,payMonth=existing?paymentMonth(existing):formMonth,amount=existing?Number(existing.payment):Number(entered),note=existing?existing.note||'':formNote;
- if(!Number.isFinite(amount)||amount<=0||(!existing&&(!bdOTDateValid(date)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(payMonth)||Math.abs(amount*100-Math.round(amount*100))>1e-5))){bdWTError('درست رقم، تاریخ اور اجرت کا مہینہ درج کریں۔');return;}if(existing&&!file){bdWTError('رسید کی تصویر یا PDF منتخب کریں۔');return;}
- bdWTClearPrompt();bdWTBusy=true;for(const key of ['Save','Send','Cancel'])$('bdWT'+key).disabled=true;const snapshot=existing?{workerId:existing.workerId,date:existing.date,payment:existing.payment,payMonth:existing.payMonth}:null;
+ const date=existing?existing.date:formDate,payMonth=existing?bdWTAccountMonth(existing):formMonth,amount=existing?Number(existing.payment):Number(entered),note=existing?existing.note||'':formNote;
+ if(!Number.isFinite(amount)||amount<=0||(!existing&&(!bdOTDateValid(date)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(payMonth)||Math.abs(amount*100-Math.round(amount*100))>1e-5))){bdWTError('درست رقم، تاریخ اور اجرت کا مہینہ درج کریں۔');return;}if(existing&&!file){
+  if(bdOTFileValid(existing.transferFile)&&db.attendance.includes(existing)){
+   $('bdWTStatus').textContent='رسید پہلے سے محفوظ ہے؛ رقم دوبارہ درج نہیں ہوئی۔';
+   if(send)bdWTReportShare(w,existing);
+   return;
+  }
+  bdWTError('رسید کی تصویر یا PDF منتخب کریں۔');return;
+ }
+ bdWTClearPrompt();bdWTBusy=true;
+ const controls=['Worker','Amount','Date','Month','Note','File','Save','Send','Cancel'].map(key=>$('bdWT'+key)),disabled=controls.map(e=>e.disabled);
+ controls.forEach(e=>e.disabled=true);
+ $('bdWTStatus').textContent=file?'رسید کی فائل پڑھی جا رہی ہے؛ براہِ کرم انتظار کریں۔':'ادائیگی محفوظ کی جا رہی ہے۔';
+ const snapshot=existing?{workerId:existing.workerId,date:existing.date,payment:existing.payment,payMonth:existing.payMonth}:null;
  let row;
  try{
+  if(confirmed&&!(await bdWTSameFile(confirmed.file,file)))throw Error('رسید تبدیل ہوئی؛ دوبارہ تصدیق کریں۔');
   const proof=file?await bdWTReadFile(file):existing?.transferFile||null;
+  if(!(await bdWTSameFile(file,$('bdWTFile').files[0])))throw Error('رسید تبدیل ہوئی؛ دوبارہ محفوظ کریں۔');
   if(w!==bdWTWorker()||!db.workers.includes(w)||bdWTExisting!==selected||(existing&&(!db.attendance.includes(existing)||Object.keys(snapshot).some(k=>snapshot[k]!==existing[k]))))throw Error('مزدور یا ادائیگی تبدیل ہوئی؛ دوبارہ کھولیں۔');
-  if($('bdWTDate').value!==formDate||$('bdWTMonth').value!==formMonth||$('bdWTAmount').value!==entered||$('bdWTNote').value.trim()!==formNote||$('bdWTFile').files[0]!==file)throw Error('اندراج تبدیل ہوا؛ دوبارہ محفوظ کریں۔');
-  row={id:id(),workerId:w.id,date,payMonth,paymentTime:saudiStamp().time,type:0,payment:bdFinalRound(amount),note,kind:'payment',method:'bank',bank:existing?.bank??bank,transferRef:existing?.transferRef??transferRef,transferSender:existing?.transferSender??transferSender,transferReceiver:existing?.transferReceiver??transferReceiver,...(proof?{transferFile:proof}:{})};
-  if(bdWTDuplicate(db,row,existing))throw Error('یہ ٹرانسفر ریفرنس یا رسید پہلے ہی درج ہے۔');
-  if(!existing&&bdSimilarPayment(w.id,date,payMonth,row.payment)&&!bdConfirmRepeated())return;
+  if($('bdWTDate').value!==formDate||$('bdWTMonth').value!==formMonth||$('bdWTAmount').value!==entered||$('bdWTNote').value.trim()!==formNote)throw Error('اندراج تبدیل ہوا؛ دوبارہ محفوظ کریں۔');
+  row=existing?{...existing,transferFile:proof}:{id:id(),workerId:w.id,date,payMonth,paymentTime:saudiStamp().time,type:0,payment:bdFinalRound(amount),note,kind:'payment',method:'bank',bank:existing?.bank??bank,transferRef:existing?.transferRef??transferRef,transferSender:existing?.transferSender??transferSender,transferReceiver:existing?.transferReceiver??transferReceiver,...(proof?{transferFile:proof}:{})};
+  if(bdWTDuplicate(db,existing?{transferFile:proof}:row,existing))throw Error('یہ ٹرانسفر ریفرنس یا رسید پہلے ہی درج ہے۔');
+  if(!existing&&bdSimilarPayment(w.id,date,payMonth,row.payment)&&!bdConfirmRepeated()){$('bdWTStatus').textContent='ادائیگی منسوخ ہوگئی؛ کوئی رقم درج نہیں ہوئی۔';return;}
   row=bdWTCommit(db,row,existing,()=>localStorage.setItem(STORE,JSON.stringify(db)));
  }catch(e){$('bdWTStatus').textContent=e.message||'محفوظ نہیں ہوا۔';alert($('bdWTStatus').textContent);return;}
- finally{bdWTBusy=false;for(const key of ['Save','Send','Cancel'])$('bdWT'+key).disabled=false;}
+ finally{bdWTBusy=false;controls.forEach((e,i)=>e.disabled=disabled[i]);}
  // Persistence succeeded; a later UI or sharing failure must not be reported as a failed payment.
  bdWTLastSaved=row;
- try{window.bdReceiptSaved?.(file);}catch(e){console.warn('Worker receipt inbox cleanup failed',e);}
+ try{
+  if(window.bdWorkerReceiptSaved)void Promise.resolve(window.bdWorkerReceiptSaved(file)).catch(e=>console.warn('Worker receipt inbox cleanup failed',e));
+  else window.bdReceiptSaved?.(file);
+ }catch(e){console.warn('Worker receipt inbox cleanup failed',e);}
  try{
   if(!existing&&bdWTFromPay&&String($('payWorker').value)===String(w.id)&&Number($('payAmount').value)===row.payment&&$('payDate').value===date&&$('payMonth').value===payMonth){$('payAmount').value=0;$('payNote').value='';}
-  bdWTReset(payMonth);
+  // Keep the old payment selected after attaching; WhatsApp retry uses the saved row, not a new transaction.
+  if(existing){bdWTAttach(row);bdWTRows();}else bdWTReset(payMonth);
+  bdWTLastSaved=row;
  }catch(e){console.warn('Worker transfer form refresh failed',e);}
  try{renderManager();if(window.bdMenuHubMode==='worker'&&String(window.bdMenuWorkerId)===String(w.id))bdMenuWorkerDraw(w);}catch(e){console.warn('Worker transfer view refresh failed',e);}
  $('bdWTStatus').textContent=existing?'رسید منسلک ہوگئی؛ رقم نہیں بدلی۔':'بینک ادائیگی محفوظ ہوگئی۔';

@@ -225,6 +225,15 @@
     const url=new URL(location.href);if(url.searchParams.get('sharedReceipt')===inbox){url.searchParams.delete('sharedReceipt');history.replaceState(null,'',url);}
   }
   window.bdReceiptSaved=f=>{const inbox=f&&(pendingFiles.get(f)||(pendingAttachment?.input.files[0]===f&&pendingAttachment.file===f?pendingAttachment.key:''));if(inbox){pendingAttachment=null;void clearInbox(inbox);}};
+  // Worker-only cleanup: after a verified save, a fresh Android File wrapper may have
+  // the same exact bytes as the staged receipt. Never remove a different inbox item.
+  window.bdWorkerReceiptSaved=async f=>{
+    const pending=pendingAttachment;
+    if(!f||!pending||pending.input!==el('bdWTFile'))return;
+    if(pendingFiles.get(f)!==pending.key&&!(await bdWTSameFile(pending.file,f)))return;
+    if(pendingAttachment!==pending)return;
+    pendingAttachment=null;await clearInbox(pending.key);
+  };
   el('bdSRPreview').onclick=()=>{if(file)window.bdReceiptPreview.open(file);};
   el('bdSRKind').onchange=selectRows;el('bdSRTarget').onchange=records;el('bdSRContinue').onclick=continueToForm;
   el('bdSRDiscard').onclick=()=>{if(!confirm('صرف غیر محفوظ شیئر شدہ رسید ہٹائیں؟'))return;void clearInbox(key);file=null;key='';dialog.close();};
