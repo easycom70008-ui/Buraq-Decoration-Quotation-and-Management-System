@@ -85,20 +85,25 @@ async function worker(amount,name){$('bdWTAmount').value=String(amount);file('bd
  // Worker WhatsApp regression: real save/share handlers, isolated storage and synthetic receipt.
  db.attendance=[];context.bdWorkerTransferOpen('w','2026-12');
  vm.runInContext(['bdSimilarPayment','bdConfirmRepeated','respectfulName','wageMonthName'].map(extract).join('\n'),context);
- const calls=[];context.openWhatsApp=(phone,msg)=>calls.push({phone,msg});
+ const calls=[];context.openWhatsApp=(phone,msg,sameTab)=>calls.push({phone,msg,sameTab});
  context.navigator={userActivation:{isActive:false}};db.workers[0].phone='0500000000';
  $('bdWTAmount').value='500';file('bdWT','share-500');
  const saving=context.bdWTSave(true);const doubleClick=context.bdWTSave(true);await Promise.all([saving,doubleClick]);
  assert.equal(db.attendance.length,1);assert.equal(context.workerTotals(w,'2026-12').paid,500);
- assert.ok(db.attendance[0].transferFile);assert.equal(calls.length,0);assert.equal($('bdWTShareAgain').hidden,false);
+ assert.ok(db.attendance[0].transferFile);assert.equal(calls.length,1);assert.equal(calls[0].sameTab,true);assert.equal($('bdWTShareAgain').hidden,false);
  const persisted=stores.get('test');context.navigator.userActivation.isActive=true;
- context.bdWTShareSaved();context.bdWTShareSaved();assert.equal(calls.length,2);
+ context.bdWTShareSaved();context.bdWTShareSaved();assert.equal(calls.length,3);
  assert.match(calls[0].msg,/500 ریال/);assert.match(calls[0].msg,/2026/);assert.equal(stores.get('test'),persisted);
  assert.equal(db.attendance.length,1);
  // Retry from old payment row cannot write or add another payment.
- const rowShare=buttons.findLast(b=>b.title==='محفوظ شدہ ادائیگی واٹس ایپ کریں — دوبارہ رقم درج نہیں ہوگی');assert.ok(rowShare);rowShare.onclick();assert.equal(calls.length,3);assert.equal(stores.get('test'),persisted);
+ const rowShare=buttons.findLast(b=>b.title==='محفوظ شدہ ادائیگی واٹس ایپ کریں — دوبارہ رقم درج نہیں ہوگی');assert.ok(rowShare);rowShare.onclick();assert.equal(calls.length,4);assert.equal(stores.get('test'),persisted);
  // Same date, worker, month and amount via save+share cannot create another payment, even without the photo.
- $('bdWTAmount').value='500';file('bdWT',null);await context.bdWTSave(true);assert.equal(db.attendance.length,1);assert.match($('bdWTStatus').textContent,/پہلے درج/);
+ $('bdWTAmount').value='500';file('bdWT',null);await context.bdWTSave(true);assert.equal(db.attendance.length,1);assert.equal(calls.length,5);assert.equal(stores.get('test'),persisted);
+ // Save again with identical fields cannot duplicate unless explicitly confirmed.
+ approve=false;$('bdWTAmount').value='500';file('bdWT',null);await context.bdWTSave(false);approve=true;
+ assert.equal(db.attendance.length,1);assert.equal(stores.get('test'),persisted);
+ // A different attachment must not silently share the wrong receipt or create another payment.
+ $('bdWTAmount').value='500';file('bdWT','different-proof');await context.bdWTSave(true);assert.equal(db.attendance.length,1);assert.equal(calls.length,5);assert.match($('bdWTStatus').textContent,/پہلے درج/);file('bdWT',null);
  // A real second distinct payment can be saved without photo, even when sharing fails.
  $('bdWTAmount').value='25';context.openWhatsApp=()=>{throw Error('popup blocked');};await context.bdWTSave(true);
  assert.equal(db.attendance.length,2);assert.equal(context.workerTotals(w,'2026-12').paid,525);assert.match($('bdWTStatus').textContent,/ادائیگی محفوظ ہے/);
@@ -110,6 +115,15 @@ async function worker(amount,name){$('bdWTAmount').value=String(amount);file('bd
  // A failed storage write cannot start WhatsApp.
  const beforeFailure=calls.length,previous=stores.get('test');$('bdWTAmount').value='10';file('bdWT',null);failSave=true;await context.bdWTSave(true);failSave=false;
  assert.equal(db.attendance.length,2);assert.equal(calls.length,beforeFailure);assert.equal(stores.get('test'),previous);
- console.log('PASS: save + WhatsApp, expired activation, share retry, previous row share, simultaneous double click, same-amount rejection, popup failure, attachment-only share and failed storage.');
+ // Plain save followed by the main WhatsApp button reuses the saved row.
+ $('bdWTAmount').value='35';file('bdWT',null);await context.bdWTSave(false);
+ const afterPlain=stores.get('test'),plainCount=calls.length;assert.equal(db.attendance.length,3);assert.equal($('bdWTShareAgain').hidden,false);
+ await context.bdWTSave(true);assert.equal(calls.length,plainCount+1);assert.equal(stores.get('test'),afterPlain);assert.equal(context.workerTotals(w,'2026-12').paid,560);
+ // The actual URL builder uses same-tab navigation on worker receipt without changing existing callers.
+ const navigate=[];context.window.location={assign:url=>navigate.push(url)};
+ vm.runInContext(extract('openWhatsApp'),context);
+ assert.equal(context.openWhatsApp('0500000000','رسید',true),true);assert.match(navigate[0],/^https:\/\/wa\.me\/966500000000\?text=/);
+ assert.equal(context.openWhatsApp('','رسید',true),false);assert.equal(navigate.length,1);
+ console.log('PASS: save + WhatsApp, expired activation same-tab, share retry, previous row share, simultaneous double click, same-amount reuse, mismatched attachment, navigation failure, attachment-only share, failed storage, plain save then share and URL validation.');
 
 })().catch(e=>{console.error(e);process.exit(1)});
