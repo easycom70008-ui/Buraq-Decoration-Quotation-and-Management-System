@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8');
+assert.match(html,/onclick="bdHomeLedgerOpen\('owner'\)"[^>]*>/);
+assert.match(html,/onclick="bdHomeLedgerOpen\('worker'\)"[^>]*>/);
+const lines=html.split('\n');
+function extract(name){const i=lines.findIndex(l=>l.startsWith('function '+name+'('));assert.ok(i>=0,name);if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((l,n)=>n>i&&l==='}');assert.ok(j>i,name);return lines.slice(i,j+1).join('\n');}
+const common=['bdFinalMoney','bdFinalRound','bdOwnerReceiptSummary','bdCostDistinct','money','esc','bdLedgerDisplayMoney','bdOTFileValid'].map(extract).join('\n');
+const src=html.slice(html.indexOf('let bdHomeLedgerEntries=[];'),html.indexOf('function bdMenuCollection(){'));
+const proof={name:'test.pdf',data:'data:application/pdf;base64,JVBERi0='};
+const p={id:'p',site:'<نمونہ>',owner:'مالك',received:1000,receiptLog:[{id:'r',date:'2026-12-01',amount:700,transferFile:proof}]};
+p.receiptLog.push({...p.receiptLog[0]});
+const w={id:'w',name:'نمونہ مزدور'};
+const a={id:'a',workerId:'w',date:'2027-01-01',payMonth:'2026-12',payment:390,kind:'payment',transferFile:proof};
+const data={projects:[p],workers:[w],attendance:[{id:'at',workerId:'w',date:'2026-12-30',type:1,payment:0},a,{...a},{id:'b',workerId:'missing',date:'2026-12-31',payment:20}]};
+const original=JSON.stringify(data),els={bdHomeLedgerSearch:{value:''},bdHomeLedgerRows:{innerHTML:''}};
+const calls=[],window={bdSimpleCurrent:'accounts'};
+const ctx=vm.createContext({db:data,window,$:id=>els[id],bdMenuHub:(...args)=>calls.push(args),bdOTView:f=>calls.push(['view',f]),bdWorkerTransferOpen:(...args)=>calls.push(['worker',...args]),bdOwnerTransferOpen:(...args)=>calls.push(['owner',...args]),alert:m=>calls.push(['alert',m]),localStorage:{setItem(){throw Error('Unexpected WRITE')}}});
+vm.runInContext('const bdOTMaxBytes=400*1024;\n'+common+'\n'+src,ctx);
+let owners=ctx.bdHomeLedgerRows(data,'owner');assert.equal(owners.length,2);assert.equal(owners[0].amount,700);assert.equal(owners[1].amount,300);assert.equal(owners[1].kind,'legacy');
+let workers=ctx.bdHomeLedgerRows(data,'worker');assert.equal(workers.length,2);assert.equal(workers[0].amount,390);assert.equal(workers[1].name,'پرانا مزدور ریکارڈ');assert.equal(workers[0].month,'2026-12');
+ctx.bdHomeLedgerOpen('owner');assert.equal(calls.at(-1)[0],'وصولی کا ریکارڈ');assert.equal(window.bdSimpleCurrent,'');assert.ok(els.bdHomeLedgerRows.innerHTML.includes('&lt;نمونہ&gt;'));assert.ok(els.bdHomeLedgerRows.innerHTML.includes('رسید دیکھیں'));assert.ok(els.bdHomeLedgerRows.innerHTML.includes('300'));
+ctx.bdHomeLedgerView(0);assert.equal(calls.at(-1)[0],'view');ctx.bdHomeLedgerDetail(0);assert.deepEqual(calls.at(-1),['owner','p']);
+els.bdHomeLedgerSearch.value='390';ctx.bdHomeLedgerOpen('worker');assert.equal(calls.at(-1)[0],'ادائیگی کا ریکارڈ');assert.ok(els.bdHomeLedgerRows.innerHTML.includes('390'));assert.ok(!els.bdHomeLedgerRows.innerHTML.includes('پرانا مزدور'));
+ctx.bdHomeLedgerDetail(0);assert.deepEqual(calls.at(-1),['worker','w','2026-12']);
+els.bdHomeLedgerSearch.value='unmatched';ctx.bdHomeLedgerFilter();assert.match(els.bdHomeLedgerRows.innerHTML,/کوئی ریکارڈ نہیں ملا/);
+assert.equal(JSON.stringify(data),original);
+console.log('PASS: both home buttons, original owner and worker records, duplicates, undated collections, search, receipt viewer and existing dialogs, no writes.');
