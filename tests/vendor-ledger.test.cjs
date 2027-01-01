@@ -1,0 +1,36 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8'),lines=html.split('\n');
+function extract(name){const i=lines.findIndex(l=>l.startsWith('function '+name+'(')||l.startsWith('async function '+name+'('));assert.ok(i>=0,name);if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((l,n)=>n>i&&l==='}');assert.ok(j>i,name);return lines.slice(i,j+1).join('\n');}
+const entries=[],db={workers:[{id:'worker',name:'Worker'}],attendance:[{id:'attendance',kind:'attendance',workerId:'worker',date:'2026-12-25',type:1,payment:0}],projects:[],business:{entries,quotes:[]}};
+const els=new Map(),$=id=>{if(!els.has(id))els.set(id,{value:'',files:[],innerHTML:'',insertAdjacentHTML(_,x){this.innerHTML+=x;},focus(){}});return els.get(id);};
+let approval=true,fail=false,writes=0,id=0,promptName='Ashfaq',last='';
+const ctx=vm.createContext({db,$,document:{querySelector(){return {disabled:false};}},alert:x=>{last=x;},confirm:()=>approval,prompt:()=>promptName,bdConfirmRepeated:()=>approval,id:()=>String(++id),persist(){if(fail)throw Error('quota');writes++;},bizRender(){},workerPhotoData:async()=>'',todaySaudi:()=> '2027-01-01',bdVehicleSum:rows=>rows.reduce((a,x)=>a+x.total,0),bdVehicleProjectMatch:()=>false,bdOwnerDatedReceipts:()=>[],bdOwnerCollectedTotal:()=>0,bdPTBillCoverage:()=>new Set()});
+const names=['bizData','money','bdIncludedCost','bdCostDistinct','bdCostBusinessRows','bdReportStockDetail','bdReportBusinessRows','bdReportPeriodTotals','bdCostVehicleRows','bdPTRound','bdIsManualBill','bdVendorKey','bdVendorName','bdIsVendorEntry','bdVendorLedger','bdVendorBalance','bdVendorPaymentAllowed','bdVendorClassify','bdVendorRender','bizEsc','bizSave'];
+vm.runInContext(names.map(extract).join('\n')+'\nlet bdBizSaving=false;',ctx);
+const vendor=()=>ctx.bdVendorLedger(ctx.bdReportBusinessRows(db.business.entries));
+const as=(name='Ashfaq')=>vendor().map.get(ctx.bdVendorKey(name));
+const tx=(id,kind,amount,extra={})=>({id,kind,amount,date:'2026-12-25',project:'',name:'Ashfaq',...extra});
+(async()=>{
+ const cash=tx('cash','purchase',500,{billPayment:'cash'}), credit=tx('credit','purchase',2000,{billPayment:'credit'}), payment=tx('paid','supplier',800);
+ db.business.entries.push(cash,credit,payment,{...credit},tx('food','expense',57,{name:'Food'}),tx('stock','purchase',500,{note:'سامان اسٹاک',billPayment:'credit'}),tx('unclassified','purchase',100,{name:'دکاندار کا بل',manualBill:true,photo:'data:image/jpeg;base64,TEST'}),tx('excluded','purchase',500,{billPayment:'credit',bdExcludedCost:true}),tx('prepaid','supplier',100,{name:'Other'}));
+ assert.equal(as().cash,50000);assert.equal(as().credit,200000);assert.equal(as().paid,80000);assert.equal(ctx.bdVendorBalance('  ASHFAQ '),1200);
+ assert.equal(vendor().pending.length,1);
+ const r=ctx.bdReportPeriodTotals(db,[],'','2026-12','month');assert.equal(r.material,2600);assert.equal(r.other,57);assert.equal(r.cost,2657);assert.equal(r.supplier,900);
+ const view=$('view');ctx.bdVendorRender(view,db.business.entries,'9999');assert.match(view.innerHTML,/1,200/);assert.match(view.innerHTML,/پیشگی/);assert.match(view.innerHTML,/غیر واضح/);
+ const original=JSON.stringify(db.attendance),before=JSON.stringify(db.business.entries),oldWrites=writes;
+ approval=false;ctx.bdVendorClassify('unclassified','cash');assert.equal(JSON.stringify(db.business.entries),before);assert.equal(writes,oldWrites);
+ approval=true;fail=true;ctx.bdVendorClassify('unclassified','cash');assert.equal(JSON.stringify(db.business.entries),before);
+ fail=false;ctx.bdVendorClassify('unclassified','cash');const classified=db.business.entries.find(x=>x.id==='unclassified');assert.equal(classified.amount,100);assert.equal(classified.photo,'data:image/jpeg;base64,TEST');assert.equal(classified.billPayment,'cash');assert.equal(ctx.bdVendorBalance('Ashfaq'),1200);assert.equal(as().cash,60000);
+ assert.equal(JSON.stringify(db.attendance),original);
+ function form(kind,amount,mode='',name='Ashfaq'){for(const [k,v] of Object.entries({bizKind:kind,bizAmount:String(amount),bizName:name,bizNote:'',bizDate:'2027-01-01',bizProject:'',bizPayment:mode,bizItem:'Board',bizQty:'1',bizRate:String(amount)}))$(k).value=v;}
+ form('purchase',200,'');const n=db.business.entries.length;await ctx.bizSave();assert.equal(db.business.entries.length,n);
+ form('purchase',200,'cash');await Promise.all([ctx.bizSave(),ctx.bizSave()]);assert.equal(db.business.entries.length,n+1);assert.equal(as().cash,80000);assert.equal(ctx.bdVendorBalance('Ashfaq'),1200);
+ form('purchase',300,'credit');await ctx.bizSave();assert.equal(ctx.bdVendorBalance('Ashfaq'),1500);
+ form('supplier',300);await ctx.bizSave();assert.equal(ctx.bdVendorBalance('Ashfaq'),1200);
+ form('supplier',300);approval=false;await ctx.bizSave();assert.equal(ctx.bdVendorBalance('Ashfaq'),1200);approval=true;
+ form('supplier',1300);approval=false;await ctx.bizSave();assert.equal(ctx.bdVendorBalance('Ashfaq'),1200);approval=true;
+ form('supplier',100);fail=true;await ctx.bizSave();fail=false;assert.equal(ctx.bdVendorBalance('Ashfaq'),1200);
+ assert.equal(JSON.stringify(db.attendance),original);
+ assert.match(html,/id="bizPayment"/);assert.match(html,/bdVendorReportPay\(this.dataset.vendor\)/);assert.match(html,/دکاندار کو ادائیگی/);
+ console.log('PASS: cash 500, credit 2000, paid 800, due 1200; no cost duplication, unknown historical bills preserved; stock/excluded costs and duplicates ignored; advance separate; classification, validation, rapid clicks, failed save, duplicate payment, worker attendance unchanged.');
+})().catch(e=>{console.error(e);process.exitCode=1;});
