@@ -2306,17 +2306,32 @@ function bdIsVendorEntry(x,lots=db.business?.projectToolsV1?.lots||[]){return bd
 // The user explicitly confirmed the historical Fila manual bill of 905 SAR is cash.
  // Identify the unique saved bill, not by shop name or by amount across unrelated projects.
  // Older restores may not contain all four stock detail rows; those are not proof of payment mode.
+// Match the verified opaque record identifiers without publishing the backup's raw IDs.
+function bdVendorIdentity(value){let n=0xcbf29ce484222325n;for(const c of String(value??''))n=BigInt.asUintN(64,(n^BigInt(c.codePointAt(0)))*0x100000001b3n);return n.toString(16).padStart(16,'0');}
+function bdVendorOriginalId(value){return bdVendorIdentity(value)==='ef202de115c7bf94';}
+function bdVendorOriginalProject(value){return bdVendorIdentity(value)==='a8ae76b048c7a7ef';}
 function bdVendorHistoricalBill(data=db){
   const entries=bdCostDistinct(data.business?.entries||[]),projects=data.projects||[];
-  const key=p=>bdPTKey(p.site).replace(/[يى]/g,'ی'),matches=projects.filter(p=>key(p)==='فیلا');
-  if(matches.length!==1)return null;
-  const p=matches[0];if(p.id==null||p.id===''||projects.filter(q=>String(q.id)===String(p.id)).length!==1)return null;
-  const bills=entries.filter(x=>String(x.project)===String(p.id)&&bdIsManualBill(x)&&Number(x.amount)===905);
-  if(bills.length!==1)return null;
-  const bill=bills[0];if(bill.id==null||bill.id===''||entries.filter(x=>String(x.id)===String(bill.id)).length!==1)return null;
+  // Stable identity verified against the 2026-12-26 backup; a renamed or duplicate
+  // project display name must not hide the original financial bill.
+  const saved=entries.filter(x=>bdVendorOriginalId(x.id));
+  let bill;
+  if(saved.length){
+   if(saved.length!==1||!bdVendorOriginalProject(saved[0].project)||!bdIsManualBill(saved[0])||Number(saved[0].amount)!==905)return null;
+   bill=saved[0];
+  }else{
+   // Compatibility for prior restores with different IDs. Require unique project and bill.
+   const key=p=>bdPTKey(p.site).replace(/[يى]/g,'ی'),matches=projects.filter(p=>key(p)==='فیلا');
+   if(matches.length!==1)return null;
+   const p=matches[0];if(p.id==null||p.id===''||projects.filter(q=>String(q.id)===String(p.id)).length!==1)return null;
+   const bills=entries.filter(x=>String(x.project)===String(p.id)&&bdIsManualBill(x)&&Number(x.amount)===905);
+   if(bills.length!==1)return null;
+   bill=bills[0];
+   if(bill.id==null||bill.id===''||entries.filter(x=>String(x.id)===String(bill.id)).length!==1)return null;
+  }
   // Do not guess if the same financial amount is independently recorded against this project.
   const financial=bdReportBusinessRows(entries,data);
-  if(financial.some(x=>x.kind==='purchase'&&x.id!==bill.id&&String(x.project)===String(p.id)&&Number(x.amount)===905&&bdIncludedCost(x)))return null;
+  if(financial.some(x=>x.kind==='purchase'&&x.id!==bill.id&&String(x.project)===String(bill.project)&&Number(x.amount)===905&&bdIncludedCost(x)))return null;
   return bill;
  }
 function bdVendorConfirmedCashBill(data=db){
@@ -2350,10 +2365,14 @@ function bdVendorReportPay(name){bdSimpleBusiness('supplier');$('bizName').value
  // Do not overwrite an explicit credit mode or a deliberately confirmed exclusion.
 function bdVendorReportView(entries,data=db){
   const source={...data,business:{...data.business,entries}},bill=bdVendorHistoricalBill(source);
-  if(bill&&!bdIncludedCost(bill)&&!bill.bdManualBillExclusionConfirmed&&bill.billPayment!=='credit'){
-   const repaired=entries.map(x=>String(x.id)===String(bill.id)&&String(x.project)===String(bill.project)?{...x,bdExcludedCost:false}:x);
-   const view={...source,business:{...source.business,entries:repaired}};
-   return {rows:bdReportBusinessRows(repaired,view),confirmed:bdVendorConfirmedCashBill(view)};
+  if(bill){
+   const recoverExclusion=!bdIncludedCost(bill)&&!bill.bdManualBillExclusionConfirmed&&bill.billPayment!=='credit';
+   const recoverDate=bdVendorOriginalId(bill.id)&&!String(bill.date||'').trim();
+   if(recoverExclusion||recoverDate){
+    const repaired=entries.map(x=>String(x.id)===String(bill.id)&&String(x.project)===String(bill.project)?{...x,...(recoverExclusion?{bdExcludedCost:false}:{}),...(recoverDate?{date:'2026-12-26'}:{})}:x);
+    const view={...source,business:{...source.business,entries:repaired}};
+    return {rows:bdReportBusinessRows(repaired,view),confirmed:bdVendorConfirmedCashBill(view)};
+   }
   }
   return {rows:bdReportBusinessRows(entries,source),confirmed:bdVendorConfirmedCashBill(source)};
  }
@@ -2365,6 +2384,11 @@ function bdVendorRender(container,entries,cutoff){
  container.innerHTML='<h3>دکانداروں کا حساب</h3><p class="note">تمام پروجیکٹس کا حساب، منتخب مدت کے آخر تک · تمام رقم ریال میں</p><div class="bd-vendor-totals"><div>نقد<strong style="color:#08743a">'+fmt(sum('cash')+unnamedCash)+'</strong></div><div>ادھار<strong>'+fmt(sum('credit')+unnamedCredit)+'</strong></div><div>کل تصدیق شدہ بقایا<strong style="color:#b42318">'+fmt(totalDue)+'</strong></div></div><div style="overflow-x:auto"><table class="bd-vendor-table"><thead><tr><th>دکاندار</th><th>نقد</th><th>ادھار</th><th>ادا</th><th>بقایا</th></tr></thead><tbody>'+values.map(v=>'<tr><td>'+bizEsc(v.name)+'<br><button type="button" class="secondary bd-vendor-mini" data-vendor="'+bizEsc(v.name)+'" onclick="bdVendorReportPay(this.dataset.vendor)">ادائیگی</button></td><td class="bd-vendor-cash">'+fmt(v.cash)+'</td><td>'+fmt(v.credit)+'</td><td>'+fmt(v.paid)+'</td><td style="color:'+(v.credit>v.paid?'#b42318':'#08743a')+'">'+fmt(Math.abs(v.credit-v.paid))+(v.paid>v.credit?'<small style="display:block">پیشگی / زائد</small>':'')+(v.unknown?'<small style="display:block;color:#8a5b10">غیر واضح '+fmt(v.unknown)+'</small>':'')+'</td></tr>').join('')+(!values.length?'<tr><td colspan="5">ابھی کوئی دکاندار درج نہیں۔</td></tr>':'')+'</tbody></table></div>';
  if(unnamedCash||unnamedCredit)container.insertAdjacentHTML('beforeend','<p class="note">بغیر نام کے نقد: '+fmt(unnamedCash)+' · ادھار: '+fmt(unnamedCredit)+'؛ نقد کے لیے دکان کا نام ضروری نہیں۔</p>');
  const historical=bdVendorHistoricalBill({...db,business:{...db.business,entries}});
+ const originalRows=entries.filter(x=>bdVendorOriginalId(x.id)),originalProject=(db.projects||[]).find(p=>bdVendorOriginalProject(p.id));
+ if(!historical&&(originalRows.length||originalProject)){
+  container.insertAdjacentHTML('beforeend','<p class="note" style="color:#8a5b10">'+(originalRows.length?'905 ریال کے اصل بل کی شناخت یا ڈپلیکیٹ خریداری کی تصدیق درکار ہے؛ رقم دوبارہ نہیں جوڑی گئی۔':'905 ریال کا اصل محفوظ بل موجودہ ریکارڈ میں نہیں ملا؛ دوبارہ نیا بل درج نہ کریں۔')+(originalProject?' <button type="button" class="secondary bd-vendor-mini" data-project="'+bizEsc(originalProject.id)+'" onclick="bdBillOpen(this.dataset.project)">اصل بل دیکھیں</button>':'')+'</p>');
+ }
+ if(historical&&cutoff!=='9999'&&historical.date&&String(historical.date)>cutoff)container.insertAdjacentHTML('beforeend','<p class="note">905 ریال کا اصل بل منتخب مدت کے بعد کا ہے؛ تمام ریکارڈ منتخب کریں۔</p>');
  if(historical&&!bdIncludedCost(historical)&&historical.bdManualBillExclusionConfirmed&&(cutoff==='9999'||(!!historical.date&&String(historical.date)<=cutoff)))container.insertAdjacentHTML('beforeend','<p class="note">905 ریال کا پرانا بل تصدیق کے ساتھ خرچ سے الگ ہے۔ اصل بل دیکھ کر واپس شامل کریں۔ <button type="button" class="secondary bd-vendor-mini" data-project="'+bizEsc(historical.project)+'" onclick="bdBillOpen(this.dataset.project)">اصل بل دیکھیں</button></p>');
  if(pending.length)container.insertAdjacentHTML('beforeend','<p class="note" style="color:#8a5b10">⚠ '+pending.length+' خریداریوں کی قسم یا دکاندار غیر واضح ہے۔ اصل ریکارڈ محفوظ ہے؛ تصدیق کے بعد بقایا درست ہوگا۔</p>');
  const list=records.filter(x=>x.kind==='purchase');if(list.length)container.insertAdjacentHTML('beforeend','<details '+(pending.length?'open':'')+'><summary>خریداری کی قسم کی درستگی</summary>'+list.map(x=>'<div class="bd-vendor-correction"><span>'+bizEsc(x.date)+' · '+bizEsc(bdVendorName(x.name)||'دکان درج نہیں')+' · '+fmt(Math.round(Number(x.amount)*100))+' · '+bizEsc(bdVendorPurchaseMode(x,confirmed)==='cash'?'نقد':bdVendorPurchaseMode(x,confirmed)==='credit'?'ادھار':'غیر واضح')+'</span><button class="secondary bd-vendor-mini" type="button" data-id="'+bizEsc(x.id)+'" onclick="bdVendorClassify(this.dataset.id,\'cash\')">نقد</button><button class="secondary bd-vendor-mini" type="button" data-id="'+bizEsc(x.id)+'" onclick="bdVendorClassify(this.dataset.id,\'credit\')">ادھار</button></div>').join('')+'</details>');
