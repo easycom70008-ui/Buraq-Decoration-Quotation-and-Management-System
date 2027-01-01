@@ -6728,9 +6728,9 @@ $('bdOwnerTransferDialog').addEventListener('cancel',e=>{if(bdOTBusy)e.preventDe
 <dialog id="bdWorkerTransferDialog" dir="rtl" style="width:min(94vw,480px);max-height:88vh;overflow:auto;border:1px solid #16804a;border-radius:14px;padding:12px;background:#f4faf6;color:#12452d;box-sizing:border-box">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>مزدور — بینک ٹرانسفر</h2><button type="button" class="secondary" onclick="bdWTClose()">بند کریں</button></div>
 <label>مزدور منتخب کریں<select id="bdWTWorker" onchange="bdWTRows()"></select></label><p id="bdWTBalance" class="note"></p>
-<form onsubmit="event.preventDefault();bdWTSave(false)" oninput="bdWTClearPrompt()"><p id="bdWTMode" style="font-weight:bold">نئی بینک ادائیگی</p>
+<form id="bdWTForm"><p id="bdWTMode" style="font-weight:bold">نئی بینک ادائیگی</p>
 <div class="grid"><label>ادائیگی کی تاریخ<input id="bdWTDate" type="date" required></label><label>اجرت کا مہینہ<input id="bdWTMonth" type="month" required onchange="bdWTRows()"></label><label><span id="bdWTAmountLabel">ادائیگی کی رقم (ریال)</span><input id="bdWTAmount" type="number" min=".01" step=".01" inputmode="decimal" required></label></div><input type="hidden" id="bdWTBank"><input type="hidden" id="bdWTSender"><input type="hidden" id="bdWTReceiver"><input type="hidden" id="bdWTRef"><label>ادائیگی کا نوٹ<input id="bdWTNote" placeholder="اختیاری"></label><label>بینک رسید (اختیاری)<input id="bdWTFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"></label><p class="note">تصویر یا 400 KB تک PDF منتخب کریں۔ پرانی ادائیگی کی رقم دوبارہ درج نہیں ہوگی۔</p>
-<p id="bdWTStatus" class="note" role="status" aria-live="polite"></p><div id="bdWTPrompt" hidden><p id="bdWTPromptText" class="note"></p><div class="actions"><button id="bdWTConfirm" type="button" onclick="bdWTConfirmAttach()">صرف منتخب ادائیگی پر رسید لگائیں</button><button type="button" class="secondary" onclick="bdWTClearPrompt()">منسوخ</button></div></div><div class="actions"><button id="bdWTSave" type="button" onclick="bdWTSave(false)">ادائیگی محفوظ کریں</button><button id="bdWTSend" type="button" onclick="bdWTSave(true)">محفوظ + واٹس ایپ رسید</button><button id="bdWTCancel" type="button" class="secondary" onclick="bdWTReset()" hidden>نئی ادائیگی</button></div></form>
+<p id="bdWTStatus" class="note" role="status" aria-live="polite"></p><div id="bdWTPrompt" hidden><p id="bdWTPromptText" class="note"></p><div class="actions"><button id="bdWTConfirm" type="button" onclick="bdWTConfirmAttach()">صرف منتخب ادائیگی پر رسید لگائیں</button><button type="button" class="secondary" onclick="bdWTClearPrompt()">منسوخ</button></div></div><div class="actions"><button id="bdWTSave" type="button">ادائیگی محفوظ کریں</button><button id="bdWTSend" type="button">محفوظ + واٹس ایپ رسید</button><button id="bdWTCancel" type="button" class="secondary" hidden>نئی ادائیگی</button></div></form>
 <h3>مزدور کی پرانی ادائیگیاں (تمام مہینے)</h3><div id="bdWTRows"></div><p class="note">پہلے محفوظ شدہ ادائیگی پر رسید منسلک کریں؛ رقم دوبارہ نہیں کٹے گی۔</p></dialog>
 <script>
 let bdWTBusy=false,bdWTExisting=null,bdWTFromPay=false,bdWTLastSaved=null,bdWTPending=null;
@@ -6783,6 +6783,12 @@ function bdWTDuplicate(data,row,existing){const records=data.attendance||[],copi
 function bdWTWorker(){return db.workers.find(w=>String(w.id)===$('bdWTWorker').value);}
 function bdWorkerTransferOpen(wid,month){if(bdWTBusy)return;bdWTLastSaved=null;bdWTFromPay=wid==null;const d=$('bdWorkerTransferDialog'),sel=$('bdWTWorker');sel.replaceChildren(new Option('مزدور منتخب کریں',''));for(const w of db.workers)sel.add(new Option(w.name,String(w.id)));sel.value=String(wid??$('payWorker').value??'');bdWTReset(month||(bdWTFromPay?$('payMonth').value:todaySaudi().slice(0,7)));if(bdWTFromPay){$('bdWTAmount').value=Number($('payAmount').value)>0?$('payAmount').value:'';$('bdWTDate').value=$('payDate').value||todaySaudi();$('bdWTNote').value=$('payNote').value||'';}if(!d.open)d.showModal();d.scrollTop=0;}
 function bdWTClose(){if(!bdWTBusy)$('bdWorkerTransferDialog').close();}
+function bdWTNewPayment(){
+ if(bdWTBusy)return;
+ bdWTLastSaved=null;bdWTReset();
+ $('bdWorkerTransferDialog').scrollTop=0;
+ $('bdWTStatus').textContent='نئی ادائیگی کے لیے رقم درج کریں؛ پرانا حساب محفوظ ہے۔';
+}
 function bdWTReset(month){if(bdWTBusy)return;bdWTClearPrompt();bdWTExisting=null;$('bdWTAmountLabel').textContent='ادائیگی کی رقم (ریال)';for(const key of ['Worker','Amount','Date','Month','Note'])$('bdWT'+key).disabled=false;$('bdWTMode').textContent='نئی بینک ادائیگی';$('bdWTAmount').value='';$('bdWTDate').value=todaySaudi();$('bdWTMonth').value=month||$('bdWTMonth').value||todaySaudi().slice(0,7);for(const key of ['Bank','Sender','Receiver','Ref','Note','File'])$('bdWT'+key).value='';$('bdWTStatus').textContent='';$('bdWTSave').textContent='ادائیگی محفوظ کریں';$('bdWTSend').hidden=false;$('bdWTCancel').hidden=true;bdWTRows();}
 function bdWTAttach(r){if(bdWTBusy)return;if(!bdWTPayments($('bdWTWorker').value).includes(r))return;bdWTClearPrompt();bdWTLastSaved=null;bdWTExisting=r;$('bdWTAmountLabel').textContent='پہلے ادا شدہ رقم (ریال)';for(const key of ['Worker','Amount','Date','Month','Note'])$('bdWT'+key).disabled=true;$('bdWTAmount').value=r.payment;$('bdWTDate').value=r.date||'';$('bdWTMonth').value=bdWTAccountMonth(r);$('bdWTNote').value=r.note||'';$('bdWTBank').value=r.bank||'';$('bdWTSender').value=r.transferSender||'';$('bdWTReceiver').value=r.transferReceiver||'';$('bdWTRef').value=r.transferRef||'';$('bdWTFile').value='';$('bdWTMode').textContent='پرانی ادائیگی — صرف رسید منسلک کریں';$('bdWTStatus').textContent='مزدور کی ادا شدہ یا بقایا اجرت نہیں بدلے گی۔';$('bdWTSave').textContent='رسید منسلک کریں';$('bdWTSend').hidden=false;$('bdWTCancel').hidden=false;bdWTBalanceRefresh();$('bdWorkerTransferDialog').scrollTop=0;}
 // Use the same month as the existing worker accounting, including legacy mixed rows.
@@ -6879,6 +6885,13 @@ async function bdWTSave(send,confirmed=null){
  $('bdWTStatus').textContent=existing?'رسید منسلک ہوگئی؛ رقم نہیں بدلی۔':'بینک ادائیگی محفوظ ہوگئی۔';
  if(send)bdWTReportShare(w,row);
 }
+// Inline handlers inside a form can resolve bdWTSave to the button with that ID,
+// rather than the function. Bind in script scope so all three controls work.
+$('bdWTSave').onclick=()=>bdWTSave(false);
+$('bdWTSend').onclick=()=>bdWTSave(true);
+$('bdWTCancel').onclick=()=>bdWTNewPayment();
+$('bdWTForm').onsubmit=e=>{e.preventDefault();return bdWTSave(false);};
+$('bdWTForm').oninput=()=>bdWTClearPrompt();
 $('bdWorkerTransferDialog').addEventListener('cancel',e=>{if(bdWTBusy)e.preventDefault();});
 </script>
 <style id="bd-ledger-controls-style">

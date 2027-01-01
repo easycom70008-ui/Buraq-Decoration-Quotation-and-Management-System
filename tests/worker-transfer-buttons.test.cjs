@@ -1,8 +1,10 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
 const html=fs.readFileSync('index.html','utf8');
 const section=html.slice(html.indexOf('<dialog id="bdWorkerTransferDialog"'),html.indexOf('<style id="bd-ledger-controls-style">'));
-assert.match(section,/<button id="bdWTSave" type="button" onclick="bdWTSave\(false\)">/);
-assert.match(section,/<button id="bdWTSend" type="button" onclick="bdWTSave\(true\)">/);
+assert.match(section,/<button id="bdWTSave" type="button">/);
+assert.match(section,/\$\(\x27bdWTSave\x27\)\.onclick=\(\)=>bdWTSave\(false\)/);
+assert.match(section,/<button id="bdWTSend" type="button">/);
+assert.match(section,/\$\(\x27bdWTSend\x27\)\.onclick=\(\)=>bdWTSave\(true\)/);
 assert.match(section,/id="bdWTFile"[^>]*application\/pdf/);
 const lines=html.split('\n');
 function extract(name){const i=lines.findIndex(l=>l.startsWith('function '+name+'(')||l.startsWith('async function '+name+'('));assert.ok(i>=0,name);if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((l,n)=>n>i&&l==='}');assert.ok(j>i,name);return lines.slice(i,j+1).join('\n');}

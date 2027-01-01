@@ -14,8 +14,16 @@ function harness(){
  function $(id){if(!els.has(id)){let value='';const e=el();Object.defineProperty(e,'value',{get:()=>value,set:v=>{value=String(v);if(id==='bdWTFile'&&!value)bytes=null}});if(id==='bdWTFile')Object.defineProperty(e,'files',{get:()=>bytes?[wrapper?new File([bytes],bytes.name,{type:bytes.type,lastModified:bytes.lastModified}):bytes]:[],set:fs=>{bytes=fs[0]||null}});els.set(id,e)}return els.get(id)}
  const context=vm.createContext({db,$,console:{warn(){}},STORE:'isolated',crypto:crypto.webcrypto,File,Blob,Uint8Array,Date,btoa,setTimeout,clearTimeout,Option:function(text,value){this.text=text;this.value=value},Image:class{width=100;height=100;set src(v){queueMicrotask(()=>this.onload())}},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},document:{createElement:()=>({...el(),getContext:()=>({fillRect(){},drawImage(){}}),toDataURL:()=> 'data:image/jpeg;base64,'+Buffer.from('sample-image').toString('base64')})},window:{location:{assign(url){if(shareFail)throw Error('blocked');shares.push(url)}},bdReceiptSaved(){}},localStorage:{setItem(k,v){if(fail)throw Error('quota');writes.push(v)}},alert:x=>alerts.push(x),confirm:()=>false,todaySaudi:()=> '2027-01-01',saudiStamp:()=>({time:'12:00'}),id:()=>crypto.randomUUID(),wageMonthName:String,respectfulName:String,renderManager(){},bdLedgerRowHeading:()=>el(),bdLedgerRowActions(){},bdLedgerButton(){},bdOTView(){}});
  vm.runInContext('const bdOTMaxBytes=400*1024;\n'+shared+'\n'+section.match(/<script>([\s\S]*?)<\/script>/)[1],context);
- // Execute the actual handlers specified on the buttons, not a separate copy.
- const click=id=>{const handler=section.match(new RegExp('<button id="'+id+'"[^>]*onclick="([^"]+)"'))[1];return vm.runInContext(handler,context)};
+ // Browser inline handlers inside forms resolve named controls before globals.
+ // Demonstrate the original collision, then exercise handlers installed by the actual script.
+ const form=$('bdWTForm');form.bdWTSave=$('bdWTSave');
+ context.form=form;
+ assert.throws(()=>vm.runInContext('with(form){bdWTSave(false)}',context),/not a function/);
+ for(const id of ['bdWTSave','bdWTSend','bdWTCancel']){
+  assert.doesNotMatch(section.match(new RegExp('<button id="'+id+'"[^>]*>'))[0],/onclick=/);
+  assert.equal(typeof $(id).onclick,'function',id);
+ }
+ const click=id=>$(id).onclick();
  const open=()=>context.bdWorkerTransferOpen('w'),select=()=>context.bdWTAttach(db.attendance.find(r=>r.id===old.id));
  const stage=f=>{$('bdWTFile').files=[f]};
  return {db,$,context,writes,shares,alerts,click,open,select,stage,wrap:x=>wrapper=x,fail:x=>fail=x,shareFail:x=>shareFail=x};
@@ -45,6 +53,17 @@ const image=new File([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
  const p=harness();p.open();p.select();p.wrap(true);p.stage(pdf);await Promise.all([p.click('bdWTSend'),p.click('bdWTSave')]);unchanged(p);
  assert.equal(p.writes.length,1);assert.equal(p.shares.length,1);assert.match(p.db.attendance.at(-1).transferFile.data,/^data:application\/pdf/);
  const message=decodeURIComponent(p.shares[0].split('?text=')[1]);assert.match(message,/مجموعی ادائیگی: 390\.00/);assert.match(message,/بقایا رقم: 130\.00/);
+ // New payment button clears the selected proof and retry target, returns to form top,
+ // without writing or changing the old payment. A deliberate new payment needs an amount.
+ h.$('bdWorkerTransferDialog').scrollTop=400;h.stage(pdf);
+ h.click('bdWTCancel');
+ assert.equal(h.$('bdWorkerTransferDialog').scrollTop,0);assert.equal(h.$('bdWTAmount').value,'');assert.equal(h.$('bdWTAmount').disabled,false);
+ assert.equal(h.$('bdWTFile').files.length,0);assert.equal(h.$('bdWTCancel').hidden,true);assert.equal(h.$('bdWTBalance').textContent,expected);
+ assert.equal(h.writes.length,1);assert.equal(h.db.attendance.length,fixture.attendance.length);
+ await h.click('bdWTSend');assert.equal(h.writes.length,1);assert.equal(h.shares.length,1);
+ // A form submission uses the same collision-free handler and cannot create a blank payment.
+ let prevented=false;await h.$('bdWTForm').onsubmit({preventDefault(){prevented=true}});
+ assert.equal(prevented,true);assert.equal(h.writes.length,1);assert.equal(h.context.workerTotals(h.db.workers[0],'2026-12').balance,130);
  // An old duplicate reference is unchanged; a receipt already attached to another record is still blocked.
  const d=harness();d.db.projects[0].receiptLog[0].transferFile={data:p.db.attendance.at(-1).transferFile.data,sha256:p.db.attendance.at(-1).transferFile.sha256};
  d.open();d.select();d.stage(pdf);await d.click('bdWTSave');assert.equal(d.writes.length,0);assert.match(d.alerts.at(-1),/پہلے ہی درج/);assert.equal(d.db.attendance.at(-1).transferFile,undefined);
@@ -80,5 +99,5 @@ const image=new File([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
  await share.click('bdWTSave');unchanged(share);assert.equal(share.writes.length,1);
  for(let i=0;i<20&&!deleted.length;i++)await new Promise(r=>setImmediate(r));
  assert.equal(deleted.length,1);assert.match(deleted[0],new RegExp(inbox+'$'));
- console.log('PASS: actual displayed month 390/130, exact markup button handlers, retained saved row, image/PDF attachment, Android-style file wrappers, duplicate/byte guard, timeout and quota, WhatsApp retry, real share routing and local inbox cleanup, unchanged original financial data.');
+ console.log('PASS: actual displayed month 390/130, actual script-bound three button handlers, form-name collision regression, safe new payment reset, retained saved row, image/PDF attachment, Android-style file wrappers, duplicate/byte guard, timeout and quota, WhatsApp retry, real share routing and local inbox cleanup, unchanged original financial data.');
 })().catch(e=>{console.error(e);process.exitCode=1});
