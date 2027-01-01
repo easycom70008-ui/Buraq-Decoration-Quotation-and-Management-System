@@ -7,7 +7,7 @@ const $=id=>{if(!elements.has(id))elements.set(id,{value:'',files:[],dataset:{},
 const db={projects:[{id:'p',owner:'Owner',site:'Project',quote:1000,received:60,receiptLog:[{id:'old',date:'2026-12-01',amount:40,bank:'Old bank',transferRef:'OLD-REF'},{id:'pdf',date:'2026-12-02',amount:20,transferFile:{name:'old.pdf',data:'data:application/pdf;base64,JVBERi0='}}]}],workers:[{id:'w',name:'Worker',wage:80}],attendance:[{id:'old-w',workerId:'w',date:'2026-12-01',payMonth:'2026-12',payment:35,transferRef:'OLD-W',bank:'Old bank'}]};
 let imageId='',failSave=false,approve=true;const buttons=[];
 // Actual form and commit functions; fake DOM/canvas to isolate from real accounts and browser installation.
-const context=vm.createContext({db,$,STORE:'test',window:{},console,crypto:crypto.webcrypto,File,Blob,btoa,atob,Uint8Array,Date,URL:{createObjectURL:f=>(imageId=f.name,'blob:mock'),revokeObjectURL(){}},Image:class{width=100;height=100;set src(_){queueMicrotask(()=>this.onload());}},document:{createElement:tag=>tag==='canvas'?{getContext:()=>({fillRect(){},drawImage(){}}),toDataURL:()=> 'data:image/jpeg;base64,'+Buffer.from(imageId).toString('base64')}:{style:{},classList:{add(){}},setAttribute(){},append(child){if(child&&child.onclick)buttons.push(child);}}},Option:function(){},localStorage:{setItem:(k,v)=>{if(failSave)throw Error('quota');stores.set(k,v)}},alert:x=>alerts.push(x),confirm:()=>approve,
+const context=vm.createContext({db,$,STORE:'test',window:{bdReceiptPreview:{saved(file){$('bdReceiptPhotoDialog').open=true;$('bdReceiptPhotoImg').src=file.data;}}},console,crypto:crypto.webcrypto,File,Blob,btoa,atob,Uint8Array,Date,URL:{createObjectURL:f=>(imageId=f.name,'blob:mock'),revokeObjectURL(){}},Image:class{width=100;height=100;set src(_){queueMicrotask(()=>this.onload());}},document:{createElementNS:()=>({setAttribute(){}}),createElement:tag=>tag==='canvas'?{getContext:()=>({fillRect(){},drawImage(){}}),toDataURL:()=> 'data:image/jpeg;base64,'+Buffer.from(imageId).toString('base64')}:{style:{},classList:{add(){}},setAttribute(){},append(child){if(child&&child.onclick)buttons.push(child);}}},Option:function(){},localStorage:{setItem:(k,v)=>{if(failSave)throw Error('quota');stores.set(k,v)}},alert:x=>alerts.push(x),confirm:()=>approve,
  todaySaudi:()=> '2026-12-30',money:String,bdFinalRound:n=>Math.round(n*100)/100,id:()=>crypto.randomUUID(),bdOrgProject:id=>db.projects.find(p=>p.id===id),bdFinalAmounts:p=>({received:p.received,balance:1000-p.received}),paymentMonth:r=>r.payMonth||r.date.slice(0,7),bdAttendanceMonth:r=>r.date.slice(0,7),workerTotals:()=>({paid:0,balance:0}),saudiStamp:()=>({time:'12:00'}),bdSimilarPayment:()=>false,bdConfirmRepeated:()=>true,renderManager(){},openWhatsApp(){}});
 const sourceLines=html.split('\n');
 function extract(name){const i=sourceLines.findIndex(x=>x.startsWith('function '+name+'('));assert.ok(i>=0,name);if(sourceLines[i].endsWith('}'))return sourceLines[i];const j=sourceLines.findIndex((x,n)=>n>i&&x==='}');assert.ok(j>i,name);return sourceLines.slice(i,j+1).join('\n');}
@@ -29,7 +29,7 @@ async function worker(amount,name){$('bdWTAmount').value=String(amount);file('bd
  const saved=JSON.parse(stores.get('test'));assert.equal(saved.projects[0].received,170);assert.equal(saved.attendance.reduce((n,r)=>n+r.payment,0),120);assert.equal(saved.attendance[0].transferFile.name,'purple.jpg');
  failSave=false;const p=db.projects[0],w=db.workers[0];p.received=200; // 30 SAR historic unlogged total must survive.
  context.bdOwnerTransferOpen('p');const old=p.receiptLog[0],originalReceipt=old.transferFile,unrelated=p.receiptLog[1];
- assert.ok(buttons.some(b=>b.textContent==='✎ درستگی'));assert.ok(buttons.some(b=>b.textContent==='× حذف'));assert.ok(buttons.some(b=>b.textContent==='رسید حذف'));
+ assert.ok(buttons.some(b=>b.title==='مالی اندراج کی درستگی'));assert.ok(buttons.some(b=>b.title==='مالی اندراج حذف کریں'));assert.ok(buttons.some(b=>b.title==='صرف رسید کی تصویر حذف کریں'));
  context.bdLedgerOpen('owner',p,old,'edit');$('bdLedgerAmount').value='45';$('bdLedgerDate').value='2026-12-03';await context.bdLedgerSave();
  assert.equal(p.received,205);assert.equal(context.bdFinalAmounts(p).balance,795);assert.equal(p.receiptLog[0].amount,45);assert.equal(p.receiptLog[0].date,'2026-12-03');assert.equal(p.receiptLog[0].transferFile,originalReceipt);assert.equal(p.receiptLog[1],unrelated);
  context.bdLedgerOpen('owner',p,p.receiptLog[0],'photo');file('bdLedger','black');await context.bdLedgerSave();assert.equal(p.received,205);assert.equal(p.receiptLog[0].transferFile.name,'black.jpg');assert.equal(p.receiptLog[0].transferRef,'OLD-REF');
@@ -81,4 +81,35 @@ async function worker(amount,name){$('bdWTAmount').value=String(amount);file('bd
  assert.throws(()=>context.bdLedgerWorkerChange(db,b,'removePhoto',{},()=>{}),/ڈپلیکیٹ/);assert.equal(db.attendance,conflicting);assert.equal(context.workerTotals(w,'2026-12').paid,35);
  console.log('PASS: owner edit/delete (including legacy unlogged total), worker edit/delete, photo-only replace/remove, row controls, confirmation, stale changes, cross-ledger duplicate, mixed attendance preservation and storage rollback.');
  console.log('PASS: both actual save handlers with/without receipt, no reference, legacy attachment/metadata/PDF, viewer, cross-ledger duplicate, rollback, serialized persistence (isolated DOM/canvas).');
+
+ // Worker WhatsApp regression: real save/share handlers, isolated storage and synthetic receipt.
+ db.attendance=[];context.bdWorkerTransferOpen('w','2026-12');
+ vm.runInContext(['bdSimilarPayment','bdConfirmRepeated','respectfulName','wageMonthName'].map(extract).join('\n'),context);
+ const calls=[];context.openWhatsApp=(phone,msg)=>calls.push({phone,msg});
+ context.navigator={userActivation:{isActive:false}};db.workers[0].phone='0500000000';
+ $('bdWTAmount').value='500';file('bdWT','share-500');
+ const saving=context.bdWTSave(true);const doubleClick=context.bdWTSave(true);await Promise.all([saving,doubleClick]);
+ assert.equal(db.attendance.length,1);assert.equal(context.workerTotals(w,'2026-12').paid,500);
+ assert.ok(db.attendance[0].transferFile);assert.equal(calls.length,0);assert.equal($('bdWTShareAgain').hidden,false);
+ const persisted=stores.get('test');context.navigator.userActivation.isActive=true;
+ context.bdWTShareSaved();context.bdWTShareSaved();assert.equal(calls.length,2);
+ assert.match(calls[0].msg,/500 ریال/);assert.match(calls[0].msg,/2026/);assert.equal(stores.get('test'),persisted);
+ assert.equal(db.attendance.length,1);
+ // Retry from old payment row cannot write or add another payment.
+ const rowShare=buttons.findLast(b=>b.title==='محفوظ شدہ ادائیگی واٹس ایپ کریں — دوبارہ رقم درج نہیں ہوگی');assert.ok(rowShare);rowShare.onclick();assert.equal(calls.length,3);assert.equal(stores.get('test'),persisted);
+ // Same date, worker, month and amount via save+share cannot create another payment, even without the photo.
+ $('bdWTAmount').value='500';file('bdWT',null);await context.bdWTSave(true);assert.equal(db.attendance.length,1);assert.match($('bdWTStatus').textContent,/پہلے درج/);
+ // A real second distinct payment can be saved without photo, even when sharing fails.
+ $('bdWTAmount').value='25';context.openWhatsApp=()=>{throw Error('popup blocked');};await context.bdWTSave(true);
+ assert.equal(db.attendance.length,2);assert.equal(context.workerTotals(w,'2026-12').paid,525);assert.match($('bdWTStatus').textContent,/ادائیگی محفوظ ہے/);
+ assert.equal($('bdWTShareAgain').hidden,false);const second=stores.get('test');
+ context.openWhatsApp=(phone,msg)=>calls.push({phone,msg});context.bdWTShareSaved();assert.equal(stores.get('test'),second);
+ // Attaching a picture to a previous payment and sharing must not change the amount or ID.
+ const oldRow=db.attendance[1];context.bdWTAttach(oldRow);file('bdWT','old-payment-proof');await context.bdWTSave(true);
+ assert.equal(db.attendance.length,2);assert.equal(db.attendance[1].id,oldRow.id);assert.equal(db.attendance[1].payment,25);assert.ok(db.attendance[1].transferFile);assert.equal(context.workerTotals(w,'2026-12').paid,525);
+ // A failed storage write cannot start WhatsApp.
+ const beforeFailure=calls.length,previous=stores.get('test');$('bdWTAmount').value='10';file('bdWT',null);failSave=true;await context.bdWTSave(true);failSave=false;
+ assert.equal(db.attendance.length,2);assert.equal(calls.length,beforeFailure);assert.equal(stores.get('test'),previous);
+ console.log('PASS: save + WhatsApp, expired activation, share retry, previous row share, simultaneous double click, same-amount rejection, popup failure, attachment-only share and failed storage.');
+
 })().catch(e=>{console.error(e);process.exit(1)});
