@@ -2376,6 +2376,61 @@ function bdVendorReportView(entries,data=db){
   }
   return {rows:bdReportBusinessRows(entries,source),confirmed:bdVendorConfirmedCashBill(source)};
  }
+// Selectively restore an original cash bill, not stock quantities or the whole backup.
+// All candidates are derived from the selected backup; no amount or ID is manufactured.
+function bdVendorRecoveryCandidates(source,current){
+ const oldRows=source?.business?.entries,rows=current?.business?.entries;
+ if(!Array.isArray(oldRows)||!Array.isArray(rows)||!Array.isArray(source.projects)||!Array.isArray(current.projects))return [];
+ const oldDistinct=bdCostDistinct(oldRows),distinct=bdCostDistinct(rows),lots=current.business?.projectToolsV1?.lots||[];
+ const key=v=>String(v??''),cents=v=>Math.round(Number(v)*100),out=[];
+ for(const bill of oldDistinct){
+  if(!bill||!key(bill.id)||!key(bill.project)||!bdIsManualBill(bill)||bill.billPayment!=='cash'||!bdIncludedCost(bill)||bill.bdManualBillExclusionConfirmed||!/^\d{4}-\d{2}-\d{2}$/.test(key(bill.date))||!Number.isSafeInteger(cents(bill.amount))||cents(bill.amount)<=0)continue;
+  const pid=key(bill.project),uid=key(bill.id),project=current.projects.filter(p=>key(p.id)===pid);
+  if(project.length!==1||source.projects.filter(p=>key(p.id)===pid).length!==1||oldDistinct.filter(x=>key(x.id)===uid).length!==1)continue;
+  if(distinct.some(x=>key(x.id)===uid)||lots.some(l=>key(l.entryId)===uid))continue;
+  // An alternate financial purchase (including an excluded one) might be the same bill.
+  // Inventory-only rows are not independent bills, so they do not block their parent bill.
+  if(distinct.some(x=>x.kind==='purchase'&&key(x.project)===pid&&!bdReportStockDetail(x,lots)&&(cents(x.amount)===cents(bill.amount)||(key(x.date)===key(bill.date)&&Math.abs(cents(x.amount)-cents(bill.amount))<=10))))continue;
+  if(oldDistinct.some(x=>x!==bill&&x.kind==='purchase'&&key(x.project)===pid&&!bdReportStockDetail(x,source.business?.projectToolsV1?.lots||[])&&cents(x.amount)===cents(bill.amount)))continue;
+  out.push({bill,project:project[0].site||project[0].owner||pid});
+ }
+ return out;
+}
+let bdVendorRecoverySource=null,bdVendorRecoverySerial=0;
+function bdVendorRecoveryPreview(source){
+ const out=$('bdVendorRecoveryResults');out.replaceChildren();
+ const candidates=bdVendorRecoveryCandidates(source,db);
+ if(!candidates.length){out.textContent='کوئی منفرد گمشدہ نقد بل نہیں ملا، یا مماثل مالی اندراج موجود ہے۔ کوئی تبدیلی نہیں کی گئی۔';return;}
+ for(const row of candidates){
+  const line=document.createElement('div');line.className='bd-vendor-correction';
+  const label=document.createElement('span');label.textContent=row.project+' · '+row.bill.date+' · '+money(row.bill.amount)+' ریال (نقد)';
+  const btn=document.createElement('button');btn.type='button';btn.className='secondary bd-vendor-mini';btn.textContent='صرف اصل بل بحال کریں';btn.onclick=()=>bdVendorRecoveryApply(source,row.bill.id);
+  line.append(label,btn);out.append(line);
+ }
+}
+async function bdVendorRecoveryRead(kind,input){
+ const out=$('bdVendorRecoveryResults'),serial=++bdVendorRecoverySerial;bdVendorRecoverySource=null;out.textContent='اصل بل تلاش کیا جا رہا ہے…';
+ try{
+  let source;
+  if(kind==='file'){const f=input.files?.[0];if(!f){out.textContent='بیک اپ فائل منتخب کریں۔';return;}const payload=JSON.parse(await f.text());source=payload.db||payload;}
+  else source=await window.bdStockRecoverySnapshot(kind);
+  if(serial!==bdVendorRecoverySerial)return;
+  if(!Array.isArray(source?.business?.entries)||!Array.isArray(source.projects))throw Error('بیک اپ میں درست مالی ریکارڈ نہیں ملا۔');
+  bdVendorRecoverySource=source;bdVendorRecoveryPreview(source);
+ }catch(e){if(serial===bdVendorRecoverySerial)out.textContent='تلاش مکمل نہیں ہوئی: '+(e.message||'بیک اپ نہیں ملا۔');}
+ finally{if(input)input.value='';}
+}
+function bdVendorRecoveryApply(source,uid){
+ const find=()=>bdVendorRecoveryCandidates(source,db).find(x=>String(x.bill.id)===String(uid));
+ const row=find();if(source!==bdVendorRecoverySource||!row){alert('اصل بل دستیاب نہیں یا مماثل اندراج موجود ہے۔');return false;}
+ if(!confirm(row.project+' — '+row.bill.date+' — '+money(row.bill.amount)+' ریال۔ صرف اسی اصل نقد بل کو بحال کریں؟ جان بوجھ کر حذف شدہ بل بحال نہ کریں۔ دیگر ریکارڈ اور اسٹاک برقرار رہیں گے۔'))return false;
+ const fresh=find();if(!fresh)return false;
+ try{if(JSON.stringify(JSON.parse(localStorage.getItem(STORE)))!==JSON.stringify(db)){alert('فون کا محفوظ ریکارڈ بدل گیا ہے؛ دوبارہ تلاش کریں۔');return false;}}catch(e){alert('فون کا محفوظ ریکارڈ پڑھا نہیں گیا۔');return false;}
+ const b=bizData(),previous=b.entries;
+ b.entries=[...previous,JSON.parse(JSON.stringify(fresh.bill))];
+ try{persist();}catch(e){b.entries=previous;alert('اصل بل محفوظ نہیں ہوا۔');return false;}
+ bdVendorRecoverySource=null;bizRender();alert('اصل نقد بل بحال ہوگیا۔ کوئی نیا فرضی بل یا اسٹاک نہیں بنایا گیا۔');return true;
+}
 function bdVendorRender(container,entries,cutoff){
  const view=bdVendorReportView(entries),confirmed=view.confirmed;
  const records=view.rows.filter(x=>(cutoff==='9999'||(!!x.date&&String(x.date)<=cutoff))&&bdIncludedCost(x));
@@ -2386,10 +2441,11 @@ function bdVendorRender(container,entries,cutoff){
  const historical=bdVendorHistoricalBill({...db,business:{...db.business,entries}});
  const originalRows=entries.filter(x=>bdVendorOriginalId(x.id)),originalProject=(db.projects||[]).find(p=>bdVendorOriginalProject(p.id));
  if(!historical&&(originalRows.length||originalProject)){
-  container.insertAdjacentHTML('beforeend','<p class="note" style="color:#8a5b10">'+(originalRows.length?'905 ریال کے اصل بل کی شناخت یا ڈپلیکیٹ خریداری کی تصدیق درکار ہے؛ رقم دوبارہ نہیں جوڑی گئی۔':'905 ریال کا اصل محفوظ بل موجودہ ریکارڈ میں نہیں ملا؛ دوبارہ نیا بل درج نہ کریں۔')+(originalProject?' <button type="button" class="secondary bd-vendor-mini" data-project="'+bizEsc(originalProject.id)+'" onclick="bdBillOpen(this.dataset.project)">اصل بل دیکھیں</button>':'')+'</p>');
+  container.insertAdjacentHTML('beforeend','<p class="note" style="color:#8a5b10">'+(originalRows.length?'905 ریال کے اصل بل کی شناخت یا ڈپلیکیٹ خریداری کی تصدیق درکار ہے؛ رقم دوبارہ نہیں جوڑی گئی۔':'905 ریال کا اصل محفوظ بل موجودہ ریکارڈ میں نہیں ملا؛ دوبارہ نیا بل درج نہ کریں۔')+(originalRows.length&&originalProject?' <button type="button" class="secondary bd-vendor-mini" data-project="'+bizEsc(originalProject.id)+'" onclick="bdBillOpen(this.dataset.project)">اصل بل دیکھیں</button>':' <span>نیچے بیک اپ سے اصل بل تلاش کریں۔</span>')+'</p>');
  }
  if(historical&&cutoff!=='9999'&&historical.date&&String(historical.date)>cutoff)container.insertAdjacentHTML('beforeend','<p class="note">905 ریال کا اصل بل منتخب مدت کے بعد کا ہے؛ تمام ریکارڈ منتخب کریں۔</p>');
  if(historical&&!bdIncludedCost(historical)&&historical.bdManualBillExclusionConfirmed&&(cutoff==='9999'||(!!historical.date&&String(historical.date)<=cutoff)))container.insertAdjacentHTML('beforeend','<p class="note">905 ریال کا پرانا بل تصدیق کے ساتھ خرچ سے الگ ہے۔ اصل بل دیکھ کر واپس شامل کریں۔ <button type="button" class="secondary bd-vendor-mini" data-project="'+bizEsc(historical.project)+'" onclick="bdBillOpen(this.dataset.project)">اصل بل دیکھیں</button></p>');
+ container.insertAdjacentHTML('beforeend','<details '+(!historical&&originalProject?'open':'')+'><summary>بیک اپ سے گمشدہ نقد بل تلاش کریں</summary><p class="note">صرف اصل محفوظ بل تلاش ہوگا؛ پوری بیک اپ بحالی نہیں ہوگی۔ ملنے پر الگ تصدیق درکار ہے۔</p><label>بیک اپ JSON منتخب کریں<input type="file" accept=".json,application/json" onchange="bdVendorRecoveryRead(\'file\',this)"></label><button type="button" class="secondary bd-vendor-mini" onclick="bdVendorRecoveryRead(\'previous\')">فون کا پچھلا بیک اپ</button> <button type="button" class="secondary bd-vendor-mini" onclick="bdVendorRecoveryRead(\'cloud\')">Firebase بیک اپ تلاش کریں</button><div id="bdVendorRecoveryResults"></div></details>');
  if(pending.length)container.insertAdjacentHTML('beforeend','<p class="note" style="color:#8a5b10">⚠ '+pending.length+' خریداریوں کی قسم یا دکاندار غیر واضح ہے۔ اصل ریکارڈ محفوظ ہے؛ تصدیق کے بعد بقایا درست ہوگا۔</p>');
  const list=records.filter(x=>x.kind==='purchase');if(list.length)container.insertAdjacentHTML('beforeend','<details '+(pending.length?'open':'')+'><summary>خریداری کی قسم کی درستگی</summary>'+list.map(x=>'<div class="bd-vendor-correction"><span>'+bizEsc(x.date)+' · '+bizEsc(bdVendorName(x.name)||'دکان درج نہیں')+' · '+fmt(Math.round(Number(x.amount)*100))+' · '+bizEsc(bdVendorPurchaseMode(x,confirmed)==='cash'?'نقد':bdVendorPurchaseMode(x,confirmed)==='credit'?'ادھار':'غیر واضح')+'</span><button class="secondary bd-vendor-mini" type="button" data-id="'+bizEsc(x.id)+'" onclick="bdVendorClassify(this.dataset.id,\'cash\')">نقد</button><button class="secondary bd-vendor-mini" type="button" data-id="'+bizEsc(x.id)+'" onclick="bdVendorClassify(this.dataset.id,\'credit\')">ادھار</button></div>').join('')+'</details>');
 }
