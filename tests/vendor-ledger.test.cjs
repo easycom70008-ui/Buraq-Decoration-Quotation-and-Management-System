@@ -5,7 +5,7 @@ const entries=[],db={workers:[{id:'worker',name:'Worker'}],attendance:[{id:'atte
 const els=new Map(),$=id=>{if(!els.has(id))els.set(id,{value:'',files:[],innerHTML:'',insertAdjacentHTML(_,x){this.innerHTML+=x;},focus(){}});return els.get(id);};
 let approval=true,fail=false,writes=0,id=0,promptName='Ashfaq',last='';
 const ctx=vm.createContext({db,$,document:{querySelector(){return {disabled:false};}},alert:x=>{last=x;},confirm:()=>approval,prompt:()=>promptName,bdConfirmRepeated:()=>approval,id:()=>String(++id),persist(){if(fail)throw Error('quota');writes++;},bizRender(){},workerPhotoData:async()=>'',todaySaudi:()=> '2027-01-01',bdVehicleSum:rows=>rows.reduce((a,x)=>a+x.total,0),bdVehicleProjectMatch:()=>false,bdOwnerDatedReceipts:()=>[],bdOwnerCollectedTotal:()=>0});
-const names=['bizData','money','bdIncludedCost','bdCostDistinct','bdCostBusinessRows','bdReportStockDetail','bdReportBusinessRows','bdReportPeriodTotals','bdCostVehicleRows','bdPTRound','bdPTNum','bdPTKey','bdPTConfirmedFilaCoverage','bdPTBillCoverage','bdManualBillRestorePlan','bdConfirmedManualBillRepair','bdIsManualBill','bdVendorKey','bdVendorName','bdIsVendorEntry','bdVendorHistoricalBill','bdVendorConfirmedCashBill','bdVendorPurchaseMode','bdVendorLedger','bdVendorBalance','bdVendorPaymentAllowed','bdVendorClassify','bdVendorReportView','bdVendorRender','bizEsc','bizSave'];
+const names=['bizData','money','bdIncludedCost','bdCostDistinct','bdCostBusinessRows','bdReportStockDetail','bdReportBusinessRows','bdReportPeriodTotals','bdCostVehicleRows','bdPTRound','bdPTNum','bdPTKey','bdPTConfirmedFilaCoverage','bdPTBillCoverage','bdManualBillRestorePlan','bdConfirmedManualBillRepair','bdIsManualBill','bdVendorKey','bdVendorName','bdIsVendorEntry','bdVendorIdentity','bdVendorOriginalId','bdVendorOriginalProject','bdVendorHistoricalBill','bdVendorConfirmedCashBill','bdVendorPurchaseMode','bdVendorLedger','bdVendorBalance','bdVendorPaymentAllowed','bdVendorClassify','bdVendorReportView','bdVendorRender','bizEsc','bizSave'];
 vm.runInContext(names.map(extract).join('\n')+'\nlet bdBizSaving=false;',ctx);
 const vendor=()=>ctx.bdVendorLedger(ctx.bdReportBusinessRows(db.business.entries));
 const as=(name='Ashfaq')=>vendor().map.get(ctx.bdVendorKey(name));
@@ -61,6 +61,25 @@ const tx=(id,kind,amount,extra={})=>({id,kind,amount,date:'2026-12-25',project:'
  db.business.entries=[other];ctx.bdVendorRender(view,db.business.entries,'9999');assert.doesNotMatch(view.innerHTML,/2,900/);
  db.business.entries=[historical,other,tx('same-financial-amount','purchase',905,{project:'fila',billPayment:'cash'})];ctx.bdVendorRender(view,db.business.entries,'9999');assert.match(view.innerHTML,/نقد<strong[^>]*>2,900<\/strong>/);assert.equal(vendor().unnamedCash,199500);
  db.business.entries=[historical,other,...details, {...historical,id:'unrelated-second-905'}];assert.equal(vendor().unnamedCash,199500);
+ // Exercise the verified-ID path with synthetic IDs (no actual backup IDs in tests).
+ const savedMatch=ctx.bdVendorOriginalId,projectMatch=ctx.bdVendorOriginalProject;
+ ctx.bdVendorOriginalId=v=>v==='verified-bill';ctx.bdVendorOriginalProject=v=>v==='verified-project';
+ const verified={...historical,id:'verified-bill',project:'verified-project'};
+ db.projects=[{id:'verified-project',site:'Renamed project'},{id:'duplicate-name',site:'Renamed project'}];
+ db.business.entries=[{...verified,bdExcludedCost:true},other,{...verified,bdExcludedCost:true}];
+ const verifiedSnap=JSON.stringify(db),verifiedWrites=writes;
+ ctx.bdVendorRender(view,db.business.entries,'9999');assert.match(view.innerHTML,/نقد<strong[^>]*>2,900<\/strong>/);
+ assert.equal(JSON.stringify(db),verifiedSnap);assert.equal(writes,verifiedWrites);
+ db.business.entries=[{...verified,billPayment:'cash',date:''},other];
+ ctx.bdVendorRender(view,db.business.entries,'2026-12-31');assert.match(view.innerHTML,/نقد<strong[^>]*>2,900<\/strong>/);
+ ctx.bdVendorRender(view,db.business.entries,'2026-12-24');assert.doesNotMatch(view.innerHTML,/2,900/);
+ db.business.entries=[{...verified,bdExcludedCost:true,bdManualBillExclusionConfirmed:true},other];
+ ctx.bdVendorRender(view,db.business.entries,'9999');assert.doesNotMatch(view.innerHTML,/2,900/);assert.match(view.innerHTML,/اصل بل دیکھیں/);
+ db.business.entries=[{...verified,bdExcludedCost:true},other,tx('other-cash','purchase',905,{project:'verified-project',name:'',billPayment:'cash'})];
+ ctx.bdVendorRender(view,db.business.entries,'9999');assert.match(view.innerHTML,/نقد<strong[^>]*>2,900<\/strong>/);assert.doesNotMatch(view.innerHTML,/3,805/);assert.match(view.innerHTML,/تصدیق درکار/);
+ db.business.entries=[other];ctx.bdVendorRender(view,db.business.entries,'9999');assert.match(view.innerHTML,/1,995/);assert.match(view.innerHTML,/موجودہ ریکارڈ میں نہیں ملا/);
+ ctx.bdVendorOriginalId=savedMatch;ctx.bdVendorOriginalProject=projectMatch;
+ db.projects=[{id:'fila',site:'فیلا'}];
  // Manual confirmation handles a legacy unclassified bill even without linked detail, and preserves its name/photo/ID.
  db.business.entries=[historical,other];const origWorker=JSON.stringify(db.attendance),nrows=db.business.entries.length;
  ctx.bdVendorClassify('fila-bill','cash');assert.equal(vendor().unnamedCash,290000);assert.equal(db.business.entries.length,nrows);assert.equal(db.business.entries[0].name,historical.name);assert.equal(db.business.entries[0].photo,historical.photo);assert.equal(JSON.stringify(db.attendance),origWorker);
