@@ -6674,9 +6674,9 @@ $('bdOwnerTransferDialog').addEventListener('cancel',e=>{if(bdOTBusy)e.preventDe
 <dialog id="bdWorkerTransferDialog" dir="rtl" style="width:min(94vw,480px);max-height:88vh;overflow:auto;border:1px solid #16804a;border-radius:14px;padding:12px;background:#f4faf6;color:#12452d;box-sizing:border-box">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>مزدور — بینک ٹرانسفر</h2><button type="button" class="secondary" onclick="bdWTClose()">بند کریں</button></div>
 <label>مزدور منتخب کریں<select id="bdWTWorker" onchange="bdWTRows()"></select></label><p id="bdWTBalance" class="note"></p>
-<form novalidate onsubmit="event.preventDefault();bdWTSave(false)"><p id="bdWTMode" style="font-weight:bold">نئی بینک ادائیگی</p>
+<form id="bdWTForm" novalidate onsubmit="event.preventDefault();bdWTSave(false)"><p id="bdWTMode" style="font-weight:bold">نئی بینک ادائیگی</p>
 <div class="grid"><label>ادائیگی کی تاریخ<input id="bdWTDate" type="date" required></label><label>اجرت کا مہینہ<input id="bdWTMonth" type="month" required onchange="bdWTRows()"></label><label>رقم (ریال)<input id="bdWTAmount" type="number" min=".01" step=".01" inputmode="decimal" required></label></div><input type="hidden" id="bdWTBank"><input type="hidden" id="bdWTSender"><input type="hidden" id="bdWTReceiver"><input type="hidden" id="bdWTRef"><label>ادائیگی کا نوٹ<input id="bdWTNote" placeholder="اختیاری"></label><label>بینک رسید کی تصویر (اختیاری)<input id="bdWTFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label><p class="note">گیلری سے تصویر منتخب کریں۔ رقم سعودی ریال میں خود درج کریں۔</p>
-<p id="bdWTStatus" class="note" role="status" aria-live="polite"></p><div class="actions"><button id="bdWTSave" type="submit">ادائیگی محفوظ کریں</button><button id="bdWTSend" type="button" onclick="bdWTSave(true)">محفوظ + واٹس ایپ رسید</button><button id="bdWTShareAgain" type="button" class="secondary" onclick="bdWTShareSaved()" hidden>محفوظ شدہ ادائیگی واٹس ایپ کریں</button><button id="bdWTCancel" type="button" class="secondary" onclick="bdWTReset()" hidden>نئی ادائیگی</button></div></form>
+<p id="bdWTStatus" class="note" role="status" aria-live="polite"></p><div class="actions"><button id="bdWTSave" type="button" onclick="bdWTSave(false)">ادائیگی محفوظ کریں</button><button id="bdWTSend" type="button" onclick="bdWTSave(true)">محفوظ + واٹس ایپ رسید</button><button id="bdWTShareAgain" type="button" class="secondary" onclick="bdWTShareSaved()" hidden>محفوظ شدہ ادائیگی واٹس ایپ کریں</button><button id="bdWTCancel" type="button" class="secondary" onclick="bdWTReset()" hidden>نئی ادائیگی</button></div></form>
 <h3>مزدور کی پرانی ادائیگیاں (تمام مہینے)</h3><div id="bdWTRows"></div><p class="note">پہلے محفوظ شدہ ادائیگی پر رسید منسلک کریں؛ رقم دوبارہ نہیں کٹے گی۔</p></dialog>
 <script>
 let bdWTBusy=false,bdWTExisting=null,bdWTFromPay=false,bdWTShareRow=null;
@@ -6720,38 +6720,61 @@ function bdWTShareSaved(row=bdWTShareRow,automatic=false){
  catch(e){console.warn('Worker receipt share failed',e);status.textContent='ادائیگی محفوظ ہے؛ واٹس ایپ نہیں کھلا۔ دوبارہ صرف واٹس ایپ کا بٹن دبائیں۔';}
 }
 async function bdWTSave(send){
- if(bdWTBusy)return;const w=bdWTWorker(),existing=bdWTExisting;if(!w){alert('مزدور منتخب کریں۔');return;}
+ if(bdWTBusy)return;const w=bdWTWorker();let existing=bdWTExisting;if(!w){$('bdWTStatus').textContent='مزدور منتخب کریں۔';alert('مزدور منتخب کریں۔');return;}
  const date=existing?existing.date:$('bdWTDate').value,payMonth=existing?paymentMonth(existing):$('bdWTMonth').value,amount=existing?Number(existing.payment):Number($('bdWTAmount').value),bank=$('bdWTBank').value.trim(),transferSender=$('bdWTSender').value.trim(),transferReceiver=$('bdWTReceiver').value.trim(),transferRef=$('bdWTRef').value.trim(),note=$('bdWTNote').value.trim(),file=$('bdWTFile').files[0];
- if(send&&!existing&&!file&&!$('bdWTAmount').value&&bdWTShareRow){bdWTShareSaved();return;}
+ if(!existing&&!file&&!$('bdWTAmount').value&&bdWTShareRow){
+  if(send)bdWTShareSaved();else $('bdWTStatus').textContent='ادائیگی پہلے ہی محفوظ ہے؛ دوبارہ رقم درج نہیں ہوئی۔';
+  return;
+ }
  if(send&&existing&&!file){bdWTShareSaved(existing);return;}
  if(!Number.isFinite(amount)||amount<=0||(!existing&&(!bdOTDateValid(date)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(payMonth)||Math.abs(amount*100-Math.round(amount*100))>1e-5))){alert('درست رقم، تاریخ اور اجرت کا مہینہ درج کریں۔');return;}if(existing&&!file){alert('رسید کی تصویر منتخب کریں۔');return;}
  
- bdWTBusy=true;for(const key of ['Save','Send','Cancel'])$('bdWT'+key).disabled=true;const snapshot=existing?{workerId:existing.workerId,date:existing.date,payment:existing.payment,payMonth:existing.payMonth}:null;
+ bdWTBusy=true;for(const key of ['Save','Send','Cancel','ShareAgain'])$('bdWT'+key).disabled=true;
+ $('bdWTStatus').textContent='ادائیگی محفوظ کی جا رہی ہے، انتظار کریں۔';
+ const snapshot=existing?{workerId:existing.workerId,date:existing.date,payment:existing.payment,payMonth:existing.payMonth}:null;
  try{const proof=file?await bdOTReadFile(file):existing?.transferFile||null;if(w!==bdWTWorker()||!db.workers.includes(w)||bdWTExisting!==existing||(existing&&(!db.attendance.includes(existing)||Object.keys(snapshot).some(k=>snapshot[k]!==existing[k]))))throw Error('مزدور یا ادائیگی تبدیل ہوئی؛ دوبارہ کھولیں۔');
  const row={id:id(),workerId:w.id,date,payMonth,paymentTime:saudiStamp().time,type:0,payment:bdFinalRound(amount),note,kind:'payment',method:'bank',bank:existing?.bank??bank,transferRef:existing?.transferRef??transferRef,transferSender:existing?.transferSender??transferSender,transferReceiver:existing?.transferReceiver??transferReceiver,...(proof?{transferFile:proof}:{})};
- if(!existing&&send){
+ // Both buttons apply the same duplicate protection. A retry is not a new payment.
+ if(!existing){
    const matches=bdWTPayments(w.id).filter(r=>r.date===date&&paymentMonth(r)===payMonth&&Number(r.payment)===row.payment);
-   const shareable=matches.filter(r=>(!note||note===String(r.note||''))&&(!proof||(proof.sha256&&proof.sha256===r.transferFile?.sha256)||(proof.data&&proof.data===r.transferFile?.data))&&(!transferRef||bdOTNorm(transferRef)===bdOTNorm(r.transferRef)));
+   const compatible=matches.filter(r=>(!note||note===String(r.note||''))&&(!transferRef||bdOTNorm(transferRef)===bdOTNorm(r.transferRef)));
+   const sameProof=r=>!proof||(proof.sha256&&proof.sha256===r.transferFile?.sha256)||(proof.data&&proof.data===r.transferFile?.data);
    if(matches.length){
-     if(shareable.length===1){bdWTBusy=false;bdWTReset(payMonth);bdWTShareSaved(shareable[0]);return;}
-     $('bdWTStatus').textContent='ملتی جلتی ادائیگی پہلے درج ہے۔ نیچے درست پرانی ادائیگی سے رسید منسلک یا واٹس ایپ کریں؛ نئی رقم شامل نہیں ہوئی۔';return;
+     if(compatible.length===1&&sameProof(compatible[0])){
+       const saved=compatible[0];bdWTBusy=false;bdWTReset(payMonth);bdWTRememberShare(saved);
+       $('bdWTStatus').textContent='ادائیگی پہلے ہی محفوظ ہے؛ دوبارہ رقم درج نہیں ہوئی۔';
+       if(send)bdWTShareSaved(saved);return;
+     }
+     // One unambiguous older payment without a receipt: attach only after confirmation.
+     if(matches.length===1&&compatible.length===1&&proof&&!compatible[0].transferFile){
+       const previous=compatible[0];
+       if(!confirm('اسی مزدور، تاریخ، مہینے اور رقم کی ادائیگی پہلے درج ہے۔ کیا صرف اس پر رسید منسلک کریں؟ رقم دوبارہ شامل نہیں ہوگی۔')){
+         $('bdWTStatus').textContent='کوئی نئی ادائیگی محفوظ نہیں ہوئی۔';return;
+       }
+       existing=previous;
+       for(const key of ['bank','transferRef','transferSender','transferReceiver'])row[key]=previous[key]??row[key];
+     }else if(!send&&compatible.length===0&&note&&matches.every(r=>String(r.note||'')!==note)){
+       // A separately described real transaction may still be recorded after explicit confirmation.
+       if(!bdConfirmRepeated()){$('bdWTStatus').textContent='کوئی نئی ادائیگی محفوظ نہیں ہوئی۔';return;}
+     }else{
+       $('bdWTStatus').textContent='ملتی جلتی ادائیگی پہلے درج ہے۔ نیچے درست پرانی ادائیگی سے رسید منسلک یا واٹس ایپ کریں؛ نئی رقم شامل نہیں ہوئی۔';return;
+     }
    }
  }
  if(bdWTDuplicate(db,row,existing))throw Error(send?'یہ رسید یا ریفرنس پہلے ہی درج ہے۔ پرانی ادائیگی کے واٹس ایپ بٹن سے رسید بھیجیں؛ نئی رقم شامل نہیں ہوئی۔':'یہ ٹرانسفر ریفرنس یا رسید پہلے ہی درج ہے۔');
- if(!existing&&bdSimilarPayment(w.id,date,payMonth,row.payment)&&!bdConfirmRepeated())return;
  const savedIndex=existing?db.attendance.indexOf(existing):db.attendance.length;
  bdWTCommit(db,row,existing,()=>localStorage.setItem(STORE,JSON.stringify(db)));
  // The amount has been committed. No later share/UI failure may report it as unsaved.
  const savedRow=db.attendance[savedIndex];
  try{window.bdReceiptSaved?.(file);}catch(e){console.warn('Receipt inbox cleanup failed',e);}
- if(!existing&&bdWTFromPay&&String($('payWorker').value)===String(w.id)&&Number($('payAmount').value)===row.payment&&$('payDate').value===date&&$('payMonth').value===payMonth){$('payAmount').value=0;$('payNote').value='';}
+ if(bdWTFromPay&&String($('payWorker').value)===String(w.id)&&Number($('payAmount').value)===row.payment&&$('payDate').value===date&&$('payMonth').value===payMonth){$('payAmount').value=0;$('payNote').value='';}
  try{renderManager();if(window.bdMenuHubMode==='worker'&&String(window.bdMenuWorkerId)===String(w.id))bdMenuWorkerDraw(w);}catch(e){console.warn('Worker transfer view refresh failed',e);}
  bdWTBusy=false;
  try{bdWTReset(payMonth);}catch(e){console.warn('Worker transfer form refresh failed',e);$('bdWTAmount').value='';$('bdWTFile').value='';}
  $('bdWTStatus').textContent=existing?'رسید منسلک ہوگئی؛ رقم نہیں بدلی۔':'بینک ادائیگی محفوظ ہوگئی۔';
  bdWTRememberShare(savedRow);
  if(send)bdWTShareSaved(savedRow,true);
- }catch(e){$('bdWTStatus').textContent=e.message||'محفوظ نہیں ہوا۔';alert($('bdWTStatus').textContent);}finally{bdWTBusy=false;for(const key of ['Save','Send','Cancel'])$('bdWT'+key).disabled=false;}
+ }catch(e){$('bdWTStatus').textContent=e.message||'محفوظ نہیں ہوا۔';alert($('bdWTStatus').textContent);}finally{bdWTBusy=false;for(const key of ['Save','Send','Cancel','ShareAgain'])$('bdWT'+key).disabled=false;}
 }
 $('bdWorkerTransferDialog').addEventListener('cancel',e=>{if(bdWTBusy)e.preventDefault();});
 </script>

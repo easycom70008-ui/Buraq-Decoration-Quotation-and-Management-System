@@ -119,6 +119,32 @@ async function worker(amount,name){$('bdWTAmount').value=String(amount);file('bd
  $('bdWTAmount').value='35';file('bdWT',null);await context.bdWTSave(false);
  const afterPlain=stores.get('test'),plainCount=calls.length;assert.equal(db.attendance.length,3);assert.equal($('bdWTShareAgain').hidden,false);
  await context.bdWTSave(true);assert.equal(calls.length,plainCount+1);assert.equal(stores.get('test'),afterPlain);assert.equal(context.workerTotals(w,'2026-12').paid,560);
+ // Both marked controls call the same guarded save function (explicit click handlers).
+ assert.match(html,/<button id="bdWTSave" type="button" onclick="bdWTSave\(false\)">/);
+ assert.match(html,/<button id="bdWTSend" type="button" onclick="bdWTSave\(true\)">/);
+ // A 500 SAR payment entered earlier must receive only the new photo, never another charge.
+ db.attendance=[{id:'prior',kind:'payment',workerId:'w',type:0,date:'2026-12-30',payMonth:'2026-12',payment:500,note:'',bank:'Historic bank'}];
+ context.bdWorkerTransferOpen('w','2026-12');
+ $('bdWTAmount').value='500';file('bdWT','first-proof');approve=false;await context.bdWTSave(false);
+ assert.equal(db.attendance.length,1);assert.equal(db.attendance[0].transferFile,undefined);
+ approve=true;await context.bdWTSave(false);
+ assert.equal(db.attendance.length,1);assert.equal(db.attendance[0].id,'prior');assert.equal(db.attendance[0].payment,500);
+ assert.equal(db.attendance[0].bank,'Historic bank');assert.ok(db.attendance[0].transferFile);assert.equal(context.workerTotals(w,'2026-12').paid,500);
+ const attached=stores.get('test');$('bdWTAmount').value='500';file('bdWT','first-proof');
+ await context.bdWTSave(false);assert.equal(stores.get('test'),attached);assert.equal(db.attendance.length,1);
+ $('bdWTAmount').value='500';file('bdWT','different-second-proof');await context.bdWTSave(false);
+ assert.equal(stores.get('test'),attached);assert.match($('bdWTStatus').textContent,/پہلے درج/);
+ // Repeat on the WhatsApp button against a different historic record with no image.
+ db.attendance.push({id:'prior2',kind:'payment',workerId:'w',type:0,date:'2026-12-30',payMonth:'2026-12',payment:150});
+ $('bdWTAmount').value='150';file('bdWT','second-proof');const shares=calls.length;
+ await Promise.all([context.bdWTSave(true),context.bdWTSave(false)]);
+ assert.equal(db.attendance.length,2);assert.equal(db.attendance[1].id,'prior2');assert.ok(db.attendance[1].transferFile);
+ assert.equal(context.workerTotals(w,'2026-12').paid,650);assert.equal(calls.length,shares+1);
+ const both=stores.get('test');file('bdWT',null);await context.bdWTSave(true);assert.equal(stores.get('test'),both);
+ // A different note explicitly identifies a separate real payment, never a silent duplicate.
+ $('bdWTAmount').value='150';$('bdWTNote').value='second real payment';approve=false;await context.bdWTSave(false);assert.equal(db.attendance.length,2);
+ approve=true;await context.bdWTSave(false);assert.equal(db.attendance.length,3);assert.equal(context.workerTotals(w,'2026-12').paid,800);
+ console.log('PASS: both buttons, existing payment with missing receipt, explicit attachment consent, double-click, no duplicate, original ID and bank preserved, and distinct payment confirmation.');
  // The actual URL builder uses same-tab navigation on worker receipt without changing existing callers.
  const navigate=[];context.window.location={assign:url=>navigate.push(url)};
  vm.runInContext(extract('openWhatsApp'),context);
