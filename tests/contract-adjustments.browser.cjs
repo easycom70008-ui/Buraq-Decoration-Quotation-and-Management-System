@@ -32,10 +32,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await open(0);
  assert.match(await detail.innerText(),/پہلے سے محفوظ اضافی کام/);
  assert.match(await detail.innerText(),/300\.00/);
- assert.match(await detail.innerText(),/1,500\.00/);
- assert.match(await detail.innerText(),/اصل \/ غیر مختص لاگت[\s\S]*300\.00/);
- assert.equal(await detail.locator('details').count(),1);
- await detail.locator('summary').click();assert.match(await detail.innerText(),/پرانا کام/);
+ assert.match(await detail.innerText(),/2,000\.00/);
+ assert.match(await detail.innerText(),/کل اخراجات[\s\S]*100\.00/);
+ assert.equal(await detail.locator('details').count(),2);
+ await detail.locator('summary').first().click();assert.match(await detail.innerText(),/پرانا کام/);
  assert.equal(await page.evaluate(()=>JSON.stringify(db)),initialSnapshot);
  await detail.getByRole('button',{name:'‹ تمام ٹھیکے'}).click();
  await open(1);assert.doesNotMatch(await detail.innerText(),/پہلے سے محفوظ اضافی کام/);await change(300,200,'2,600');let a=await totals();assert.equal(a.works[1].contract,2600);assert.equal(a.works[1].received,500);assert.equal(a.works[1].cost,700);assert.equal(a.works[1].balance,2100);assert.equal(a.works[1].profit,1900);assert.equal(a.works[0].contract,300);assert.equal(a.bill.contract,4900);assert.equal(a.bill.balance,2900);
@@ -46,7 +46,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await detail.locator('[name=minus]').fill('100');await detail.getByRole('button',{name:'محفوظ کریں',exact:true}).click();assert.equal((await totals()).bill.contract,4900);
  await page.evaluate(()=>{Storage.prototype.setItem=window.originalSet;});
  await detail.getByRole('button',{name:'‹ تمام ٹھیکے'}).click();await open(0);await change(100,50,'2,350');a=await totals();assert.equal(a.bill.base,2350);assert.equal(a.bill.contract,4950);assert.equal(a.bill.balance,2950);assert.equal(a.other.contract,900);
- assert.equal(a.works[0].contract,300);assert.equal(a.works[1].contract,2600);assert.equal(a.bill.contract,4950);assert.equal(a.bill.balance,2950);assert.equal(a.alloc,1500);assert.deepEqual(a.expenses,data.business.entries);assert.deepEqual(a.receipt,data.projects[0].receiptLog);assert.equal(a.p.quote,2000);assert.equal(a.extras[1].amount,2500);
+ assert.equal(a.works[0].contract,300);assert.equal(a.works[1].contract,2600);assert.equal(a.bill.contract,4950);assert.equal(a.bill.balance,2950);assert.equal(a.alloc,300);assert.deepEqual(a.expenses,data.business.entries);assert.deepEqual(a.receipt,data.projects[0].receiptLog);assert.equal(a.p.quote,2000);assert.equal(a.extras[1].amount,2500);
  await page.reload({waitUntil:'load'});await page.evaluate(()=>bdSimplePT('extra','p'));await open(1);assert.equal(await detail.locator('[name=plus]').inputValue(),'300');assert.equal(await detail.locator('[name=minus]').inputValue(),'200');assert.equal((await totals()).bill.balance,2950);
  await page.screenshot({path:'/tmp/buraq-contract-mobile.png'});
  assert.equal(await page.evaluate(()=>{const d=document.querySelector('#bdContractDetail');return d.scrollWidth<=d.clientWidth+1}),true);
