@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8'),lines=html.split('\n');
+function extract(name){const i=lines.findIndex(l=>l.startsWith('function '+name+'('));assert.ok(i>=0,name);if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((l,n)=>n>i&&l==='}');assert.ok(j>i,name);return lines.slice(i,j+1).join('\n');}
+const names=['bdFinalMoney','bdFinalRound','bdOwnerReceiptSummary','bdOwnerCollectedTotal','bdFinalAmounts','bdCostDistinct','bdIncludedCost','bdPTData','bdPTNum','bdPTRound','bdPTKey','bdProjectIsCompleted','bdWorkPending','bdWorkAllDone','bdMenuGroup','bdPTProjectResult','bdPTExpenseBreakdown','bdExpenseCustomItems','bdExpenseCustomName','bdPTMaterialSources','bdPTInventory','bdIsManualBill','bdReportStockDetail','bdPTTotals','bdPTAddExtra','bdWorkValidate','bdWorkCosts','bdWorkExpenseCandidates','bdWorkFind','bdWorkLinkExpense','bdWorkUnlinkExpense','bdWorkAddExpense'];
+const date='2027-01-02',p={id:'demo',site:'امی احمد اسکان',owner:'امی احمد',quote:2000,received:1500,status:'مکمل',start:'2026-12-19',end:'2026-12-20',workers:[],infoV1:{workType:'جپسم'}};
+const db={workers:[],attendance:[],projects:[p],business:{entries:[{id:'old',project:'demo',kind:'purchase',item:'جپسم',amount:800,date:'2026-12-19'},{id:'paint-existing',project:'demo',kind:'expense',note:'رنگ کے اوزار',amount:50,date}],quotes:[],projectToolsV1:{lots:[],moves:[],extras:[],labor:[],offers:[]}}};
+const original=JSON.stringify(p),values={ExtraType:'رنگ',ExtraWorkStatus:'جاری',ExtraNote:'رنگ کا کام',ExtraAmount:'1000',ExtraDate:date,ExtraEnd:''},alerts=[];
+let seq=0,accept=false,fail=false,ctx;
+const els={bdPTExtraStatus:{}};
+ctx=vm.createContext({db,bdPTEditingExtra:null,bdPTProject:()=>p,bdPTVal:k=>values[k],bdPTResetExtra:()=>{ctx.bdPTEditingExtra=null;},$:(k)=>els[k],todaySaudi:()=>date,id:()=>String(++seq),alert:m=>alerts.push(m),confirm:()=>accept,bdOrgProject:id=>db.projects.find(p=>p.id===id),bdPTCommit:(t,e)=>{if(fail)return false;db.business.projectToolsV1=t;if(e)db.business.entries=e;return true;},bdVehicleLegacySiteKey:x=>x,bdVehicleProjectMatch:()=>false,bdVehicleSum:()=>0,bdCostVehicleRows:x=>x,bdAttendanceAudit:()=>({included:[],conflicts:[]}),bdPTBillCoverage:()=>new Map(),money:n=>Number(n).toFixed(2)});
+vm.runInContext(names.map(extract).join('\n'),ctx);
+const t=()=>db.business.projectToolsV1,e=()=>db.business.entries,tot=()=>ctx.bdPTTotals(p,t(),e(),[],[],[],[],[p]);
+assert.equal(tot().contract,2000);assert.equal(tot().cost,850);assert.equal(ctx.bdMenuGroup(p),'done');
+ctx.bdPTAddExtra();assert.equal(t().extras.length,1);let x=t().extras[0];assert.equal(x.workType,'رنگ');assert.equal(tot().contract,3000);assert.equal(tot().balance,1500);assert.equal(ctx.bdMenuGroup(p),'active');assert.equal(JSON.stringify(p),original);
+assert.equal(ctx.bdWorkValidate('رنگ','مکمل',date,'',date),false);
+assert.equal(ctx.bdWorkValidate('رنگ','مکمل',date,'2026-12-20',date),false);
+ctx.bdWorkLinkExpense(p.id,x.id,'entries','paint-existing');assert.equal(tot().cost,850);assert.equal(ctx.bdWorkCosts(p,x,t(),e()).total,50);ctx.bdWorkLinkExpense(p.id,x.id,'entries','paint-existing');assert.equal(tot().cost,850);
+ctx.bdWorkAddExpense(p.id,x.id,'purchase','250',date,'پینٹ');ctx.bdWorkAddExpense(p.id,x.id,'labor','200',date,'رنگ کی الگ اجرت');ctx.bdWorkAddExpense(p.id,x.id,'expense','75',date,'برش');assert.equal(tot().cost,1375);
+let w=ctx.bdWorkCosts(p,x,t(),e());assert.equal(w.total,575);assert.equal(w.material,250);assert.equal(w.labor,200);assert.equal(w.other,125);assert.equal(x.amount-w.total,425);assert.equal(tot().profit,1625);
+ctx.bdWorkAddExpense(p.id,x.id,'purchase','250',date,'پینٹ');assert.equal(tot().cost,1375);
+fail=true;ctx.bdWorkAddExpense(p.id,x.id,'expense','20',date,'ناکام');fail=false;assert.equal(tot().cost,1375);
+accept=true;ctx.bdWorkUnlinkExpense(p.id,x.id,'entries','paint-existing');assert.equal(tot().cost,1375);assert.equal(ctx.bdWorkCosts(p,x,t(),e()).total,525);ctx.bdWorkLinkExpense(p.id,x.id,'entries','paint-existing');
+ctx.bdPTEditingExtra={id:x.id,project:p.id};values.ExtraWorkStatus='مکمل';values.ExtraEnd=date;ctx.bdPTAddExtra();assert.equal(t().extras.length,1);assert.equal(ctx.bdMenuGroup(p),'done');assert.equal(tot().balance,1500);assert.equal(tot().cost,1375);assert.equal(JSON.stringify(p),original);
+assert.ok(html.includes("btn('+ اضافی کام','extra')"));assert.ok(html.includes('onclick="bdWorkFromInfo()"'));
+console.log('PASS: existing original project unchanged, approved extra counted once, existing cost linked without duplication, new material/labor/other, duplicate rejection, failed write, unlink, completion and balance.');
