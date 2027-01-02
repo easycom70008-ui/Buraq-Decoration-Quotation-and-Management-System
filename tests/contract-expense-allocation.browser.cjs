@@ -10,9 +10,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.addInitScript(({data,vehicle,stock})=>{if(!localStorage.getItem('quotation_manager_v1')){localStorage.setItem('quotation_manager_v1',JSON.stringify(data));localStorage.setItem('vehicle_trip_logs_v1',JSON.stringify(vehicle));localStorage.setItem('buraq_stock_entries_v1',JSON.stringify(stock));}},{data,vehicle,stock});
  await page.goto('http://buraq.test/',{waitUntil:'load'});await page.evaluate(()=>bdSimplePT('extra','p'));
  const detail=page.locator('#bdContractDetail'),open=async i=>{await page.getByRole('button',{name:'ٹھیکے کا الگ صفحہ کھولیں',exact:true}).nth(i).click();};
- await open(0);assert.match(await detail.innerText(),/غیر منسلک اخراجات — 520\.00/);
- const buttons=detail.getByRole('button',{name:'اس ٹھیکے سے منسلک کریں',exact:true});assert.equal(await buttons.count(),5);
- for(let i=0;i<5;i++)await buttons.first().click();
+ await open(0);assert.match(await detail.innerText(),/غیر منسلک اخراجات — 280\.00/);assert.match(await detail.locator('.summary').first().innerText(),/کل اخراجات[\s\S]*240\.00/);
+ const buttons=detail.getByRole('button',{name:'اس ٹھیکے سے منسلک کریں',exact:true});assert.equal(await buttons.count(),3);
+ for(let i=0;i<3;i++)await buttons.first().click();
  assert.match(await detail.locator('.summary').first().innerText(),/کل اخراجات[\s\S]*520\.00[\s\S]*1,780\.00/);
  assert.equal(await buttons.count(),0);
  assert.equal(await page.evaluate(()=>{const p=db.projects[0],t=bdPTData();return bdPTTotals(p,t,db.business.entries,db.attendance,db.workers,getVehicleLogs(),getStockEntries(),db.projects).netCost}),520);
@@ -20,6 +20,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.reload({waitUntil:'load'});await page.evaluate(()=>bdSimplePT('extra','p'));await open(0);assert.match(await detail.locator('.summary').first().innerText(),/520\.00[\s\S]*1,780\.00/);
  assert.equal(await page.evaluate(()=>{const d=document.querySelector('#bdContractDetail');return d.scrollWidth<=d.clientWidth+1}),true);
  assert.deepEqual(await page.evaluate(()=>({entries:db.business.entries,attendance:db.attendance,vehicle:getVehicleLogs(),stock:getStockEntries()})),{entries:data.business.entries,attendance:data.attendance,vehicle,stock});
- assert.deepEqual(errors,[]);console.log('PASS: 390px mobile contract UI, five original rows linked, 520 costs and 1780 profit, second contract untouched, reloaded, no horizontal overflow, original records unchanged.');
+ assert.deepEqual(errors,[]);console.log('PASS: 390px mobile contract UI, two date-attributed attendance rows and three manually linked rows, 520 costs and 1780 profit, second contract untouched, reloaded, no horizontal overflow, original records unchanged.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
