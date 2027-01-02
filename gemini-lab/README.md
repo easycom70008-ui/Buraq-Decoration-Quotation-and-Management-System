@@ -1,0 +1,8 @@
+# براق ڈیکوریشن — محفوظ Gemini آزمائش (غیر فعال)
+- Existing application, Firebase, service worker, database and receipt flows are untouched.
+- Open index.html locally for a mobile Urdu mock preview. This is NOT live OCR. It has no upload, network calls, secret input, storage or save action.
+- Fixed fictional samples: 285.50 SAR material invoice, 500.00 SAR bank receipt. No real names/accounts.
+- Run `node --test gemini-lab/*.test.cjs` for offline mocked tests.
+- The separate server-side Node smoke test permits only the two hardcoded fictional images. It is disabled by default; it needs a developer-controlled secret environment, verified free model/quota and an explicit `GEMINI_LIVE_TEST=YES` opt-in. From a secure terminal on a developer machine, with the secret provisioned out-of-band into GEMINI_API_KEY and billing confirmed off, run `node gemini-lab/scan.cjs bill` or `node gemini-lab/scan.cjs receipt`. Never put keys in Git, client source, screenshots, commands in chat, or browser storage.
+- Live calls are NOT tested or enabled in this branch. Do not deploy; do not make this a public proxy. Google free-tier terms prohibit submitting sensitive, confidential or personal inputs: https://ai.google.dev/gemini-api/terms . Real bank receipts and confidential bills must remain local/manual, or use a separate authorized and privacy-reviewed solution. An eventual production integration needs secure authentication, usage controls, product privacy review, and separate approval. No database writes are implemented.
+- Reference: https://ai.google.dev/gemini-api/docs/image-understanding and https://ai.google.dev/gemini-api/docs/structured-output .

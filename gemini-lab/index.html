@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>براق ڈیکوریشن — AI آزمائش</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3ef;color:#153a2b;font-family:system-ui,sans-serif;line-height:1.55}main{max-width:440px;margin:auto;padding:12px}header{background:#064e3b;color:white;padding:14px 16px;border-radius:14px}h1{font-size:19px;margin:0}p{font-size:13px;margin:6px 0}section{background:white;border:1px solid #d1e2d7;border-radius:14px;margin-top:10px;padding:12px}.row{display:flex;gap:8px}button{font:inherit;font-size:14px;border-radius:9px;padding:9px;border:1px solid #9cbaa8;background:#fff;color:#064e3b;flex:1;min-height:44px;cursor:pointer}button[aria-pressed="true"],button.primary{background:#064e3b;color:white;border-color:#064e3b}button:disabled{opacity:.55;cursor:not-allowed}.sample{margin:10px auto;border-radius:8px;border:1px solid #ddd;width:100%;display:block}.label{color:#436d59;font-size:12px}label{display:block;font-size:13px;margin:7px 0}output{display:block;min-height:28px;padding:3px 9px;background:#edf5ef;border-radius:6px;font-size:16px;font-weight:600;direction:ltr;text-align:left;overflow-wrap:anywhere}.notice{background:#fff7e4;border:1px solid #e7d29f;padding:9px;border-radius:9px;font-size:12px;color:#63471b}h2{font-size:15px;margin:0 0 5px}#status{font-size:13px;margin-top:8px;min-height:20px}footer{text-align:center;color:#52735e;font-size:12px;margin:14px 0}
+</style></head><body><main>
+<header><h1>براق ڈیکوریشن — AI اسکینر</h1><p>محفوظ آزمائشی نمونہ، اصل حساب سے الگ</p></header>
+<section><div class="notice">یہ صرف فرضی نمونہ ہے۔ حقیقی بل، رسید، ذاتی معلومات اور API Key اس صفحے پر نہ دیں۔</div><p class="label">فرضی دستاویز منتخب کریں</p><div class="row">
+<button id="bill" aria-pressed="true">سامان کا بل</button><button id="receipt" aria-pressed="false">بینک رسید</button></div>
+<img id="sample" class="sample" alt="فرضی دستاویز کا نمونہ">
+<button id="preview" class="primary" style="width:100%">نمونہ نتیجہ دیکھیں</button><div id="status" role="status">ابھی AI سے رابطہ نہیں کیا گیا۔</div></section>
+<section id="result" hidden><h2>نمونہ نتیجہ — AI نہیں</h2>
+<label>رقم <output id="amount"></output></label><div class="row"><label style="flex:1">کرنسی <output id="currency"></output></label><label style="flex:1">تاریخ <output id="date"></output></label></div><label>دکاندار / بینک <output id="party"></output></label>
+<button id="reset" style="width:100%">نتیجہ بند کریں</button><p>کوئی مالی اندراج نہیں بنایا جائے گا۔</p></section><footer>کوئی ڈیٹا، ادائیگی یا بیک اپ تبدیل نہیں ہوتا۔</footer>
+</main><script src="fixtures.js"></script><script src="demo.js"></script></body></html>
