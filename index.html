@@ -3279,7 +3279,7 @@ start();updateButtons();
 #bdContractDetail .bd-contract-attendance-title{margin:7px 0 5px;padding:7px 9px;background:#064e3b;color:#fff;border-radius:8px;font-size:14px;font-weight:bold;text-align:center}
 #bdContractDetail .bd-contract-attendance-scroll{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow-x:auto;direction:rtl;border:1px solid #16704a;border-radius:8px;margin:4px 0}
 #bdContractDetail .bd-contract-attendance-table{width:100%!important;max-width:none!important;table-layout:fixed!important;border-collapse:separate;border-spacing:0;direction:rtl;margin:0!important}
-#bdContractDetail .bd-contract-attendance-table :is(th,td){box-sizing:border-box;font-size:11px!important;padding:3px 2px!important;text-align:center!important;vertical-align:middle;line-height:1.25;white-space:normal;word-break:normal;overflow-wrap:anywhere;border-bottom:1px solid #c9dfd0;border-inline-end:1px solid #c9dfd0}
+#bdContractDetail .bd-contract-attendance-table :is(th,td){box-sizing:border-box;font-size:11px!important;padding:2px!important;text-align:center!important;vertical-align:middle;line-height:1.2;white-space:normal;word-break:normal;overflow-wrap:anywhere;border-bottom:1px solid #c9dfd0;border-inline-end:1px solid #c9dfd0}
 #bdContractDetail .bd-contract-attendance-table thead th:first-child{width:76px!important}
 #bdContractDetail .bd-contract-attendance-table thead th:last-child{width:54px!important}
 #bdContractDetail .bd-contract-attendance-table thead th span{display:block;white-space:normal;overflow-wrap:anywhere}
@@ -3287,8 +3287,9 @@ start();updateButtons();
 #bdContractDetail .bd-contract-attendance-table :is(th,td):last-child{border-inline-end:0}
 #bdContractDetail .bd-contract-attendance-table thead th{background:#064e3b!important;color:#fff!important;font-weight:bold}
 #bdContractDetail .bd-contract-attendance-table .bd-contract-attendance-photo{display:block;width:26px;height:26px;object-fit:cover;border-radius:50%;margin:0 auto 2px;border:1px solid #fff}
-#bdContractDetail .bd-contract-attendance-table .bd-contract-attendance-present{color:#08743a;background:#e8f5eb;font-size:16px!important;font-weight:bold}
+#bdContractDetail .bd-contract-attendance-table .bd-contract-attendance-present{color:#08743a;background:#e8f5eb;font-size:14px!important;font-weight:bold}
 #bdContractDetail .bd-contract-attendance-table .bd-contract-attendance-date{background:#f8fcf9!important;color:#173e2b!important;font-size:11px!important;white-space:normal;overflow-wrap:anywhere}
+#bdContractDetail .bd-contract-attendance-date.bd-contract-attendance-short-date{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-family:Arial,sans-serif;direction:ltr;unicode-bidi:isolate}
 #bdContractDetail .bd-contract-attendance-table .bd-contract-attendance-total{font-weight:bold}
 #bdContractDetail .bd-contract-attendance-table tfoot :is(th,td){background:#e1f2e7!important;color:#064e3b!important;font-weight:bold;border-bottom:0}
 #bdContractDetail .bd-contract-attendance-table tfoot td:last-child{background:#064e3b!important;color:white!important}
@@ -4096,7 +4097,10 @@ function bdContractCostUI(p,x,ledger){
   cell(head,'مزدوری','th').title='مزدوری (ریال)';
   const body=table.createTBody();
   for(const [day,rows] of [...days].sort(([a],[b])=>a.localeCompare(b))){
-   const tr=body.insertRow(),date=day||'نامعلوم',dateCell=cell(tr,date,'th','bd-contract-attendance-date');dateCell.dir='ltr';
+   const tr=body.insertRow(),date=day||'نامعلوم';
+   const isoDate=/^(\d{4})-(\d{2})-(\d{2})$/.exec(day),displayDate=isoDate?isoDate[3]+'/'+isoDate[2]+'/'+isoDate[1].slice(-2):date;
+   const dateCell=cell(tr,displayDate,'th','bd-contract-attendance-date');dateCell.dir='ltr';dateCell.title=date;dateCell.setAttribute('aria-label',date);
+   if(isoDate)dateCell.classList.add('bd-contract-attendance-short-date');
    for(const [key,workerRows] of workers){
     const entries=rows.filter(r=>workerKey(r)===key);
     if(!entries.length){cell(tr,'—');continue;}
