@@ -391,6 +391,13 @@ if ('serviceWorker' in navigator) {
 #bdMenuBar{position:sticky;top:0;z-index:12;display:flex;gap:7px;align-items:center;background:#f0f8f2;padding:5px;border-bottom:1px solid #bedac7;border-radius:0 0 8px 8px;margin-bottom:8px}#bdMenuBar button{font-size:12px;min-height:32px;padding:5px 9px}
 @media screen{#bdMenuProjectHeading.bd-menu-duplicate-heading{display:none!important}}
 #bdMenuBarTitle.bd-menu-project-title{display:flex;align-items:center;gap:5px;min-width:0;line-height:1.35}#bdMenuBarTitle .bd-menu-project-name{min-width:0;overflow-wrap:anywhere}#bdMenuBarTitle .bd-menu-project-state{flex:none;white-space:nowrap;color:#15803d;font-size:12px;font-weight:700}#bdMenuBarTitle .bd-menu-project-state.bd-menu-project-paused{color:#92600d}
+/* Project detail header: give the name and status their own full-width mobile row. */
+@media (max-width:600px){
+ #bdMenuBar:has(>#bdMenuBarTitle.bd-menu-project-title){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #bdMenuBar:has(>#bdMenuBarTitle.bd-menu-project-title)>button{min-width:0;width:100%;white-space:nowrap!important}
+ #bdMenuBarTitle.bd-menu-project-title{grid-column:1/-1;width:100%;justify-content:safe center;overflow-x:auto;white-space:nowrap;padding:3px 0}
+ #bdMenuBarTitle.bd-menu-project-title .bd-menu-project-name{flex:none;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+}
 #bdMenuBar[hidden],#bdMenuHub [hidden],#sitePage [hidden],.bd-menu-muted{display:none!important}
 .bd-menu-card{border:1px solid #b9d7c5;border-radius:11px;padding:10px;background:white;margin:7px 0;min-width:0}
 .bd-menu-list-button{display:flex!important;width:100%;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;background:#e9f5ec!important;color:#07533e!important;border:1px solid #b5d7c0!important;border-radius:10px!important;text-align:right;padding:10px!important}.bd-menu-list-button span{min-width:0;overflow-wrap:anywhere}.bd-menu-list-button small{display:block;color:#426553;font-weight:400}
