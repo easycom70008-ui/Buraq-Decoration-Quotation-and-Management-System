@@ -965,14 +965,14 @@ function bdOrganizedCard(p,month){
  const opened=[...document.querySelectorAll('[data-bd-org-att]')].some(x=>x.dataset.bdOrgAtt===String(p.id)&&x.open);
  return '<article class="bd-project bd-org-card" data-gs-project="'+esc(p.id)+'" data-bd-org-search="'+esc([p.site,p.owner,p.location,p.phone].filter(Boolean).join(' '))+'"><div class="bd-org-head">'+(photo?'<img src="'+esc(photo)+'" alt="بلڈنگ">':'<span class="bd-org-placeholder">🏢</span>')+'<div style="min-width:0;flex:1"><h3>'+esc(p.site||p.owner||'پروجیکٹ')+'</h3><small>'+esc(p.owner||'')+(p.location?' · '+esc(p.location):'')+'</small><br><span class="bd-project-status">'+esc(p.status||'جاری')+'</span></div></div><div class="bd-org-stats">'+stat('کل کوٹیشن / آخری بل',a.contract)+stat('وصول شدہ رقم',a.received)+stat(a.balance<0?'زائد وصولی':'مالک کا بقایا',Math.abs(a.balance))+stat('اضافی کام',a.extra)+'</div>'+
  (typeof bdPTForecastAlert==='function'?bdPTForecastCard(p):'')+
- '<div class="bd-org-grid">'+btn('ℹ️ معلومات','info')+btn('👷 مزدور / حاضری','attendance')+btn('💰 منافع / نقصان','profit')+btn('📷 تصاویر','gallery')+'</div><details class="bd-org-panel"><summary>متعلقہ اندراجات اور رسید</summary><div class="bd-org-grid">'+btn('مینول بل','bill')+btn('سامان اور اسٹاک','stock')+btn('گاڑی کے چکر','vehicle')+btn('روزانہ اخراجات','expenses')+btn('اضافی کام / آخری بل','extra')+btn('دکانوں کے ریٹس','prices')+btn('نئی وصولی / بینک ٹرانسفر','collect')+btn('مالک کی رسید','receipt')+btn('بقایا رقم کی درخواست','payment-reminder')+btn('کوٹیشن / وصولی درست کریں','finance')+(bdProjectIsCompleted(p)?btn('اصل لاگت فی م² محفوظ کریں','history'):'')+'</div></details><details class="bd-org-panel" data-bd-org-att="'+esc(p.id)+'"'+(opened?' open':'')+'><summary>مزدور اور ماہانہ حاضری</summary>'+projectAttendance(p,month)+'</details>'+bdProjectLifecycleRow(p)+'<details class="bd-org-panel"><summary>مزید اختیارات</summary><button class="secondary" type="button" data-project-id="'+esc(p.id)+'" onclick="deleteProject(this.dataset.projectId)">پروجیکٹ حذف کریں</button></details></article>';
+ '<div class="bd-org-grid">'+btn('ℹ️ معلومات','info')+btn('👷 مزدور / حاضری','attendance')+btn('💰 منافع / نقصان','profit')+btn('📷 تصاویر','gallery')+btn('+ اضافی کام','extra')+'</div>'+ (bdWorkPending(p)&&bdProjectIsCompleted(p)?'<p class="note">اصل کام مکمل — اضافی کام ابھی مکمل نہیں</p>':'')+'<details class="bd-org-panel"><summary>متعلقہ اندراجات اور رسید</summary><div class="bd-org-grid">'+btn('مینول بل','bill')+btn('سامان اور اسٹاک','stock')+btn('گاڑی کے چکر','vehicle')+btn('روزانہ اخراجات','expenses')+btn('اضافی کام / آخری بل','extra')+btn('دکانوں کے ریٹس','prices')+btn('نئی وصولی / بینک ٹرانسفر','collect')+btn('مالک کی رسید','receipt')+btn('بقایا رقم کی درخواست','payment-reminder')+btn('کوٹیشن / وصولی درست کریں','finance')+(bdProjectIsCompleted(p)?btn('اصل لاگت فی م² محفوظ کریں','history'):'')+'</div></details><details class="bd-org-panel" data-bd-org-att="'+esc(p.id)+'"'+(opened?' open':'')+'><summary>مزدور اور ماہانہ حاضری</summary>'+projectAttendance(p,month)+'</details>'+bdProjectLifecycleRow(p)+'<details class="bd-org-panel"><summary>مزید اختیارات</summary><button class="secondary" type="button" data-project-id="'+esc(p.id)+'" onclick="deleteProject(this.dataset.projectId)">پروجیکٹ حذف کریں</button></details></article>';
 }
 function bdProjectFilter(){const q=String($('bdProjectFind')?.value||'').trim().toLowerCase(),pid=window.bdMenuSelectedProject||'';for(const el of document.querySelectorAll('[data-bd-org-search]'))el.hidden=!!(pid&&String(el.dataset.gsProject)!==String(pid))||!!(q&&!el.dataset.bdOrgSearch.toLowerCase().includes(q));if((q||pid)&&$('bdCompletedProjects'))$('bdCompletedProjects').open=true;}
 function bdPICurrent(){return bdOrgProject($('bdProjectInfoDialog').dataset.projectId);}
 function bdPIOpen(pid){if(!bdOrgProject(pid))return;const d=$('bdProjectInfoDialog');d.dataset.projectId=String(pid);bdPIShow();if(!d.open)d.showModal();}
 function bdPIShow(){const p=bdPICurrent();if(!p)return;const m=bdOrgMeta(p),row=(k,v)=>'<div class="bd-pi-row"><span>'+esc(k)+'</span><b>'+esc(v||'درج نہیں')+'</b></div>',image=(src,label)=>bdOrgPhoto(src)?'<div><img src="'+esc(src)+'" alt="'+label+'" style="width:100%;height:90px;object-fit:cover;border-radius:8px"><small>'+label+'</small></div>':'';
  $('bdPIEdit').hidden=true;$('bdPIView').hidden=false;
- $('bdPIView').innerHTML='<h3>'+esc(p.site)+'</h3><div class="grid">'+image(p.photo,'بلڈنگ کی تصویر')+image(m.ownerPhoto,'مالک کی تصویر')+'</div>'+row('مالک',p.owner)+row('موبائل',p.phone)+row('مقام',p.location)+row('عمارت / یونٹ نمبر',p.building)+row('بلڈنگ کی قسم',m.buildingType)+row('منزلیں',m.floors)+row('کام کی قسم',m.workType)+row('شروع ہونے کی تاریخ',p.start)+row('متوقع تکمیل',m.expectedEnd||(!bdProjectIsCompleted(p)?p.end:''))+row('اصل تکمیل',bdProjectIsCompleted(p)?p.end:'')+row('ٹھیکے کی قسم',m.contractType)+row('حالت',p.status||'جاری')+row('خصوصی ہدایات',m.notes)+'<div class="bd-org-grid"><button type="button" onclick="bdPIEditOpen()">✎ معلومات تبدیل کریں</button><button type="button" onclick="bdPIContact(\'call\')">فون کریں</button><button type="button" onclick="bdPIContact(\'wa\')">واٹس ایپ</button><button type="button" onclick="bdPIContact(\'map\')">گوگل میپ</button></div>';
+ $('bdPIView').innerHTML='<h3>'+esc(p.site)+'</h3><div class="grid">'+image(p.photo,'بلڈنگ کی تصویر')+image(m.ownerPhoto,'مالک کی تصویر')+'</div>'+row('مالک',p.owner)+row('موبائل',p.phone)+row('مقام',p.location)+row('عمارت / یونٹ نمبر',p.building)+row('بلڈنگ کی قسم',m.buildingType)+row('منزلیں',m.floors)+row('کام کی قسم',m.workType)+row('شروع ہونے کی تاریخ',p.start)+row('متوقع تکمیل',m.expectedEnd||(!bdProjectIsCompleted(p)?p.end:''))+row('اصل تکمیل',bdProjectIsCompleted(p)?p.end:'')+row('ٹھیکے کی قسم',m.contractType)+row('حالت',p.status||'جاری')+row('خصوصی ہدایات',m.notes)+'<div class="bd-org-grid"><button type="button" onclick="bdWorkFromInfo()">+ اضافی کام</button><button type="button" onclick="bdPIEditOpen()">✎ معلومات تبدیل کریں</button><button type="button" onclick="bdPIContact(\'call\')">فون کریں</button><button type="button" onclick="bdPIContact(\'wa\')">واٹس ایپ</button><button type="button" onclick="bdPIContact(\'map\')">گوگل میپ</button></div>';
 }
 function bdPIEditOpen(){const p=bdPICurrent();if(!p)return;const m=bdOrgMeta(p);for(const k of ['site','owner','phone','location','building','start'])$('bdPI'+k).value=p[k]??'';for(const k of ['buildingType','floors','workType','expectedEnd','contractType','notes'])$('bdPI'+k).value=m[k]??(k==='expectedEnd'&&!bdProjectIsCompleted(p)?p.end||'':'');$('bdPIphoto').value='';$('bdPIownerPhoto').value='';$('bdPIView').hidden=true;$('bdPIEdit').hidden=false;}
 async function bdPISave(){const p=bdPICurrent(),b=$('bdPISaveButton');if(!p||b.disabled)return;const v={},m={...bdOrgMeta(p)};for(const k of ['site','owner','phone','location','building','start'])v[k]=$('bdPI'+k).value.trim();for(const k of ['buildingType','floors','workType','expectedEnd','contractType','notes'])m[k]=$('bdPI'+k).value.trim();if(!v.site||(m.expectedEnd&&v.start&&m.expectedEnd<v.start)||(bdProjectIsCompleted(p)&&p.end&&v.start>p.end)){alert('درست نام اور تاریخیں درج کریں۔');return;}
@@ -1001,7 +1001,7 @@ function bdMenuBack(){
  bdMenuHome();
 }
 function bdMenuHub(title,mode,html){window.bdMenuHubMode=mode;$('bdHubTitle').textContent=title;$('bdHubBody').innerHTML=html;showPage('bdMenuHub');}
-function bdMenuGroup(p){if(bdProjectIsCompleted(p))return 'done';if(['رکا ہوا','زیرِانتظار'].includes(p.status))return 'paused';if(p.restartedAt)return 'restart';return 'active';}
+function bdMenuGroup(p){if(bdProjectIsCompleted(p)&&bdWorkPending(p))return 'active';if(bdProjectIsCompleted(p))return 'done';if(['رکا ہوا','زیرِانتظار'].includes(p.status))return 'paused';if(p.restartedAt)return 'restart';return 'active';}
 function bdMenuGroupName(g){return ({active:'جاری پروجیکٹس',done:'مکمل پروجیکٹس',paused:'رکے ہوئے / زیرِانتظار پروجیکٹس',restart:'ری اسٹارٹ پروجیکٹس',all:'تمام پروجیکٹس'})[g]||'پروجیکٹس';}
 function bdMenuProjects(){
  window.bdMenuSelectedProject='';window.bdMenuCreatingProject=false;
@@ -1307,10 +1307,14 @@ function bdProjectDateValid(date,start,today){
  const d=new Date(date+'T00:00:00Z');
  return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===date&&date<=today&&(!start||date>=start);
 }
+function bdWorkPending(p,t=db.business?.projectToolsV1||{extras:[]}){
+ return (t.extras||[]).some(x=>String(x.project)===String(p.id)&&x.workV1&&x.workStatus!=='مکمل');
+}
+function bdWorkAllDone(p,t=db.business?.projectToolsV1||{extras:[]}){return bdProjectIsCompleted(p)&&!bdWorkPending(p,t);}
 function bdProjectIsCompleted(p){return String(p.status||'').trim()==='مکمل';}
-function bdProjectGroups(projects){return {active:projects.filter(p=>!bdProjectIsCompleted(p)),completed:projects.filter(bdProjectIsCompleted)};}
+function bdProjectGroups(projects){return {active:projects.filter(p=>!bdWorkAllDone(p)),completed:projects.filter(bdWorkAllDone)};}
 function bdProjectLifecycleRow(p){
- const done=bdProjectIsCompleted(p),status=done?'مکمل':p.status==='رکا ہوا'?'رکا ہوا':p.status==='زیرِانتظار'?'زیرِانتظار':p.restartedAt?'ری اسٹارٹ':'جاری';
+ const done=bdProjectIsCompleted(p),status=done?(bdWorkPending(p)?'اصل کام مکمل':'مکمل'):p.status==='رکا ہوا'?'رکا ہوا':p.status==='زیرِانتظار'?'زیرِانتظار':p.restartedAt?'ری اسٹارٹ':'جاری';
  return '<div class="bd-project-lifecycle"><div><b class="bd-project-status '+(done?'bd-project-finished':'')+'">'+(done?'✓ ':'')+esc(status)+'</b>'+(done?'<small>تکمیل کی تاریخ: '+esc(p.end||'درج نہیں')+'</small>':'')+'</div><div class="bd-project-lifecycle-actions"><button type="button" data-project-id="'+esc(p.id)+'" onclick="bdProjectCompleteOpen(this.dataset.projectId)">'+(done?'تاریخ درست کریں':'✓ پراجیکٹ مکمل کریں')+'</button>'+(done||['رکا ہوا','زیرِانتظار'].includes(p.status)?'<button type="button" class="secondary" data-project-id="'+esc(p.id)+'" onclick="bdProjectReopen(this.dataset.projectId)">ری اسٹارٹ کریں</button>':'<button type="button" class="secondary" data-project-id="'+esc(p.id)+'" onclick="bdMenuPause(this.dataset.projectId)">کام روکیں</button>')+'</div></div>';
 }
 function bdRenderProjectGroups(renderCard){
@@ -3174,7 +3178,10 @@ start();updateButtons();
 #bdPTextra .bd-extra-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:end}
 #bdPTextra .bd-extra-wide{grid-column:1/-1;min-width:0}
 #bdPTextra label{margin:0 0 3px;line-height:1.35}
-#bdPTextra input{width:100%;min-height:38px;padding:7px 8px}
+#bdPTextra input,#bdPTextra select{width:100%;min-width:0;min-height:38px;padding:7px 8px;box-sizing:border-box}
+#bdPTExtraRows details{margin:5px 0;padding:5px;border:1px solid #cce2d2;border-radius:7px}
+#bdPTExtraRows form{margin-top:6px}
+#bdPTExtraRows details>select{margin:5px 0}
 #bdPTExtraDate{direction:ltr;text-align:left;min-width:0;max-width:100%}
 #bdPTextra .note{margin:5px 0;font-size:11px;line-height:1.4}
 #bdPTextra .bd-extra-actions{display:flex;gap:6px;align-items:center;margin:6px 0}
@@ -3297,12 +3304,12 @@ start();updateButtons();
 <div id="bdBulkRemainPanel" class="bd-bulk-panel" style="display:none"><div id="bdPTStockRows"></div><button type="button" id="bdBulkRemainSave" class="bd-bulk-save" onclick="bdBulkSaveRemaining()">محفوظ کریں</button><p id="bdBulkRemainStatus" role="status" aria-live="polite"></p><details id="bdDirectRemain"><summary style="font-weight:bold;color:#08743a;padding:10px 0">＋ پرانا سامان درج کریں</summary><button type="button" class="secondary bd-stock-item-add" onclick="bdStockItemOpen(record=>{const row=[...$('bdDirectRemainRows').children].find(r=>!r.querySelector('[data-rem=item]').value&&!r.querySelector('[data-rem=qty]').value);const target=row||bdDirectRemainAdd();const input=target.querySelector('[data-rem=item]');input.value=record.name;bdStockItemRemainUnit(input);})">＋ نیا سامان</button><datalist id="bdStockItemNames"></datalist><div id="bdDirectRemainRows"><div class="bd-rem-row" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:4px;align-items:center;margin:5px 0"><input data-rem="item" aria-label="سامان کا نام" placeholder="سامان" list="bdStockItemNames" oninput="bdStockItemRemainUnit(this)"><input data-rem="qty" aria-label="باقی تعداد" placeholder="باقی" type="number" min="0.000001" step="any" inputmode="decimal"><select data-rem="unit" aria-label="یونٹ"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option><option>پیکٹ</option><option>لیٹر</option></select><button type="button" class="secondary" style="padding:4px" onclick="bdDirectRemainRemove(this)">×</button></div></div><button type="button" class="secondary" onclick="bdDirectRemainAdd()">＋ مزید سامان</button><button type="button" onclick="bdDirectRemainSave()">محفوظ کریں</button><p class="note">صرف وہ سامان درج کریں جس کی خرید پہلے درج نہیں۔</p></details><details class="bd-stock-advanced"><summary>مزید اختیارات</summary><details id="bdStockRecoveryBox"><summary style="font-weight:bold;color:#08743a;padding:9px 0">پرانا گمشدہ اسٹاک تلاش / بحال کریں</summary><p class="note">صرف اصل ریکارڈ تلاش ہوگا۔ موجودہ خرید، استعمال، مزدوری یا مکمل بیک اپ تبدیل نہیں ہوگا۔</p><button type="button" class="secondary" onclick="bdStockRecoveryRead('previous')">فون کا پچھلا محفوظ بیک اپ</button><button type="button" class="secondary" onclick="bdStockRecoveryRead('cloud')">Firebase کا موجودہ بیک اپ تلاش کریں</button><label for="bdStockRecoveryFile">پرانا JSON بیک اپ منتخب کریں</label><input id="bdStockRecoveryFile" type="file" accept=".json,application/json" onchange="bdStockRecoveryRead('file',this)"><div id="bdStockRecoveryResults" role="status" style="overflow-wrap:anywhere"></div></details>
 <details><summary>دوسرے پروجیکٹ میں منتقلی / ریکارڈ</summary><label>سامان / خریداری</label><select id="bdPTLot"></select><div class="grid"><div><label>مقدار</label><input id="bdPTMoveQty" type="number" min="0" step="any"></div><div><label>عمل</label><select id="bdPTMoveKind" onchange="bdPTMoveFields()"><option value="transfer">دوسرے پروجیکٹ کو منتقل</option></select></div></div><div id="bdPTTargetBox" hidden><label>وصول کرنے والا پروجیکٹ</label><select id="bdPTTarget"></select></div><button onclick="bdPTMove()">محفوظ کریں</button><div id="bdPTMoveRows"></div></details></details></div>
 </section>
-<section id="bdPTextra" hidden><div class="summary" id="bdPTFinal" aria-live="polite"></div>
+<section id="bdPTextra" hidden><div id="bdWorkOriginal" class="note"></div><div class="summary" id="bdPTFinal" aria-live="polite"></div>
 <form id="bdPTExtraForm" onsubmit="event.preventDefault();bdPTAddExtra()">
-<div class="bd-extra-grid"><div class="bd-extra-wide"><label for="bdPTExtraNote">اضافی کام کی تفصیل</label><input id="bdPTExtraNote" required></div>
+<div class="bd-extra-grid"><div><label for="bdPTExtraType">کام کی قسم</label><select id="bdPTExtraType"><option>رنگ</option><option>جپسم</option><option>بجلی</option><option>پلمبنگ</option><option>دیگر</option></select></div><div><label for="bdPTExtraWorkStatus">حالت</label><select id="bdPTExtraWorkStatus"><option>جاری</option><option>مکمل</option><option>رکا ہوا</option></select></div><div class="bd-extra-wide"><label for="bdPTExtraNote">اضافی کام کی تفصیل</label><input id="bdPTExtraNote" placeholder="اختیاری"></div>
 <div class="bd-extra-wide"><label for="bdPTExtraAmount">طے شدہ اضافی رقم (ریال)</label><input id="bdPTExtraAmount" type="number" min=".01" step=".01" inputmode="decimal" required></div>
-<div class="bd-extra-wide"><label for="bdPTExtraDate">تاریخ</label><input id="bdPTExtraDate" type="date" required></div></div>
-<p class="note">مالک سے طے شدہ رقم، ٹیکس سمیت اگر لاگو ہو، درج کریں۔</p>
+<div><label for="bdPTExtraDate">شروع کی تاریخ</label><input id="bdPTExtraDate" type="date" required></div><div><label for="bdPTExtraEnd">تکمیل کی تاریخ</label><input id="bdPTExtraEnd" type="date"></div></div>
+<p class="note">مالک سے طے شدہ رقم، ٹیکس سمیت اگر لاگو ہو، درج کریں۔ اصل کام کی تاریخ اور رقم برقرار رہیں گی۔</p>
 <div class="bd-extra-actions"><button id="bdPTExtraSave" type="submit">اضافی کام محفوظ کریں</button><button id="bdPTExtraCancel" type="button" class="secondary" hidden onclick="bdPTResetExtra()">منسوخ</button></div>
 </form><p id="bdPTExtraStatus" role="status" class="note"></p><div id="bdPTExtraRows"></div><button id="bdPTCopyFinalBtn" type="button" class="secondary" onclick="bdPTCopyFinal()">آخری بل کاپی کریں</button></section>
 <section id="bdPTprices" hidden><h3>ایک ہی سامان اور یونٹ کی قیمتوں کا موازنہ</h3><div class="grid"><div><label>سامان</label><input id="bdPTPriceItem" list="bdPTPriceNames" oninput="bdPTPrices()"><datalist id="bdPTPriceNames"></datalist></div><div><label>یونٹ</label><select id="bdPTPriceUnit" onchange="bdPTPrices()"><option>عدد</option><option>ڈبہ</option><option>میٹر</option><option>م²</option><option>کلو</option><option>بنڈل</option><option>بیگ</option></select></div><div><label>دکان کا نام</label><input id="bdPTPriceVendor"></div><div><label>فی یونٹ ریٹ (ریال)</label><input id="bdPTPriceRate" type="number" min="0" step="any"></div><div><label>تاریخ</label><input id="bdPTPriceDate" type="date"></div></div><button onclick="bdPTSavePrice()">دکان کا ریٹ محفوظ کریں</button><div class="summary" id="bdPTPriceRows"></div><p class="note">ہر دکان کا تازہ ترین درج کیا ہوا ریٹ دکھایا جاتا ہے۔ تمام ریٹ ایک ہی یونٹ اور ٹیکس کی ایک ہی بنیاد پر درج کریں۔</p><div id="bdPTOfferHistory"></div></section>
@@ -3480,7 +3487,7 @@ function bdPTTotals(p,t,entries,attendance,workers,vehicle,stock,projects){
 }
 // Status gates display only; retain original cost, revenue and stock-credit calculations.
 function bdPTProjectResult(p,v){
- if(!bdProjectIsCompleted(p))return ['حتمی فائدہ / نقصان','تکمیل پر معلوم ہوگا'];
+ if(!bdWorkAllDone(p))return ['حتمی فائدہ / نقصان','تمام کام مکمل ہونے پر معلوم ہوگا'];
  const result=v.profit;
  return [result<0?'حتمی نقصان':result>0?'حتمی فائدہ':'حتمی حساب (نہ فائدہ نہ نقصان)',money(Math.abs(result))+' ریال'];
 }
@@ -3507,7 +3514,7 @@ function bdPTSetCost(source,uid,excluded){
 // Forecasts are separate planning data; never included in material, wage, cash or final bill totals.
 function bdPTForecastRecord(t,p){return (Array.isArray(t.forecasts)?t.forecasts:[]).find(x=>String(x.project)===String(p.id));}
 function bdPTForecastValues(p,v,record){
- const revenue=bdPTRound(v.contract+v.income),actual=bdPTRound(v.cost),stockCredit=bdPTRound(v.stockCredit||0),netActual=bdPTRound(actual-stockCredit),done=bdProjectIsCompleted(p);
+ const revenue=bdPTRound(v.contract+v.income),actual=bdPTRound(v.cost),stockCredit=bdPTRound(v.stockCredit||0),netActual=bdPTRound(actual-stockCredit),done=bdWorkAllDone(p);
  const valid=record&&typeof record.remaining==='number'&&Number.isFinite(record.remaining)&&record.remaining>=0&&record.remaining<=999999999999;
  const remaining=done?0:valid?bdPTRound(record.remaining):null;
  const finalCost=remaining===null?null:bdPTRound(netActual+remaining);
@@ -3526,7 +3533,7 @@ function bdPTForecastFor(p,t=bdPTData()){
  return {v,f:bdPTForecastValues(p,v,bdPTForecastRecord(t,p))};
 }
 function bdPTForecastAlert(p){
- if(typeof bdPTTotals!=='function'||bdProjectIsCompleted(p))return '';
+ if(typeof bdPTTotals!=='function'||bdWorkAllDone(p))return '';
  const {f}=bdPTForecastFor(p);
  if(!['actualLoss','forecastLoss','near'].includes(f.risk))return '';
  return bdPTForecastMessage(f)+(f.stale?' تخمینہ تازہ کریں۔':'');
@@ -3536,7 +3543,7 @@ function bdPTForecastCard(p){
 }
 function bdPTForecastRender(p,t,v){
  const panel=$('bdPTForecastPanel'),form=$('bdPTForecastForm'),out=$('bdPTForecastRows'),field=$('bdPTForecastRemaining');
- panel.hidden=!p||bdProjectIsCompleted(p);if(!p||bdProjectIsCompleted(p)){field.value='';out.replaceChildren();form.hidden=true;return;}
+ panel.hidden=!p||bdWorkAllDone(p);if(!p||bdWorkAllDone(p)){field.value='';out.replaceChildren();form.hidden=true;return;}
  const record=bdPTForecastRecord(t,p),f=bdPTForecastValues(p,v,record),amount=x=>money(x)+' ریال';
  const rows=[['کل طے شدہ اور دیگر آمدنی',amount(f.revenue)],['حقیقی درج شدہ لاگت',amount(f.actual)],...(f.stockCredit>0?[['بچے ہوئے سامان کی منہا قیمت',amount(f.stockCredit)],['استعمال کے مطابق لاگت',amount(f.netActual)]]:[]),['باقی کام کا متوقع خرچ',f.remaining===null?'درج نہیں':amount(f.remaining)],['متوقع آخری لاگت',f.finalCost===null?'نامعلوم':amount(f.finalCost)]];
  if(f.percent!==null)rows.push(['آمدنی کے مقابلے میں درج لاگت',fmt(f.percent)+'%']);
@@ -3547,7 +3554,7 @@ function bdPTForecastRender(p,t,v){
 }
 function bdPTSaveForecast(){
  const p=bdPTProject(),t=bdPTData(),field=$('bdPTForecastRemaining'),raw=field.value.trim(),n=Number(raw);
- if(!p||bdProjectIsCompleted(p)||!raw||!field.checkValidity()||!Number.isFinite(n)||n<0||n>999999999999)return;
+ if(!p||bdWorkAllDone(p)||!raw||!field.checkValidity()||!Number.isFinite(n)||n<0||n>999999999999)return;
  const {v}=bdPTForecastFor(p,t),forecasts=Array.isArray(t.forecasts)?t.forecasts:[];
  bdPTCommit({...t,forecasts:[...forecasts.filter(x=>String(x.project)!==String(p.id)),{project:p.id,remaining:bdPTRound(n),actual:v.cost,stockCredit:v.stockCredit,date:todaySaudi()}]});
 }
@@ -3648,14 +3655,14 @@ function bdPTRender(){
  bdBulkHistoryRender();
  const p=bdPTProject(),t=bdPTData(),entries=db.business?.entries||[],key=p?String(p.id):'',same=x=>String(x.project)===key;
  bdPTSelect($('bdPTTarget'),db.projects.filter(x=>String(x.id)!==key).map(x=>[x.id,x.site]),'پروجیکٹ منتخب کریں');bdPTMoveFields();bdPTPrices();
- if(!p){$('bdBulkRemainSave').disabled=true;bdPTForecastRender(null,t,null);for(const k of ['ProfitRows','Final','StockRows','CostRows'])$('bdPT'+k).textContent='پروجیکٹ منتخب کریں۔';bdBulkRenderAllProjects(t);for(const k of ['LaborRows','ExtraRows','MoveRows'])$('bdPT'+k).replaceChildren();bdPTSelect($('bdPTLot'),[],'سامان منتخب کریں');bdPTSelect($('bdPTExisting'),[],'نئی خریداری');return;}
+ if(!p){$('bdWorkOriginal').textContent='';$('bdBulkRemainSave').disabled=true;bdPTForecastRender(null,t,null);for(const k of ['ProfitRows','Final','StockRows','CostRows'])$('bdPT'+k).textContent='پروجیکٹ منتخب کریں۔';bdBulkRenderAllProjects(t);for(const k of ['LaborRows','ExtraRows','MoveRows'])$('bdPT'+k).replaceChildren();bdPTSelect($('bdPTLot'),[],'سامان منتخب کریں');bdPTSelect($('bdPTExisting'),[],'نئی خریداری');return;}
  const v=bdPTTotals(p,t,entries,db.attendance,db.workers,getVehicleLogs(),getStockEntries(),db.projects);
  const amount=x=>money(x)+' ریال';
  bdPTCostRender(p,t,entries,getStockEntries(),v);bdPTForecastRender(p,t,v);
- $('bdPTProfitRows').innerHTML=[['اصل طے شدہ کوٹیشن',v.base],['اضافی منظور شدہ کام',v.extra],['طے شدہ ٹھیکے کی رقم',v.contract],['دیگر درج آمدنی',v.income],[v.separateStock?'سامان کا حقیقی مالی خرچ':'سامان کی لاگت (استعمال + غیر منسلک خریداری)',v.material],['مزدوری (منسلک حاضری)',v.earn],['غیر منسلک مزدوری',v.manual],...bdPTExpenseLines(v),[v.separateStock?'کل درج شدہ لاگت':'استعمال کے مطابق کل لاگت',v.cost],...(!v.separateStock?[['رجسٹر کے مطابق خریداری',v.registeredMaterial]]:[]),[v.remainingUnknown?'بچا ہوا سامان (معلوم قیمت)':'بچا ہوا سامان (خریداری قیمت)',v.remainingValue],...(v.stockCredit>0?[['بچے ہوئے سامان کی منہا قیمت',v.stockCredit],['استعمال شدہ سامان کی لاگت',bdPTRound(v.material-v.stockCredit)],['استعمال کے مطابق کل لاگت',v.netCost]]:[]),['مالک سے وصولی',v.received],['وصولی اور دیگر آمدنی منہا درج لاگت',v.received+v.income-v.cost]].map(x=>bdPTLine(x[0],amount(x[1]))).join('')+bdPTLine(...bdPTProjectResult(p,v))+'<p class="note">'+(bdProjectIsCompleted(p)?'حتمی نتیجہ طے شدہ ٹھیکہ اور دیگر درج آمدنی منہا استعمال کے مطابق خالص درج لاگت ہے۔':'حتمی فائدہ یا نقصان صرف پروجیکٹ مکمل ہونے پر دکھایا جائے گا۔')+' ٹیکس کی علیحدہ تطبیق اور غیر درج اخراجات حساب میں نہیں۔ منسلک حاضری موجودہ اجرت سے شمار ہوتی ہے؛ ادائیگی دوبارہ شامل نہیں۔ پرانے الگ خریداری اور اسٹاک اندراجات دو بار نہ درج کریں۔'+(v.unassigned?' غیر منسلک حاضری: '+v.unassigned+' اندراج؛ صرف متعلقہ مزدوری دستی شامل کریں۔':'')+(!v.uniqueSite?' ایک جیسے پروجیکٹ نام کی وجہ سے پرانے نام والے گاڑی/سامان اندراجات شامل نہیں۔':'')+'</p>';
+ $('bdPTProfitRows').innerHTML=[['اصل طے شدہ کوٹیشن',v.base],['اضافی منظور شدہ کام',v.extra],['طے شدہ ٹھیکے کی رقم',v.contract],['دیگر درج آمدنی',v.income],[v.separateStock?'سامان کا حقیقی مالی خرچ':'سامان کی لاگت (استعمال + غیر منسلک خریداری)',v.material],['مزدوری (منسلک حاضری)',v.earn],['غیر منسلک مزدوری',v.manual],...bdPTExpenseLines(v),[v.separateStock?'کل درج شدہ لاگت':'استعمال کے مطابق کل لاگت',v.cost],...(!v.separateStock?[['رجسٹر کے مطابق خریداری',v.registeredMaterial]]:[]),[v.remainingUnknown?'بچا ہوا سامان (معلوم قیمت)':'بچا ہوا سامان (خریداری قیمت)',v.remainingValue],...(v.stockCredit>0?[['بچے ہوئے سامان کی منہا قیمت',v.stockCredit],['استعمال شدہ سامان کی لاگت',bdPTRound(v.material-v.stockCredit)],['استعمال کے مطابق کل لاگت',v.netCost]]:[]),['مالک سے وصولی',v.received],['وصولی اور دیگر آمدنی منہا درج لاگت',v.received+v.income-v.cost]].map(x=>bdPTLine(x[0],amount(x[1]))).join('')+bdPTLine(...bdPTProjectResult(p,v))+'<p class="note">'+(bdWorkAllDone(p)?'حتمی نتیجہ طے شدہ ٹھیکہ اور دیگر درج آمدنی منہا استعمال کے مطابق خالص درج لاگت ہے۔':'حتمی فائدہ یا نقصان صرف پروجیکٹ مکمل ہونے پر دکھایا جائے گا۔')+' ٹیکس کی علیحدہ تطبیق اور غیر درج اخراجات حساب میں نہیں۔ منسلک حاضری موجودہ اجرت سے شمار ہوتی ہے؛ ادائیگی دوبارہ شامل نہیں۔ پرانے الگ خریداری اور اسٹاک اندراجات دو بار نہ درج کریں۔'+(v.unassigned?' غیر منسلک حاضری: '+v.unassigned+' اندراج؛ صرف متعلقہ مزدوری دستی شامل کریں۔':'')+(!v.uniqueSite?' ایک جیسے پروجیکٹ نام کی وجہ سے پرانے نام والے گاڑی/سامان اندراجات شامل نہیں۔':'')+'</p>';
  $('bdPTFinal').innerHTML=[['اصل کوٹیشن',v.base],['اضافی کام',v.extra],['آخری بل',v.contract],['وصولی',v.received],[v.balance>=0?'بقایا':'زائد وصولی',Math.abs(v.balance)]].map(x=>bdPTLine(x[0],amount(x[1]))).join('');
  bdPTRows($('bdPTLaborRows'),t.labor.filter(same),x=>x.date+' — '+x.note+' — '+amount(x.amount),x=>bdPTDelete('labor',x.id));
- bdPTExtraRows(t.extras.filter(same));
+ $('bdWorkOriginal').textContent='اصل کام: '+(bdOrgMeta(p).workType||'اصل ٹھیکہ')+' — '+(p.status||'جاری')+(p.end?' | تکمیل: '+p.end:'')+' | '+money(v.base)+' ریال';bdPTExtraRows(t.extras.filter(same));
  const linked=new Set(t.lots.map(l=>l.entryId));bdPTSelect($('bdPTExisting'),entries.filter(x=>same(x)&&x.kind==='purchase'&&bdIncludedCost(x)&&!bdIsManualBill(x)&&x.item&&bdPTNum(x.qty)>0&&Number.isFinite(Number(x.rate))&&!linked.has(x.id)).map(x=>[x.id,x.date+' — '+x.item+' — '+x.qty]),'نئی خریداری');
  const stockInv=bdPTInventory(t),inv=[...stockInv.values()],local=inv.filter(x=>String(x.lot.project)===key||x.balances.has(key)||x.used.has(key)),available=local.filter(x=>(x.balances.get(key)||0)>1e-8&&!bdBulkOpeningUncertain(x.lot,stockInv,key));
  bdPTSelect($('bdPTLot'),available.map(x=>[x.lot.id,x.lot.item+' — باقی '+fmt(x.balances.get(key))+' '+x.lot.unit]),'سامان منتخب کریں');
@@ -3663,34 +3670,89 @@ function bdPTRender(){
  bdPTRows($('bdPTMoveRows'),t.moves.filter(m=>String(m.from)===key||String(m.to)===key).slice().reverse(),m=>m.date+' — '+(t.lots.find(l=>l.id===m.lot)?.item||'سامان')+' — '+fmt(m.qty)+' — '+(m.kind==='use'?'استعمال':(db.projects.find(q=>String(q.id)===String(m.from))?.site||'پروجیکٹ')+' ← '+(db.projects.find(q=>String(q.id)===String(m.to))?.site||'پروجیکٹ')),m=>bdPTUndoMove(m.id));
 }
 function bdPTAddLabor(){const p=bdPTProject(),amount=Number(bdPTVal('Labor')),note=bdPTVal('LaborNote');if(!p||!note||!Number.isFinite(amount)||amount<=0){alert('پروجیکٹ، تفصیل اور مثبت رقم درج کریں۔');return;}const t=bdPTData();if(bdPTCommit({...t,labor:[...t.labor,{id:id(),project:p.id,date:todaySaudi(),note,amount:bdPTRound(amount)}]})){$('bdPTLabor').value='';$('bdPTLaborNote').value='';}}
+// Additional work is the existing approved-extra record, not a second contract ledger.
+function bdWorkFromInfo(){const p=bdPICurrent();if(!p)return;$('bdProjectInfoDialog').close();bdSimplePT('extra',p.id);}
+function bdWorkValidate(type,status,date,end,today){
+ const valid=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+ return ['رنگ','جپسم','بجلی','پلمبنگ','دیگر'].includes(type)&&['جاری','مکمل','رکا ہوا'].includes(status)&&valid(date)&&(!end||valid(end)&&end>=date)&&(status!=='مکمل'||!!end&&end<=today);
+}
+// Costs remain in their existing ledgers. Tags group them without adding any second expense.
+function bdWorkCosts(p,x,t,entries){
+ const key=String(p.id),match=r=>String(r.project)===key&&String(r.bdWorkId)===String(x.id);
+ const covered=bdPTBillCoverage(p,t,entries),linked=new Set(t.lots.map(l=>l.entryId));
+ const business=bdCostDistinct(entries).filter(r=>match(r)&&bdIncludedCost(r)&&((r.kind==='purchase'&&!covered.has(r.id)&&!linked.has(r.id)&&!bdReportStockDetail(r,t.lots))||r.kind==='expense'||r.kind==='overtime'));
+ const labor=bdCostDistinct(t.labor).filter(r=>match(r)&&bdIncludedCost(r));
+ const sum=rows=>bdFinalRound(rows.reduce((n,r)=>n+bdPTNum(r.amount),0));
+ return {material:sum(business.filter(r=>r.kind==='purchase')),labor:sum(labor),other:sum(business.filter(r=>r.kind!=='purchase')),total:sum([...business,...labor]),rows:[...business.map(r=>({source:'entries',r})),...labor.map(r=>({source:'labor',r}))]};
+}
+function bdWorkExpenseCandidates(p,t,entries){
+ const covered=bdPTBillCoverage(p,t,entries),linked=new Set(t.lots.map(l=>l.entryId)),ok=r=>String(r.project)===String(p.id)&&r.id!=null&&!r.bdWorkId&&bdIncludedCost(r)&&bdPTNum(r.amount)>0;
+ return [...bdCostDistinct(entries).filter(r=>ok(r)&&((r.kind==='purchase'&&!covered.has(r.id)&&!linked.has(r.id)&&!bdReportStockDetail(r,t.lots))||r.kind==='expense'||r.kind==='overtime')).map(r=>({source:'entries',r})),...bdCostDistinct(t.labor).filter(ok).map(r=>({source:'labor',r}))].filter(({source,r})=>(source==='entries'?entries:t.labor).filter(q=>q.id===r.id).length===1);
+}
+function bdWorkExpenseUI(p,x,t,entries){
+ const c=bdWorkCosts(p,x,t,entries),box=document.createElement('div');
+ const line=document.createElement('div');line.textContent='سامان '+money(c.material)+' | مزدوری '+money(c.labor)+' | دیگر '+money(c.other);box.append(line);
+ const profit=document.createElement('b'),result=bdFinalRound(x.amount-c.total);profit.textContent='درج لاگت '+money(c.total)+' — '+(x.workStatus==='مکمل'?'درج حساب: ':'اب تک: ')+(result<0?'نقصان ':'فائدہ ')+money(Math.abs(result))+' ریال';box.append(profit);
+ const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent='اخراجات شامل / منسلک کریں';d.append(summary);
+ const note=document.createElement('p');note.className='note';note.textContent='پہلے سے درج خرچ کو منسلک کریں؛ دوبارہ نہ لکھیں۔ حاضری، گاڑی اور اسٹاک کی لاگت فی الحال مجموعی پروجیکٹ میں رہے گی۔';d.append(note);
+ const choices=bdWorkExpenseCandidates(p,t,entries),select=document.createElement('select');select.add(new Option('پہلے سے درج خرچ منتخب کریں',''));choices.forEach(({source,r},i)=>select.add(new Option(r.date+' — '+(r.note||r.item||r.kind||'مزدوری')+' — '+money(r.amount),String(i))));d.append(select,bdPTAction('منسلک کریں',()=>{if(select.value==='')return;const c=choices[Number(select.value)];if(c)bdWorkLinkExpense(p.id,x.id,c.source,c.r.id);}));
+ const form=document.createElement('form');form.className='bd-extra-grid';form.innerHTML='<label>نیا خرچ<select name="kind"><option value="purchase">سامان</option><option value="labor">غیر منسلک مزدوری</option><option value="expense">دیگر</option></select></label><label>رقم (ریال)<input name="amount" required type="number" min=".01" step=".01" inputmode="decimal"></label><label>تاریخ<input name="date" required type="date"></label><label>تفصیل<input name="note" required></label><button type="submit" class="bd-extra-wide">نیا خرچ محفوظ کریں</button>';
+ form.elements.date.value=todaySaudi();form.onsubmit=e=>{e.preventDefault();const button=form.querySelector('button');if(!form.isConnected||button.disabled||!form.reportValidity())return;button.disabled=true;try{const f=form.elements;bdWorkAddExpense(p.id,x.id,f.kind.value,f.amount.value,f.date.value,f.note.value);}finally{button.disabled=false;}};d.append(form);
+ const tagged=[...entries.map(r=>({source:'entries',r})),...t.labor.map(r=>({source:'labor',r}))].filter(({r})=>String(r.project)===String(p.id)&&String(r.bdWorkId)===String(x.id));
+ for(const {source,r} of tagged){const row=document.createElement('div');row.className='bd-extra-row-footer';const label=document.createElement('span');label.textContent=r.date+' — '+(r.note||r.item||'خرچ')+' — '+money(r.amount)+(c.rows.some(a=>a.source===source&&a.r===r)?'':' (فی الحال لاگت میں شامل نہیں)');row.append(label,bdPTAction('صرف الگ کریں',()=>bdWorkUnlinkExpense(p.id,x.id,source,r.id)));d.append(row);}
+ box.append(d);return box;
+}
+function bdWorkFind(pid,wid){const p=bdOrgProject(pid),t=bdPTData(),matches=t.extras.filter(x=>String(x.project)===String(pid)&&String(x.id)===String(wid)&&x.workV1);return p&&matches.length===1?{p,t,x:matches[0],entries:db.business?.entries||[]}:null;}
+function bdWorkLinkExpense(pid,wid,source,rid){
+ const v=bdWorkFind(pid,wid);if(!v)return;const {p,t,x,entries}=v;
+ const candidate=bdWorkExpenseCandidates(p,t,entries).find(c=>c.source===source&&c.r.id===rid);if(!candidate){alert('یہ خرچ پہلے سے منسلک ہے یا دستیاب نہیں۔');return;}
+ const tag=r=>r===candidate.r?{...r,bdWorkId:x.id}:r;
+ bdPTCommit(source==='labor'?{...t,labor:t.labor.map(tag)}:t,source==='entries'?entries.map(tag):undefined);
+}
+function bdWorkUnlinkExpense(pid,wid,source,rid){
+ const v=bdWorkFind(pid,wid);if(!v||!confirm('صرف اضافی کام سے تعلق ہٹائیں؟ اصل خرچ برقرار رہے گا۔'))return;
+ const {p,t,x,entries}=v,rows=source==='labor'?t.labor:source==='entries'?entries:null;if(!rows)return;
+ const matches=rows.filter(r=>r.id===rid&&String(r.project)===String(p.id)&&String(r.bdWorkId)===String(x.id));if(matches.length!==1)return;
+ const detach=r=>{if(r!==matches[0])return r;const {bdWorkId,...rest}=r;return rest;};
+ bdPTCommit(source==='labor'?{...t,labor:rows.map(detach)}:t,source==='entries'?rows.map(detach):undefined);
+}
+function bdWorkAddExpense(pid,wid,kind,raw,date,note){
+ const v=bdWorkFind(pid,wid),amount=bdFinalRound(Number(raw));note=String(note).trim();
+ if(!v||!['purchase','labor','expense'].includes(kind)||!Number.isFinite(amount)||amount<=0||!note||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>todaySaudi()||date<v.x.date){alert('درست تاریخ، تفصیل اور مثبت رقم درج کریں۔');return;}
+ const {p,t,x,entries}=v,rows=kind==='labor'?t.labor:entries;
+ if(rows.some(r=>String(r.project)===String(p.id)&&r.date===date&&Number(r.amount)===amount&&(kind==='labor'||r.kind===kind)&&bdIncludedCost(r))&&!confirm('اسی تاریخ اور رقم کا خرچ موجود ہے۔ کیا یہ واقعی الگ نیا خرچ ہے؟'))return;
+ const row={id:id(),project:p.id,bdWorkId:x.id,date,note,amount};
+ if(kind==='labor')bdPTCommit({...t,labor:[...t.labor,row]});
+ else bdPTCommit(t,[...entries,{...row,kind,name:'',...(kind==='purchase'?{item:note,qty:1,rate:amount}: {})}]);
+}
 let bdPTEditingExtra=null;
 function bdPTResetExtra(){
- bdPTEditingExtra=null;$('bdPTExtraNote').value='';$('bdPTExtraAmount').value='';$('bdPTExtraDate').value=todaySaudi();$('bdPTExtraSave').textContent='اضافی کام محفوظ کریں';$('bdPTExtraCancel').hidden=true;$('bdPTExtraStatus').textContent='';
+ bdPTEditingExtra=null;$('bdPTExtraType').value='رنگ';$('bdPTExtraWorkStatus').value='جاری';$('bdPTExtraEnd').value='';$('bdPTExtraNote').value='';$('bdPTExtraAmount').value='';$('bdPTExtraDate').value=todaySaudi();$('bdPTExtraSave').textContent='اضافی کام محفوظ کریں';$('bdPTExtraCancel').hidden=true;$('bdPTExtraStatus').textContent='';
 }
 function bdPTExtraRows(rows){
  const el=$('bdPTExtraRows');el.replaceChildren();
  for(const x of rows){
   const row=document.createElement('div');row.className='bd-extra-row';
-  const note=document.createElement('strong');note.textContent=x.note;
-  const footer=document.createElement('div');footer.className='bd-extra-row-footer';const detail=document.createElement('span');detail.textContent=x.date+' — '+money(x.amount)+' ریال';
+  const note=document.createElement('strong');note.textContent=(x.workV1?x.workType+' · '+x.workStatus+' — ':'')+x.note;
+  const footer=document.createElement('div');footer.className='bd-extra-row-footer';const detail=document.createElement('span');detail.textContent=x.date+(x.workEnd?' تا '+x.workEnd:'')+' — '+money(x.amount)+' ریال';
   const actions=document.createElement('span');actions.append(bdPTAction('درستگی',()=>bdPTEditExtra(x.id)),bdPTAction('حذف',()=>bdPTRemoveExtra(x.id)));
-  footer.append(detail,actions);row.append(note,footer);el.append(row);
+  footer.append(detail,actions);row.append(note,footer);if(x.workV1){const p=bdPTProject();if(p)row.append(bdWorkExpenseUI(p,x,bdPTData(),db.business?.entries||[]));}el.append(row);
  }
 }
 function bdPTEditExtra(uid){
  const p=bdPTProject(),x=bdPTData().extras.find(x=>x.id===uid&&String(x.project)===String(p?.id));if(!x)return;
- bdPTEditingExtra={id:x.id,project:String(x.project)};$('bdPTExtraNote').value=x.note;$('bdPTExtraAmount').value=x.amount;$('bdPTExtraDate').value=x.date;$('bdPTExtraSave').textContent='درستگی محفوظ کریں';$('bdPTExtraCancel').hidden=false;$('bdPTExtraStatus').textContent='درستگی: اصل اندراج تبدیل ہوگا، نیا نہیں بنے گا۔';$('bdPTExtraForm').scrollIntoView({block:'nearest'});
+ bdPTEditingExtra={id:x.id,project:String(x.project)};$('bdPTExtraType').value=x.workType||'دیگر';$('bdPTExtraWorkStatus').value=x.workStatus||'جاری';$('bdPTExtraEnd').value=x.workEnd||'';$('bdPTExtraNote').value=x.note;$('bdPTExtraAmount').value=x.amount;$('bdPTExtraDate').value=x.date;$('bdPTExtraSave').textContent='درستگی محفوظ کریں';$('bdPTExtraCancel').hidden=false;$('bdPTExtraStatus').textContent='درستگی: اصل اندراج تبدیل ہوگا، نیا نہیں بنے گا۔';$('bdPTExtraForm').scrollIntoView({block:'nearest'});
 }
 function bdPTRemoveExtra(uid){
- const p=bdPTProject(),t=bdPTData(),x=t.extras.find(x=>x.id===uid&&String(x.project)===String(p?.id));if(!x||!confirm('یہ اضافی کام حذف کریں؟ آخری بل اور بقایا دوبارہ شمار ہوگا۔'))return;
+ const p=bdPTProject(),t=bdPTData(),x=t.extras.find(x=>x.id===uid&&String(x.project)===String(p?.id));if(!x)return;if([...t.labor,...(db.business?.entries||[])].some(r=>String(r.project)===String(p.id)&&String(r.bdWorkId)===String(x.id))){alert('پہلے منسلک اخراجات الگ کریں۔ اصل اخراجات حذف نہیں ہوں گے۔');return;}if(!confirm('یہ اضافی کام حذف کریں؟ آخری بل اور بقایا دوبارہ شمار ہوگا۔'))return;
  if(bdPTCommit({...t,extras:t.extras.filter(e=>e!==x)})){if(bdPTEditingExtra?.id===uid)bdPTResetExtra();$('bdPTExtraStatus').textContent='اضافی کام حذف ہوگیا۔';}
 }
 function bdPTAddExtra(){
- const p=bdPTProject(),note=bdPTVal('ExtraNote'),amount=bdFinalRound(Number(bdPTVal('ExtraAmount'))),date=bdPTVal('ExtraDate');
- if(!p||!note||!date||!Number.isFinite(amount)||amount<=0){alert('پروجیکٹ، تاریخ، تفصیل اور مثبت رقم درج کریں۔');return;}
+ const p=bdPTProject(),type=bdPTVal('ExtraType'),status=bdPTVal('ExtraWorkStatus'),note=bdPTVal('ExtraNote')||type,amount=bdFinalRound(Number(bdPTVal('ExtraAmount'))),date=bdPTVal('ExtraDate'),end=bdPTVal('ExtraEnd');
+ if(!p||!Number.isFinite(amount)||amount<=0||!bdWorkValidate(type,status,date,end,todaySaudi())){alert('پروجیکٹ، درست تاریخیں اور مثبت رقم درج کریں۔ مکمل کام کے لیے تکمیل کی تاریخ لازمی ہے۔');return;}
  const t=bdPTData(),edit=bdPTEditingExtra,old=edit&&t.extras.find(x=>x.id===edit.id&&String(x.project)===edit.project&&edit.project===String(p.id));
  if(edit&&!old){alert('اصل اندراج نہیں ملا؛ دوبارہ منتخب کریں۔');return;}
- const extras=old?t.extras.map(x=>x===old?{...x,date,note,amount}:x):[...t.extras,{id:id(),project:p.id,date,note,amount}];
+ const fields={date,note,amount,workV1:true,workType:type,workStatus:status,workEnd:end};const extras=old?t.extras.map(x=>x===old?{...x,...fields}:x):[...t.extras,{id:id(),project:p.id,...fields}];
  if(bdPTCommit({...t,extras})){bdPTResetExtra();$('bdPTExtraStatus').textContent=old?'درستگی محفوظ ہوگئی۔':'اضافی کام محفوظ ہوگیا۔';}
 }
 function bdPTDelete(key,uid){if(!confirm('یہ اضافی اندراج حذف کریں؟'))return;const t=bdPTData();bdPTCommit({...t,[key]:t[key].filter(x=>x.id!==uid)});}
@@ -4880,7 +4942,7 @@ function bdHistoryValidType(type){return ['ceiling','wall','combined'].includes(
 function bdHistoryValidArea(area){return typeof area==='number'&&Number.isFinite(area)&&area>=.01&&area<=999999999;}
 function bdHistorySignature(v,p){return JSON.stringify([v.cost,v.material,v.earn,v.manual,v.trips,v.other,v.remaining,v.unassigned,v.uniqueSite,p.end||'']);}
 function bdHistoryCostFor(p,t){return bdPTTotals(p,t,db.business?.entries||[],db.attendance,db.workers,getVehicleLogs(),getStockEntries(),db.projects);}
-function bdHistoryReady(p,v){return !!p&&bdProjectIsCompleted(p)&&v.uniqueSite&&Number.isFinite(v.cost)&&v.cost>0;}
+function bdHistoryReady(p,v){return !!p&&bdWorkAllDone(p)&&v.uniqueSite&&Number.isFinite(v.cost)&&v.cost>0;}
 function bdHistoryClassify(record,p,v){
  if(!p||!bdProjectIsCompleted(p))return 'inactive';
  if(!bdHistoryValidType(record.type)||!bdHistoryValidArea(record.area)||!bdHistoryReady(p,v)||record.signature!==bdHistorySignature(v,p)||record.cost!==v.cost)return 'stale';
