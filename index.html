@@ -3277,14 +3277,18 @@ start();updateButtons();
 #bdPTextra .bd-contract-total strong{white-space:nowrap}
 #bdContractDetail details{margin:6px 0}
 #bdContractDetail .bd-contract-attendance-title{margin:7px 0 5px;padding:7px 9px;background:#064e3b;color:#fff;border-radius:8px;font-size:14px;font-weight:bold;text-align:center}
-#bdContractDetail .bd-contract-attendance-scroll{max-width:100%;min-width:0;overflow-x:auto;border:1px solid #16704a;border-radius:8px;margin:4px 0}
-#bdContractDetail .bd-contract-attendance-table{width:100%;table-layout:auto!important;border-collapse:separate;border-spacing:0;direction:rtl;margin:0}
-#bdContractDetail .bd-contract-attendance-table :is(th,td){font-size:12px!important;padding:5px 3px!important;text-align:center!important;vertical-align:middle;line-height:1.35;white-space:nowrap;word-break:normal;overflow-wrap:normal;border-bottom:1px solid #c9dfd0;border-inline-end:1px solid #c9dfd0}
+#bdContractDetail .bd-contract-attendance-scroll{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow-x:auto;direction:rtl;border:1px solid #16704a;border-radius:8px;margin:4px 0}
+#bdContractDetail .bd-contract-attendance-table{width:100%!important;max-width:none!important;table-layout:fixed!important;border-collapse:separate;border-spacing:0;direction:rtl;margin:0!important}
+#bdContractDetail .bd-contract-attendance-table :is(th,td){box-sizing:border-box;font-size:11px!important;padding:3px 2px!important;text-align:center!important;vertical-align:middle;line-height:1.25;white-space:normal;word-break:normal;overflow-wrap:anywhere;border-bottom:1px solid #c9dfd0;border-inline-end:1px solid #c9dfd0}
+#bdContractDetail .bd-contract-attendance-table thead th:first-child{width:76px!important}
+#bdContractDetail .bd-contract-attendance-table thead th:last-child{width:54px!important}
+#bdContractDetail .bd-contract-attendance-table thead th span{display:block;white-space:normal;overflow-wrap:anywhere}
+#bdContractDetail .bd-contract-attendance-table [dir=ltr]{font-variant-numeric:tabular-nums}
 #bdContractDetail .bd-contract-attendance-table :is(th,td):last-child{border-inline-end:0}
 #bdContractDetail .bd-contract-attendance-table thead th{background:#064e3b!important;color:#fff!important;font-weight:bold}
-#bdContractDetail .bd-contract-attendance-table .bd-contract-attendance-photo{display:block;width:28px;height:28px;object-fit:cover;border-radius:50%;margin:0 auto 3px;border:1px solid #fff}
+#bdContractDetail .bd-contract-attendance-table .bd-contract-attendance-photo{display:block;width:26px;height:26px;object-fit:cover;border-radius:50%;margin:0 auto 2px;border:1px solid #fff}
 #bdContractDetail .bd-contract-attendance-table .bd-contract-attendance-present{color:#08743a;background:#e8f5eb;font-size:16px!important;font-weight:bold}
-#bdContractDetail .bd-contract-attendance-table .bd-contract-attendance-date{background:#f8fcf9!important;color:#173e2b!important}
+#bdContractDetail .bd-contract-attendance-table .bd-contract-attendance-date{background:#f8fcf9!important;color:#173e2b!important;font-size:11px!important;white-space:normal;overflow-wrap:anywhere}
 #bdContractDetail .bd-contract-attendance-table .bd-contract-attendance-total{font-weight:bold}
 #bdContractDetail .bd-contract-attendance-table tfoot :is(th,td){background:#e1f2e7!important;color:#064e3b!important;font-weight:bold;border-bottom:0}
 #bdContractDetail .bd-contract-attendance-table tfoot td:last-child{background:#064e3b!important;color:white!important}
@@ -4077,9 +4081,9 @@ function bdContractCostUI(p,x,ledger){
   const workers=new Map(),days=new Map(),workerKey=r=>String(r.r.workerId??r.label),dayKey=r=>String(r.r.date||'');
   const collect=(map,key,row)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(row);};
   for(const r of attendance){collect(workers,workerKey(r),r);collect(days,dayKey(r),r);}
-  const caption=document.createElement('h4');caption.className='bd-contract-attendance-title';caption.textContent='▣ انفرادی حاضری (خلاصہ)';box.append(caption);
+  const caption=document.createElement('h4');caption.className='bd-contract-attendance-title';caption.textContent='حاضری اور مزدوری';box.append(caption);
   const wrap=document.createElement('div');wrap.className='bd-contract-attendance-scroll';
-  const table=document.createElement('table');table.className='bd-contract-attendance-table';table.setAttribute('aria-label','انفرادی حاضری اور مزدوری (ریال)');table.style.minWidth=Math.max(0,workers.size*58+128)+'px';
+  const table=document.createElement('table');table.className='bd-contract-attendance-table';table.setAttribute('aria-label','انفرادی حاضری اور مزدوری (ریال)');table.style.minWidth=(workers.size*54+130)+'px';
   const compact=n=>money(n).replace(/\.00$/,'');
   const cell=(tr,value,tag='td',className='')=>{const c=document.createElement(tag);c.textContent=value;c.className=className;tr.append(c);return c;};
   const head=table.createTHead().insertRow();cell(head,'تاریخ','th');
@@ -4089,7 +4093,7 @@ function bdContractCostUI(p,x,ledger){
    if(photo){const img=document.createElement('img');img.className='bd-contract-attendance-photo';img.src=photo;img.alt='';th.append(img);}
    const name=document.createElement('span');name.textContent=nameFor(rows);th.append(name);
   }
-  cell(head,'مزدوری (ریال)','th');
+  cell(head,'مزدوری','th').title='مزدوری (ریال)';
   const body=table.createTBody();
   for(const [day,rows] of [...days].sort(([a],[b])=>a.localeCompare(b))){
    const tr=body.insertRow(),date=day||'نامعلوم',dateCell=cell(tr,date,'th','bd-contract-attendance-date');dateCell.dir='ltr';
@@ -4103,7 +4107,7 @@ function bdContractCostUI(p,x,ledger){
    }
    cell(tr,compact(sum(rows)),'td','bd-contract-attendance-total').dir='ltr';
   }
-  const foot=table.createTFoot().insertRow();cell(foot,'کل مزدوری','th');
+  const foot=table.createTFoot().insertRow();cell(foot,'کل','th');
   for(const rows of workers.values())cell(foot,compact(sum(rows))).dir='ltr';
   cell(foot,compact(sum(attendance))).dir='ltr';wrap.append(table);box.append(wrap);
   // Keep the original record-level unlink action accessible without duplicating the attendance list.
