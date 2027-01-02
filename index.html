@@ -3918,7 +3918,37 @@ function bdContractCostUI(p,x,ledger){
   container.append(line);
  };
  const heading=document.createElement('b');heading.textContent='اس ٹھیکے کے منسلک اخراجات';box.append(heading);
- for(const r of owned)append(r,true);
+ const attendance=owned.filter(r=>r.source==='attendance');
+ if(attendance.length){
+  // Presentation only: group existing attendance ledger rows, never alter their links or amounts.
+  const workers=new Map(),days=new Map(),workerKey=r=>String(r.r.workerId??r.label),dayKey=r=>String(r.r.date||'');
+  const collect=(map,key,row)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(row);};
+  for(const r of attendance){collect(workers,workerKey(r),r);collect(days,dayKey(r),r);}
+  const caption=document.createElement('h4');caption.textContent='مزدوری کی تفصیل (ریال)';caption.style.margin='6px 0';box.append(caption);
+  const wrap=document.createElement('div');wrap.className='bd-contract-attendance-scroll';wrap.style.cssText='max-width:100%;min-width:0;overflow-x:auto;margin:4px 0';
+  const table=document.createElement('table');table.className='bd-contract-attendance-table';table.setAttribute('aria-label','مزدوری کی تفصیل (ریال)');table.style.cssText='width:100%;table-layout:auto;min-width:'+Math.max(0,workers.size*66+132)+'px;border-collapse:collapse';
+  const compact=n=>money(n).replace(/\.00$/,'');
+  const cell=(tr,value,tag='td')=>{const c=document.createElement(tag);c.textContent=value;c.style.cssText='font-size:11px;padding:3px 2px;text-align:center;line-height:1.35;white-space:nowrap;word-break:normal;overflow-wrap:normal';tr.append(c);return c;};
+  const head=table.createTHead().insertRow();head.style.cssText='background:#e5f2e9;color:#064e3b';cell(head,'تاریخ','th');
+  for(const rows of workers.values())cell(head,rows[0].label.replace(/^حاضری — /,'')||'نام نامعلوم','th');
+  cell(head,'کل','th');
+  const body=table.createTBody();
+  for(const [day,rows] of [...days].sort(([a],[b])=>a.localeCompare(b))){
+   const tr=body.insertRow(),date=/^\d{4}-\d{2}-\d{2}$/.test(day)?day.split('-').reverse().join('/'):day||'نامعلوم';
+   cell(tr,date,'th');
+   for(const key of workers.keys()){const entries=rows.filter(r=>workerKey(r)===key);cell(tr,entries.length?compact(sum(entries)):'—');}
+   cell(tr,compact(sum(rows))).style.fontWeight='bold';
+  }
+  const foot=table.createTFoot().insertRow();foot.style.cssText='background:#e5f2e9;color:#064e3b;font-weight:bold';cell(foot,'کل','th');
+  for(const rows of workers.values())cell(foot,compact(sum(rows)));
+  cell(foot,compact(sum(attendance)));wrap.append(table);box.append(wrap);
+  const verified=attendance.filter(r=>r.verified).length,inferred=attendance.filter(r=>r.inferred&&!r.verified).length;
+  if(verified||inferred){const note=document.createElement('small');note.style.cssText='display:block;color:#166534;margin:3px 0';note.textContent=[verified?(verified===attendance.length?'پرانے بیک اپ سے تصدیق شدہ':verified+' اندراج پرانے بیک اپ سے تصدیق شدہ'):'',inferred?(inferred===attendance.length?'تاریخ سے پہلے ٹھیکے میں شامل':inferred+' اندراج تاریخ سے پہلے ٹھیکے میں شامل'):''].filter(Boolean).join(' | ');box.append(note);}
+  const controls=document.createElement('details'),summary=document.createElement('summary');summary.textContent='انفرادی حاضری / تعلق کی درستگی';summary.style.cssText='font-size:11px;color:#166534;cursor:pointer;margin:5px 0';controls.append(summary);
+  for(const r of attendance)append(r,true,controls);
+  box.append(controls);
+ }
+ for(const r of owned)if(r.source!=='attendance')append(r,true);
  // Unallocated rows belong to the project, not to the contract currently open.
  // Leave review accessible on every contract, but never display an empty warning.
  if(ledger.unassigned.length){
