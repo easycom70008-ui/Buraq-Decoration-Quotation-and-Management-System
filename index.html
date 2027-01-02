@@ -3796,6 +3796,14 @@ function bdWorkAddExpense(pid,wid,kind,raw,date,note){
  else bdPTCommit(t,[...entries,{...row,kind,name:'',...(kind==='purchase'?{item:note,qty:1,rate:amount}: {})}]);
 }
 // Contract cost allocation references existing cost rows only. Project totals remain authoritative.
+// A historical attendance day can be attributed to the original contract only
+// when its saved completed period is separate from EVERY later contract.
+function bdOriginalAttendancePeriod(p,t,r){
+ const valid=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+ if(String(p.status||'').trim()!=='مکمل'||![p.start,p.end,r.date].every(valid)||p.start>p.end||r.date<p.start||r.date>p.end)return false;
+ const later=(t.extras||[]).filter(q=>String(q.project)===String(p.id)&&q.workV1);
+ return later.length>0&&later.every(q=>valid(q.date)&&q.date>p.end);
+}
 function bdContractCostScope(p,t,row,source,links){
  const original='original',works=bdCostDistinct(t.extras||[]).filter(q=>String(q.project)===String(p.id));
  const target=id=>{const matches=works.filter(q=>String(q.id)===String(id));return matches.length===1?(matches[0].workV1?'work:'+String(id):original):null;};
@@ -3804,6 +3812,7 @@ function bdContractCostScope(p,t,row,source,links){
   return {scope,blocked:!scope||links.length>0,tag:true};
  }
  if(links.length!==1)return {scope:null,blocked:links.length>1};
+ if(links[0].scope==='unassigned')return {scope:null,blocked:false};
  const scope=links[0].scope===original?original:typeof links[0].scope==='string'&&links[0].scope.startsWith('work:')?target(links[0].scope.slice(5)):null;
  return {scope,blocked:!scope};
 }
@@ -3814,7 +3823,8 @@ function bdContractCostLedger(p,t,entries,attendance,workers,vehicle,stock,proje
   const rid=r.id==null?'':String(r.id),unique=!!rid&&bdCostDistinct(raw).filter(q=>String(q.id)===rid).length===1;
   const matches=links.filter(q=>String(q.project)===key&&q.source===source&&String(q.id)===rid);
   const a=bdContractCostScope(p,t,r,source,matches),blocked=unsafe||!unique||a.blocked;
-  rows.push({source,r,rid,amount,label,category,scope:blocked?null:a.scope,blocked,tag:a.tag===true});
+  const inferred=!blocked&&!a.scope&&!a.tag&&!matches.length&&source==='attendance'&&bdOriginalAttendancePeriod(p,t,r);
+  rows.push({source,r,rid,amount,label,category,scope:blocked?null:inferred?'original':a.scope,blocked,tag:a.tag===true,inferred});
  };
  const business=bdCostDistinct(entries).filter(same),financial=(v.separateStock?business.filter(r=>r.kind==='purchase'&&!bdReportStockDetail(r,t.lots)):sources.purchases).filter(r=>!covered.has(r.id));
  for(const r of financial.filter(bdIncludedCost))add('entries',r,bdPTNum(r.amount),'سامان / بل — '+(r.item||r.note||r.name||''),'material',entries);
@@ -3866,13 +3876,27 @@ function bdContractCostChange(pid,wid,source,rid,expected,detach=false){
  }
  const links=(Array.isArray(t.contractCostLinksV1)?t.contractCostLinksV1:[]).filter(q=>!(String(q.project)===String(p.id)&&q.source===source&&String(q.id)===rid));
  if(!detach)links.push({project:p.id,source,id:rid,scope});
+ else if(source==='attendance')links.push({project:p.id,source,id:rid,scope:'unassigned'});
  return bdPTCommit({...t,contractCostLinksV1:links});
+}
+// One confirmation links ONLY existing, individually identifiable attendance rows.
+function bdContractAttendanceBatch(pid,expected){
+ const v=bdWorkFind(pid,null);if(!v)return false;
+ const {p,t,entries}=v,ledger=bdContractCostSnapshot(p,t,entries);
+ const candidates=ledger.unassigned.filter(q=>q.source==='attendance'&&!q.blocked);
+ const snapshot=JSON.stringify(candidates.map(q=>[q.rid,q.r,q.amount]));
+ if(!candidates.length||snapshot!==expected){alert('حاضری کا ریکارڈ بدل گیا ہے؛ دوبارہ کھولیں۔');return false;}
+ if(!confirm('تصدیق کریں: یہ '+candidates.length+' غیر منسلک حاضری کے اندراجات صرف پہلے ٹھیکے کے ہیں؟ مزدوری '+money(ledger.sum(candidates))+' ریال۔ اصل حاضری اور مجموعی مزدوری نہیں بدلے گی۔'))return false;
+ const ids=new Set(candidates.map(q=>q.rid));
+ const links=(Array.isArray(t.contractCostLinksV1)?t.contractCostLinksV1:[]).filter(q=>!(String(q.project)===String(p.id)&&q.source==='attendance'&&ids.has(String(q.id))));
+ const next=[...links,...candidates.map(q=>({project:p.id,source:'attendance',id:q.rid,scope:'original'}))];
+ return bdPTCommit({...t,contractCostLinksV1:next});
 }
 function bdContractCostUI(p,x,ledger){
  const box=document.createElement('section'),scope=x?'work:'+String(x.id):'original',owned=ledger.rows.filter(r=>r.scope===scope),title=document.createElement('h3');
  title.textContent='اخراجات کی تفصیل';box.append(title);
  const sum=ledger.sum,breakdown=document.createElement('p');breakdown.textContent='سامان '+money(sum(owned.filter(r=>r.category==='material')))+' | مزدوری '+money(sum(owned.filter(r=>r.category==='labor')))+' | دیگر '+money(sum(owned.filter(r=>r.category==='other')));box.append(breakdown);
- const append=(r,detach)=>{const line=document.createElement('div');line.className='bd-extra-row-footer';const label=document.createElement('span');label.textContent=[r.r.date||'تاریخ نامعلوم',r.label,money(r.amount)+' ریال'].join(' — ');line.append(label);
+ const append=(r,detach)=>{const line=document.createElement('div');line.className='bd-extra-row-footer';const label=document.createElement('span');label.textContent=[r.r.date||'تاریخ نامعلوم',r.label,money(r.amount)+' ریال',r.inferred?'تاریخ سے پہلے ٹھیکے میں شامل':''].filter(Boolean).join(' — ');line.append(label);
   if(r.blocked){const warn=document.createElement('small');warn.textContent='اصل ریکارڈ کی شناخت تصدیق طلب';line.append(warn);}
   else if(detach&&r.tag&&!['entries','labor'].includes(r.source)){}else line.append(bdPTAction(detach?'صرف الگ کریں':'اس ٹھیکے سے منسلک کریں',()=>bdContractCostChange(p.id,x?.id??null,r.source,r.rid,JSON.stringify([r.r,r.amount]),detach)));
   box.append(line);
@@ -3882,6 +3906,13 @@ function bdContractCostUI(p,x,ledger){
  const pending=document.createElement('h3');pending.textContent='غیر منسلک اخراجات — '+money(sum(ledger.unassigned))+' ریال';box.append(pending);
  if(!ledger.unassigned.length){const n=document.createElement('p');n.className='note';n.textContent='کوئی غیر منسلک خرچ نہیں۔';box.append(n);}
  else {const n=document.createElement('p');n.className='note';n.textContent='تاریخ، تفصیل اور رقم دیکھ کر صحیح ٹھیکے میں منسلک کریں۔ پہلے سے محفوظ خرچ دوبارہ درج نہ کریں۔';box.append(n);}
+ if(!x){
+  const batch=ledger.unassigned.filter(r=>r.source==='attendance'&&!r.blocked);
+  if(batch.length){
+   const expected=JSON.stringify(batch.map(r=>[r.rid,r.r,r.amount]));
+   box.append(bdPTAction('تمام غیر منسلک حاضری پہلے ٹھیکے میں شامل کریں — '+money(sum(batch))+' ریال',()=>bdContractAttendanceBatch(p.id,expected)));
+  }
+ }
  for(const r of ledger.unassigned)append(r,false);
  if(ledger.adjustment!==0){const n=document.createElement('p');n.className='note';n.textContent='مجموعی پروجیکٹ کی اسٹاک منہا قیمت / حسابی فرق: '+money(ledger.adjustment)+' ریال۔ یہ الگ محفوظ ہے۔';box.append(n);}
  return box;
